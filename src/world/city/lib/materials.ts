@@ -9,6 +9,7 @@ import {
   MeshStandardMaterial,
   type Texture,
 } from 'three';
+import { cityUniforms } from './cityUniforms';
 
 /**
  * Facade material: dark wall + window atlas. The `aWin` vertex attribute
@@ -25,27 +26,29 @@ export function createFacadeMaterial(windows: Texture): MeshStandardMaterial {
   });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWindowGain = { value: 1.2 };
+    shader.uniforms.uDayWin = cityUniforms.uDay;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aWin;\nvarying float vWin;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWin = aWin;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uWindowGain;\nvarying float vWin;')
+      .replace('#include <common>', '#include <common>\nuniform float uWindowGain;\nuniform float uDayWin;\nvarying float vWin;')
       .replace(
         '#include <map_fragment>',
         `vec4 winTexel = texture2D( map, vMapUv );
         float winMask = winTexel.a * step( 0.001, vWin );
-        diffuseColor.rgb *= mix( 1.0, 0.38, winMask );`,
+        // Day: panes are dark glass reflecting the sky rather than lit rooms.
+        diffuseColor.rgb *= mix( 1.0, mix( 0.38, 0.55, uDayWin ), winMask );`,
       )
       .replace(
         '#include <emissivemap_fragment>',
-        'totalEmissiveRadiance += winTexel.rgb * winMask * vWin * uWindowGain;',
+        'totalEmissiveRadiance += winTexel.rgb * winMask * vWin * uWindowGain * mix( 1.0, 0.06, uDayWin );',
       )
       .replace(
         '#include <roughnessmap_fragment>',
         '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.16, winMask );',
       );
   };
-  material.customProgramCacheKey = () => 'kirat-city-facade-v1';
+  material.customProgramCacheKey = () => 'kirat-city-facade-v2';
   return material;
 }
 

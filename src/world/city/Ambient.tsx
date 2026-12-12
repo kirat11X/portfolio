@@ -385,15 +385,16 @@ function Searchlights() {
   );
 }
 
-export function Ambient({ quality, dpr }: { quality: QualityTier; dpr: number }) {
+export function Ambient({ quality, dpr, day = false }: { quality: QualityTier; dpr: number; day?: boolean }) {
   if (quality === 'low') return <Skyways cars={24} />;
   const high = quality === 'high';
+  // Motes and searchlights are night-only: additive light is invisible against a day sky.
   return (
     <group name="ambient">
       <Skyways cars={high ? 96 : 56} />
       <Drones count={high ? 10 : 5} />
-      <Motes count={high ? 320 : 140} dpr={dpr} />
-      {high ? <Searchlights /> : null}
+      {day ? null : <Motes count={high ? 320 : 140} dpr={dpr} />}
+      {high && !day ? <Searchlights /> : null}
     </group>
   );
 }

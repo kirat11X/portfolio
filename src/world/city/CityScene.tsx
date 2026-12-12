@@ -1,4 +1,4 @@
-// The night-time neon district: everything static or ambient in the world.
+// The neon district (night, or sunlit day: lib/daylight.ts): everything static or ambient in the world.
 // Rendered by World.tsx inside its Canvas (and by dev/city-preview.html).
 // Gameplay owns the camera, vehicle, input and HUD; this owns the look.
 
@@ -6,8 +6,9 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { neon } from '@/styles/tokens';
 import { useWorldStore } from '../state/worldStore';
-import { COLORS, MOON_DIR } from './constants';
+import { MOON_DIR } from './constants';
 import { CityClock } from './lib/cityClock';
+import { LIGHTING, SUN_DIR, useDaylightUniform, useTimeOfDay } from './lib/daylight';
 import { Sky } from './Sky';
 import { StaticCity } from './StaticCity';
 import { Signs } from './Signs';
@@ -37,24 +38,43 @@ function NightEnvironment() {
   );
 }
 
+/** Daytime reflections: a bright sky dome, a warm sun panel and a pale ground bounce. */
+function DayEnvironment() {
+  return (
+    <Environment frames={1} resolution={128} environmentIntensity={LIGHTING.day.envIntensity}>
+      <color attach="background" args={['#9cbbe0']} />
+      <Lightformer form="circle" intensity={6} color="#fff3dd" position={[SUN_DIR.x * 40, SUN_DIR.y * 40, SUN_DIR.z * 40]} scale={10} target={[0, 0, 0]} />
+      <Lightformer form="ring" intensity={1.4} color="#dceaff" position={[0, 40, 0]} rotation-x={Math.PI / 2} scale={30} />
+      <Lightformer form="rect" intensity={0.8} color="#cfe0f5" position={[-30, 6, 0]} rotation-y={Math.PI / 2} scale={[40, 10, 1]} />
+      <Lightformer form="rect" intensity={0.8} color="#cfe0f5" position={[30, 6, 0]} rotation-y={-Math.PI / 2} scale={[40, 10, 1]} />
+      <Lightformer form="rect" intensity={0.6} color="#b9a88f" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[60, 60, 1]} />
+    </Environment>
+  );
+}
+
 export function CityScene() {
   const quality = useWorldStore((s) => s.quality);
   const dpr = useThree((s) => s.viewport.dpr);
-  const pointLights = quality !== 'low';
+  const time = useTimeOfDay();
+  useDaylightUniform(time);
+  const day = time === 'day';
+  const L = LIGHTING[time];
+  const keyDir = day ? SUN_DIR : MOON_DIR;
+  const points = quality !== 'low' ? L.points : 0;
   return (
     <>
-      <color attach="background" args={[COLORS.void]} />
-      <fog attach="fog" args={[COLORS.fog, 70, 210]} />
+      <color attach="background" args={[L.background]} />
+      <fog attach="fog" args={[L.fog.color, L.fog.near, L.fog.far]} />
       <CityClock />
-      <hemisphereLight args={['#7488d0', '#0d0e18', 0.75]} />
-      <directionalLight color="#a9b9ff" intensity={0.55} position={[MOON_DIR.x * 60, MOON_DIR.y * 60 + 20, MOON_DIR.z * 60]} />
+      <hemisphereLight args={[L.hemi.sky, L.hemi.ground, L.hemi.intensity]} />
+      <directionalLight color={L.key.color} intensity={L.key.intensity} position={[keyDir.x * 60, keyDir.y * 60 + 20, keyDir.z * 60]} />
       {/* Always mounted: toggling lights changes the light count baked into every
           lit shader and would recompile them all on a quality change. Low just dims them. */}
-      <pointLight color="#d8e8ff" intensity={pointLights ? 30 : 0} distance={24} decay={2} position={[0, 7.5, 2.5]} />
-      <pointLight color={neon.cyan} intensity={pointLights ? 60 : 0} distance={22} decay={2} position={[-27, 2.6, 0]} />
-      <pointLight color={neon.violet} intensity={pointLights ? 60 : 0} distance={22} decay={2} position={[27, 2.6, 0]} />
-      <NightEnvironment />
-      <Sky stars={quality === 'low' ? 350 : 700} />
+      <pointLight color="#d8e8ff" intensity={30 * points} distance={24} decay={2} position={[0, 7.5, 2.5]} />
+      <pointLight color={neon.cyan} intensity={60 * points} distance={22} decay={2} position={[-27, 2.6, 0]} />
+      <pointLight color={neon.violet} intensity={60 * points} distance={22} decay={2} position={[27, 2.6, 0]} />
+      {day ? <DayEnvironment key="day" /> : <NightEnvironment key="night" />}
+      <Sky stars={quality === 'low' ? 350 : 700} time={time} />
       <Skyline count={quality === 'high' ? 150 : quality === 'medium' ? 110 : 70} />
       <StaticCity />
       <Signs />
@@ -66,7 +86,7 @@ export function CityScene() {
       <Portals />
       <SocialBadges />
       <GamingZone />
-      <Ambient quality={quality} dpr={dpr} />
+      <Ambient quality={quality} dpr={dpr} day={day} />
     </>
   );
 }

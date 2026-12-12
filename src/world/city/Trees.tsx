@@ -1,12 +1,21 @@
 // Small sidewalk trees inside the building lots (inside lot colliders, so no
 // decor colliders needed), plus border/arena trees (colliders in gamingLayout). Two instanced draw calls: trunks and canopies.
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Color, CylinderGeometry, IcosahedronGeometry, MeshStandardMaterial, Object3D, type InstancedMesh } from 'three';
 import { CITY_PLAN, type TreeSpec } from './buildingPlan';
 import { ARENA_TREES, BORDER_PROPS } from './gamingLayout';
 import { COLORS } from './constants';
 import { useDisposable } from './lib/useDisposable';
+import { useTimeOfDay } from './lib/daylight';
+
+/** Sunlit canopy green (the night colour is COLORS.tree). */
+const DAY_TREE = '#4f8a4a';
+
+function applyTreeLighting(canopy: MeshStandardMaterial, trunk: MeshStandardMaterial, day: boolean) {
+  canopy.emissiveIntensity = day ? 0 : 0.6;
+  trunk.color.set(day ? '#5a4632' : '#1a1712');
+}
 
 const _o = new Object3D();
 const _c = new Color();
@@ -32,6 +41,9 @@ export function Trees() {
     [],
     (r) => [r.trunkGeo, r.canopyGeo, r.trunkMat, r.canopyMat],
   );
+  const day = useTimeOfDay() === 'day';
+  // Night canopies glow faintly teal; by day they are plain sunlit foliage.
+  useEffect(() => applyTreeLighting(res.canopyMat, res.trunkMat, day), [res, day]);
 
   useLayoutEffect(() => {
     const t = trunks.current;
@@ -47,7 +59,7 @@ export function Trees() {
       _o.scale.set(0.36 * tree.scale, 0.46 * tree.scale, 0.36 * tree.scale);
       _o.updateMatrix();
       c.setMatrixAt(i, _o.matrix);
-      _c.set(COLORS.tree).multiplyScalar(tree.tint);
+      _c.set(day ? DAY_TREE : COLORS.tree).multiplyScalar(tree.tint);
       c.setColorAt(i, _c);
     });
     t.instanceMatrix.needsUpdate = true;
@@ -55,7 +67,7 @@ export function Trees() {
     if (c.instanceColor) c.instanceColor.needsUpdate = true;
     t.computeBoundingSphere();
     c.computeBoundingSphere();
-  }, [trees]);
+  }, [trees, day]);
 
   if (!trees.length) return null;
   return (

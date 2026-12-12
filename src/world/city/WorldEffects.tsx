@@ -21,6 +21,7 @@ import {
   type ToneMapping as ThreeToneMapping,
 } from 'three';
 import { useWorldStore } from '../state/worldStore';
+import { LIGHTING, useTimeOfDay } from './lib/daylight';
 
 function toMode(mapping: ThreeToneMapping): ToneMappingMode | null {
   switch (mapping) {
@@ -46,6 +47,7 @@ export function WorldEffects() {
   const gl = useThree((s) => s.gl);
   // Captured on first render, before the composer forces NoToneMapping.
   const [mode] = useState(() => toMode(gl.toneMapping));
+  const L = LIGHTING[useTimeOfDay()];
   const high = quality === 'high';
   if (quality === 'low') {
     return (
@@ -56,17 +58,18 @@ export function WorldEffects() {
   }
   return (
     <EffectComposer key={quality} multisampling={high ? 4 : 0} enableNormalPass={false}>
-      {/* Medium blurs from a smaller base (0.35 vs 0.5 of the canvas) with fewer mip levels. */}
+      {/* Medium blurs from a smaller base (0.35 vs 0.5 of the canvas) with fewer mip levels.
+          Day raises the threshold so sunlit surfaces don't bloom; only HDR neon does. */}
       <Bloom
         mipmapBlur
-        luminanceThreshold={0.92}
+        luminanceThreshold={L.bloom.threshold}
         luminanceSmoothing={0.2}
-        intensity={high ? 1.0 : 0.82}
+        intensity={high ? L.bloom.intensity : L.bloom.mediumIntensity}
         radius={high ? 0.78 : 0.7}
         levels={high ? 8 : 5}
         resolutionScale={high ? 0.5 : 0.35}
       />
-      <Vignette offset={0.3} darkness={high ? 0.62 : 0.52} />
+      <Vignette offset={0.3} darkness={high ? L.vignette.high : L.vignette.medium} />
       {mode !== null ? <ToneMapping mode={mode} /> : <></>}
     </EffectComposer>
   );

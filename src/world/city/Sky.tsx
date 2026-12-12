@@ -1,9 +1,11 @@
 // Sky at infinity (independent of the camera far plane): indigo horizon glow
 // fading to void, a soft moon with halo, sparse twinkling stars, and a dim
-// glow under the island so it reads as floating.
+// glow under the island so it reads as floating. In day mode the same dome
+// becomes a blue gradient with a sun disc; stars and the under-glow are hidden.
 
 import { useEffect, useRef } from 'react';
 import { MOON_DIR } from './constants';
+import { LIGHTING, SUN_DIR, type TimeOfDay } from './lib/daylight';
 import { ISLAND_CENTER } from '../config/layout';
 import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, PlaneGeometry, ShaderMaterial, SphereGeometry, type Points } from 'three';
 import { useThree } from '@react-three/fiber';
@@ -24,7 +26,7 @@ const skyVertex = /* glsl */ `
 
 const skyFragment = /* glsl */ `
   uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uBand; uniform vec3 uNadir;
-  uniform vec3 uMoonDir; uniform vec3 uMoon;
+  uniform vec3 uMoonDir; uniform vec3 uMoon; uniform float uDisc;
   varying vec3 vDir;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   void main() {
@@ -34,7 +36,9 @@ const skyFragment = /* glsl */ `
     col += uBand * exp(-abs(h - 0.02) * 11.0);
     col = mix(col, uNadir, smoothstep(0.0, -0.5, h));
     float m = max(dot(d, uMoonDir), 0.0);
-    col += uMoon * (smoothstep(0.99955, 0.99975, m) * 2.6 + pow(m, 260.0) * 0.35 + pow(m, 18.0) * 0.05);
+    // uDisc: 0 = small moon with a faint halo, 1 = larger sun with a wide warm glow.
+    float disc = smoothstep(mix(0.99955, 0.9991, uDisc), mix(0.99975, 0.9995, uDisc), m);
+    col += uMoon * (disc * mix(2.6, 4.0, uDisc) + pow(m, mix(260.0, 90.0, uDisc)) * mix(0.35, 0.6, uDisc) + pow(m, mix(18.0, 6.0, uDisc)) * mix(0.05, 0.22, uDisc));
     col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
@@ -75,7 +79,21 @@ const glowFragment = /* glsl */ `
   }
 `;
 
-export function Sky({ stars = 700 }: { stars?: number }) {
+function applySkyLighting(sky: ShaderMaterial, glow: ShaderMaterial, time: TimeOfDay) {
+  const day = time === 'day';
+  const s = LIGHTING[time].sky;
+  const u = sky.uniforms;
+  u.uZenith.value.set(s.zenith);
+  u.uHorizon.value.set(s.horizon);
+  u.uBand.value.set(s.band).multiplyScalar(s.bandGain);
+  u.uNadir.value.set(s.nadir);
+  u.uMoon.value.set(s.disc);
+  u.uMoonDir.value.copy(day ? SUN_DIR : MOON_DIR);
+  u.uDisc.value = day ? 1 : 0;
+  (glow.uniforms.uColor.value as Color).set('#1a2560').multiplyScalar(LIGHTING[time].islandGlow);
+}
+
+export function Sky({ stars = 700, time = 'night' }: { stars?: number; time?: TimeOfDay }) {
   const dpr = useThree((s) => s.viewport.dpr);
   const res = useDisposable(
     () => {
@@ -86,8 +104,9 @@ export function Sky({ stars = 700 }: { stars?: number }) {
           uHorizon: { value: new Color('#0b0f26') },
           uBand: { value: new Color('#1a1c45').multiplyScalar(0.55) },
           uNadir: { value: new Color('#040510') },
-          uMoonDir: { value: MOON_DIR },
+          uMoonDir: { value: MOON_DIR.clone() },
           uMoon: { value: new Color('#dfe8ff') },
+          uDisc: { value: 0 },
         },
         vertexShader: skyVertex,
         fragmentShader: skyFragment,
@@ -139,11 +158,14 @@ export function Sky({ stars = 700 }: { stars?: number }) {
     if (material) material.uniforms.uPixelRatio.value = dpr;
   }, [dpr, res]);
 
+  const day = time === 'day';
+  useEffect(() => applySkyLighting(res.sky, res.glowMat, time), [res, time]);
+
   return (
     <group name="sky">
       <mesh geometry={res.sphere} material={res.sky} renderOrder={-100} frustumCulled={false} />
-      <points ref={starPoints} geometry={res.starGeo} material={res.starMat} renderOrder={-99} frustumCulled={false} />
-      <mesh geometry={res.glowGeo} material={res.glowMat} rotation-x={-Math.PI / 2} position={[ISLAND_CENTER.x, -9, ISLAND_CENTER.z]} scale={190} />
+      <points ref={starPoints} geometry={res.starGeo} material={res.starMat} renderOrder={-99} frustumCulled={false} visible={!day} />
+      <mesh geometry={res.glowGeo} material={res.glowMat} rotation-x={-Math.PI / 2} position={[ISLAND_CENTER.x, -9, ISLAND_CENTER.z]} scale={190} visible={!day} />
     </group>
   );
 }

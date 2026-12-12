@@ -1,6 +1,6 @@
 // Renders the baked static city: ~12 meshes, one per material bucket.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Color, MeshBasicMaterial, ShaderMaterial, type Material, type Texture } from 'three';
 import { neon } from '@/styles/tokens';
 import { bakeCity, GEOMETRY_KEYS, type BakedCity } from './bake';
@@ -11,6 +11,7 @@ import { createLabelAtlas } from './lib/labelAtlas';
 import { createSignAtlas } from './lib/signAtlas';
 import { createZoneAtlas } from './lib/zoneAtlas';
 import { cityUniforms } from './lib/cityUniforms';
+import { LIGHTING, useTimeOfDay, withDaylight } from './lib/daylight';
 import { Beacons } from './Beacons';
 import { Trees } from './Trees';
 
@@ -75,16 +76,21 @@ function createMaterials(): CityMaterials {
   const atlas = createLabelAtlas();
   const signAtlas = createSignAtlas();
   const zoneAtlas = createZoneAtlas();
+  // Lit materials get the daylight lift (lib/daylight.ts). Gains are per surface so
+  // the day palette keeps its night ordering: light facades, mid paving, dark asphalt.
   return {
     textures: [windows, tiles, plaza, glow, racks, atlas, signAtlas, zoneAtlas],
-    ground: createStandard({ vertexColors: true, roughness: 0.9, metalness: 0.05, map: tiles }),
-    island: createStandard({ vertexColors: true, roughness: 0.6, metalness: 0.2 }),
-    asphalt: createStandard({ vertexColors: true, roughness: 0.34, metalness: 0.15, envMapIntensity: 1.4 }),
-    plaza: createStandard({ roughness: 0.55, metalness: 0.1, map: plaza, envMapIntensity: 1.1, polygonOffset: 1 }),
-    markings: new MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    facade: createFacadeMaterial(windows),
-    glass: createStandard({ vertexColors: true, roughness: 0.38, metalness: 0.85, envMapIntensity: 1.6 }),
-    metal: createStandard({ vertexColors: true, roughness: 0.42, metalness: 0.6 }),
+    ground: withDaylight(createStandard({ vertexColors: true, roughness: 0.9, metalness: 0.05, map: tiles }), { gain: 1.7, desaturate: 0.7 }),
+    island: withDaylight(createStandard({ vertexColors: true, roughness: 0.6, metalness: 0.2 }), { gain: 1.6, desaturate: 0.7 }),
+    asphalt: withDaylight(createStandard({ vertexColors: true, roughness: 0.34, metalness: 0.15, envMapIntensity: 1.4 }), { gain: 1.05, desaturate: 0.85 }),
+    plaza: withDaylight(createStandard({ roughness: 0.55, metalness: 0.1, map: plaza, envMapIntensity: 1.1, polygonOffset: 1 }), { gain: 1.9, desaturate: 0.6 }),
+    markings: withDaylight(new MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), {
+      gain: 1.1,
+      desaturate: 0.4,
+    }),
+    facade: withDaylight(createFacadeMaterial(windows), { gain: 2.3, desaturate: 0.4 }),
+    glass: withDaylight(createStandard({ vertexColors: true, roughness: 0.38, metalness: 0.85, envMapIntensity: 1.6 }), { gain: 2.2, desaturate: 0.3, tint: [0.9, 0.97, 1.05] }),
+    metal: withDaylight(createStandard({ vertexColors: true, roughness: 0.42, metalness: 0.6 }), { gain: 2.0, desaturate: 0.6 }),
     neon: createNeonMaterial(),
     decals: createDecalMaterial(glow),
     racks: new MeshBasicMaterial({ map: racks, color: new Color(1.7, 1.7, 1.7), toneMapped: false }),
@@ -121,8 +127,15 @@ function disposeAll(value: { city: BakedCity; materials: CityMaterials }): Dispo
   return items;
 }
 
+function setDecalOpacity(materials: CityMaterials, opacity: number) {
+  (materials.decals as MeshBasicMaterial).opacity = opacity;
+}
+
 export function StaticCity() {
   const { city, materials } = useDisposable(() => ({ city: bakeCity(), materials: createMaterials() }), [], disposeAll);
+  const time = useTimeOfDay();
+  // Additive neon pools wash out on sunlit ground: keep a hint of them by day.
+  useEffect(() => setDecalOpacity(materials, LIGHTING[time].decalOpacity), [materials, time]);
   const meshes = useMemo(
     () =>
       GEOMETRY_KEYS.map((key) => ({

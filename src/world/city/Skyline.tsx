@@ -2,12 +2,13 @@
 // void around the island, with sparse lit windows (the shared window atlas)
 // that dissolve into darkness with depth and distance. One draw call.
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, Color, InstancedBufferAttribute, Object3D, ShaderMaterial, type InstancedMesh, type Texture } from 'three';
 import { createRng } from './lib/random';
 import { createWindowTexture } from './lib/textures';
 import { useDisposable } from './lib/useDisposable';
-import { COLORS } from './constants';
+import { cityUniforms } from './lib/cityUniforms';
+import { LIGHTING, useTimeOfDay } from './lib/daylight';
 import { ISLAND, ISLAND_CENTER, ISLAND_SIZE } from '../config/layout';
 
 const vertexShader = /* glsl */ `
@@ -28,6 +29,7 @@ const fragmentShader = /* glsl */ `
   uniform sampler2D uWindows;
   uniform vec3 uBase;
   uniform vec3 uFog;
+  uniform float uDay;
   varying vec3 vWorld;
   varying vec3 vNormalW;
   varying vec2 vTower;
@@ -41,7 +43,7 @@ const fragmentShader = /* glsl */ `
     float sparse = step(hash(floor(cell) + vTower.x * 17.0), vTower.y);
     vec3 col = uBase * (0.5 + 0.5 * max(n.y, 0.0) + 0.18 * n.x);
     col *= mix(1.0, 0.55, w.a * side);
-    col += w.rgb * w.a * sparse * side * 0.6;
+    col += w.rgb * w.a * sparse * side * mix(0.6, 0.04, uDay);
     float d = length(vWorld.xz - vec2(${ISLAND_CENTER.x.toFixed(1)}, ${ISLAND_CENTER.z.toFixed(1)}));
     float k = smoothstep(-46.0, 4.0, vWorld.y) * (1.0 - 0.7 * smoothstep(85.0, 145.0, d));
     gl_FragColor = vec4(mix(uFog, col, k), 1.0);
@@ -69,7 +71,12 @@ export function Skyline({ count = 150 }: { count?: number }) {
       const windows: Texture = createWindowTexture();
       const geometry = new BoxGeometry(1, 1, 1);
       const material = new ShaderMaterial({
-        uniforms: { uWindows: { value: windows }, uBase: { value: new Color('#0e1222') }, uFog: { value: new Color(COLORS.fog) } },
+        uniforms: {
+          uWindows: { value: windows },
+          uBase: { value: new Color(LIGHTING.night.skyline.base) },
+          uFog: { value: new Color(LIGHTING.night.skyline.fog) },
+          uDay: cityUniforms.uDay,
+        },
         vertexShader,
         fragmentShader,
       });
@@ -78,6 +85,12 @@ export function Skyline({ count = 150 }: { count?: number }) {
     [],
     (r) => [r.windows, r.geometry, r.material],
   );
+  const time = useTimeOfDay();
+  useEffect(() => {
+    const s = LIGHTING[time].skyline;
+    res.material.uniforms.uBase.value.set(s.base);
+    res.material.uniforms.uFog.value.set(s.fog);
+  }, [res, time]);
 
   const towers = useMemo(() => {
     const r = createRng('kirat-skyline');
