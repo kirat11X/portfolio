@@ -1,0 +1,681 @@
+/*
+ * Tasteskill-inspired atmospheric surfaces, hairline grids, masked word
+ * entrances, directional clip-path wipes, and bidirectional scroll reveals
+ * scoped to the /resume page.
+ */
+
+.resume-scope {
+  --rs-ember: #ff5b14;
+  --rs-ember-hot: #ff7a2e;
+  --rs-ember-label: #ff8b4d;
+  --rs-peach: #ffc9a3;
+  --rs-rust: #7a2306;
+  --rs-espresso: #140a05;
+  --rs-espresso-2: #2a1309;
+  --rs-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rs-ease-tuck: cubic-bezier(0.65, 0, 0.35, 1);
+  --rs-surface: rgb(14 16 26 / 0.84);
+  --rs-surface-elevated: rgb(20 23 36 / 0.92);
+  --rs-surface-sunk: rgb(255 255 255 / 0.035);
+  --rs-hair: rgb(255 255 255 / 0.085);
+  --rs-hair-strong: rgb(255 255 255 / 0.16);
+  --rs-card-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 2px 6px rgb(0 0 0 / 0.3),
+    0 26px 54px -30px rgb(0 0 0 / 0.85);
+  --rs-lift-shadow:
+    0 0 0 1px rgb(255 122 46 / 0.24),
+    0 4px 12px rgb(0 0 0 / 0.35),
+    0 32px 64px -28px rgb(122 35 6 / 0.48);
+  --rs-pill-bg: rgb(255 255 255 / 0.06);
+  --rs-pill-active-bg: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(246 242 236 / 0.94));
+  --rs-pill-active-fg: #140a05;
+  --rs-stage-glow: radial-gradient(110% 90% at 50% 0%, rgb(255 91 20 / 0.14), rgb(62 224 255 / 0.05) 55%, transparent 80%);
+}
+
+[data-theme='light'] .resume-scope {
+  --rs-ember-label: #b83b0a;
+  --rs-surface: rgb(255 255 255 / 0.92);
+  --rs-surface-elevated: #ffffff;
+  --rs-surface-sunk: #f3eee7;
+  --rs-hair: rgb(20 10 5 / 0.09);
+  --rs-hair-strong: rgb(20 10 5 / 0.17);
+  --rs-card-shadow:
+    0 0 0 1px rgb(20 10 5 / 0.06),
+    0 1px 2px rgb(20 10 5 / 0.04),
+    0 20px 44px -28px rgb(80 30 5 / 0.22);
+  --rs-lift-shadow:
+    0 0 0 1px rgb(20 10 5 / 0.12),
+    0 2px 4px rgb(20 10 5 / 0.05),
+    0 26px 48px -26px rgb(80 30 5 / 0.3);
+  --rs-pill-bg: rgb(20 10 5 / 0.055);
+  --rs-pill-active-bg: #ffffff;
+  --rs-pill-active-fg: #140a05;
+  --rs-stage-glow: radial-gradient(110% 90% at 50% 0%, rgb(255 122 46 / 0.14), rgb(255 201 163 / 0.24) 52%, transparent 82%);
+}
+
+/* ── Atmospheric hero sunrise band ─────────────────────────────────────────── */
+
+.resume-hero-stage {
+  position: relative;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.resume-hero-backdrop {
+  position: absolute;
+  inset: 0 0 -10rem 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%);
+}
+
+.resume-hero-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(85% 70% at 50% 0%, rgb(255 91 20 / 0.28) 0%, rgb(122 35 6 / 0.26) 38%, transparent 74%),
+    linear-gradient(
+      180deg,
+      rgb(20 10 5 / 0.92) 0%,
+      rgb(42 19 9 / 0.72) 28%,
+      rgb(122 35 6 / 0.34) 58%,
+      transparent 100%
+    );
+}
+
+[data-theme='light'] .resume-hero-wash {
+  background:
+    radial-gradient(90% 75% at 50% 0%, rgb(255 122 46 / 0.34) 0%, rgb(255 201 163 / 0.45) 42%, transparent 76%),
+    linear-gradient(180deg, rgb(255 201 163 / 0.42) 0%, rgb(248 244 238 / 0.65) 58%, transparent 100%);
+}
+
+.resume-sun {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  width: min(128vw, 74rem);
+  height: min(72vw, 38rem);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 196 140 / 0.44) 0%,
+    rgb(255 122 46 / 0.26) 44%,
+    rgb(255 91 20 / 0.08) 68%,
+    transparent 100%
+  );
+  filter: blur(42px);
+  animation:
+    resume-sunrise 1.25s var(--rs-ease) both,
+    resume-ember 9s ease-in-out 1.25s infinite alternate;
+}
+
+[data-theme='light'] .resume-sun {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 122 46 / 0.36) 0%,
+    rgb(255 186 130 / 0.28) 48%,
+    transparent 88%
+  );
+}
+
+.resume-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes resume-sunrise {
+  from {
+    opacity: 0.15;
+    transform: translate3d(0, 26%, 0) scale(0.76);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes resume-ember {
+  from {
+    opacity: 0.78;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+/* ── Masked word-by-word kinetic title & load choreography ─────────────────── */
+
+.resume-word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-bottom: 0.09em;
+  margin-bottom: -0.09em;
+}
+
+.resume-word-mask > span {
+  display: inline-block;
+  animation: resume-word 0.88s var(--rs-ease) calc(var(--w, 0) * 80ms + 70ms) both;
+}
+
+.resume-rise-pill {
+  animation: resume-rise-pill 0.72s var(--rs-ease) 0.02s both;
+}
+
+.resume-rise {
+  animation: resume-rise 0.85s var(--rs-ease) calc(var(--d, 0) * 90ms + 160ms) both;
+}
+
+.resume-sheet-arrive {
+  animation: resume-sheet-arrive 1s var(--rs-ease) 0.28s both;
+}
+
+@keyframes resume-word {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 114%, 0) rotate(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes resume-rise-pill {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes resume-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes resume-sheet-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 44px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Floating segmented pill switcher ──────────────────────────────────────── */
+
+.resume-tabs {
+  position: relative;
+  background: var(--rs-pill-bg);
+  border: 1px solid var(--rs-hair-strong);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 12px 32px -18px rgb(0 0 0 / 0.55);
+}
+
+.resume-tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0.9rem;
+  background: var(--rs-pill-active-bg);
+  box-shadow:
+    0 0 0 1px rgb(20 10 5 / 0.08),
+    0 8px 20px -10px rgb(20 10 5 / 0.45);
+  transition:
+    transform 0.46s var(--rs-ease),
+    width 0.46s var(--rs-ease),
+    height 0.46s var(--rs-ease),
+    opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.resume-tab-btn {
+  position: relative;
+  z-index: 1;
+  transition:
+    color 0.28s var(--rs-ease),
+    transform 0.14s var(--rs-ease);
+}
+
+.resume-tab-btn:active {
+  transform: scale(0.985);
+}
+
+.resume-tab-btn[aria-pressed='true'] {
+  color: var(--rs-pill-active-fg);
+}
+
+/* ── Directional clip-path + depth wipe for track switching ────────────────── */
+
+.resume-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid var(--rs-hair-strong);
+  background: var(--rs-surface);
+  box-shadow: var(--rs-card-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.resume-wipe-in-next {
+  animation:
+    resume-wipe-clip-next 0.68s var(--rs-ease) both,
+    resume-settle-next 0.68s var(--rs-ease) both;
+}
+
+.resume-wipe-in-back {
+  animation:
+    resume-wipe-clip-back 0.68s var(--rs-ease) both,
+    resume-settle-back 0.68s var(--rs-ease) both;
+}
+
+.resume-wipe-out-next {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  animation: resume-recede-next 0.68s var(--rs-ease) both;
+}
+
+.resume-wipe-out-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  animation: resume-recede-back 0.68s var(--rs-ease) both;
+}
+
+@keyframes resume-wipe-clip-next {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes resume-wipe-clip-back {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes resume-settle-next {
+  from {
+    transform: translate3d(7%, 0, 0) scale(1.035);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes resume-settle-back {
+  from {
+    transform: translate3d(-7%, 0, 0) scale(1.035);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes resume-recede-next {
+  from {
+    opacity: 1;
+    clip-path: inset(0 round 1.25rem);
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0.25;
+    clip-path: inset(0 round 1.75rem);
+    transform: translate3d(-6%, 0, 0) scale(0.92);
+    filter: blur(2px);
+  }
+}
+
+@keyframes resume-recede-back {
+  from {
+    opacity: 1;
+    clip-path: inset(0 round 1.25rem);
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0.25;
+    clip-path: inset(0 round 1.75rem);
+    transform: translate3d(6%, 0, 0) scale(0.92);
+    filter: blur(2px);
+  }
+}
+
+/* ── Bidirectional scroll choreography ("coming and going") ────────────────── */
+
+[data-resume-enter] {
+  transition:
+    opacity 0.78s var(--rs-ease) calc(var(--enter-i, 0) * 55ms),
+    transform 0.78s var(--rs-ease) calc(var(--enter-i, 0) * 55ms);
+  will-change: opacity, transform;
+}
+
+[data-resume-enter][data-enter-state='below'] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+}
+
+[data-resume-enter][data-enter-state='in'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+[data-resume-enter][data-enter-state='above'] {
+  opacity: 0.45;
+  transform: translate3d(0, -14px, 0) scale(0.985);
+  transition-delay: 0ms;
+}
+
+[data-resume-enter][data-enter-sticky='true'][data-enter-state='above'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── 1px hairline grids & tactile cards (tasteskill.dev .cells & .feature) ─── */
+
+.resume-cells {
+  display: grid;
+  gap: 1px;
+  background: var(--rs-hair);
+  border: 1px solid var(--rs-hair);
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+
+.resume-cell {
+  background: var(--rs-surface-elevated);
+  transition:
+    background-color 0.28s var(--rs-ease),
+    transform 0.32s var(--rs-ease);
+}
+
+.resume-cell:hover {
+  background: color-mix(in srgb, var(--rs-surface-elevated) 92%, var(--rs-ember) 8%);
+}
+
+.resume-feature-card {
+  position: relative;
+  border-radius: 1.5rem;
+  border: 1px solid var(--rs-hair-strong);
+  background: var(--rs-surface-elevated);
+  box-shadow: var(--rs-card-shadow);
+  transition:
+    transform 0.34s var(--rs-ease),
+    box-shadow 0.34s var(--rs-ease),
+    border-color 0.34s var(--rs-ease);
+}
+
+.resume-feature-card:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: var(--rs-lift-shadow);
+  border-color: rgb(255 122 46 / 0.32);
+}
+
+.resume-visual-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  border: 1px solid var(--rs-hair);
+  background: var(--rs-surface-sunk);
+}
+
+.resume-visual-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rs-stage-glow);
+  pointer-events: none;
+}
+
+/* Subtle architectural corner reticle marks */
+.resume-reticle {
+  position: relative;
+}
+
+.resume-reticle::before,
+.resume-reticle::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: rgb(255 122 46 / 0.38);
+  pointer-events: none;
+  transition:
+    border-color 0.3s var(--rs-ease),
+    transform 0.3s var(--rs-ease);
+}
+
+.resume-reticle::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.resume-reticle::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+.resume-feature-card:hover .resume-reticle::before {
+  transform: translate3d(-2px, -2px, 0);
+  border-color: rgb(255 122 46 / 0.72);
+}
+
+.resume-feature-card:hover .resume-reticle::after {
+  transform: translate3d(2px, 2px, 0);
+  border-color: rgb(255 122 46 / 0.72);
+}
+
+/* Hover-lift chip wall (socials & interests) */
+.resume-wall-chip {
+  background: var(--rs-surface-elevated);
+  border: 1px solid var(--rs-hair-strong);
+  transition:
+    transform 0.24s var(--rs-ease),
+    border-color 0.24s var(--rs-ease),
+    box-shadow 0.24s var(--rs-ease);
+}
+
+.resume-wall-chip:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: rgb(255 122 46 / 0.4);
+  box-shadow: 0 10px 24px -14px rgb(255 91 20 / 0.35);
+}
+
+/* ── Scroll-scrubbed light-flood closing band ──────────────────────────────── */
+
+.resume-light-flood {
+  --p: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid var(--rs-hair-strong);
+  background: var(--rs-surface);
+}
+
+.resume-lf-sun {
+  position: absolute;
+  left: 50%;
+  top: calc(105% - var(--p) * 85%);
+  width: 155%;
+  height: 150%;
+  translate: -50% -18%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 122 46 / calc(0.14 + var(--p) * 0.26)) 0%,
+    rgb(255 91 20 / calc(0.06 + var(--p) * 0.16)) 46%,
+    transparent 82%
+  );
+  filter: blur(36px);
+  transition: opacity 0.2s linear;
+}
+
+.resume-lf-copy {
+  transform: translate3d(0, calc((1 - var(--p)) * 18px), 0);
+  opacity: calc(0.55 + var(--p) * 0.45);
+}
+
+/* ── Floating quick-jump dock (tucks on scroll-down, shows on scroll-up) ───── */
+
+.resume-quick-dock {
+  transition:
+    transform 0.32s var(--rs-ease),
+    opacity 0.28s ease;
+}
+
+.resume-quick-dock[data-dock='hidden'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 1.25rem, 0) scale(0.96);
+}
+
+.resume-quick-dock[data-dock='tucked'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 2.5rem, 0) scale(0.96);
+  transition-timing-function: var(--rs-ease-tuck);
+  transition-duration: 0.26s;
+}
+
+.resume-quick-dock[data-dock='visible'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+/* ── Reduced motion & print overrides ──────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .resume-word-mask > span,
+  html:not([data-motion='full']) .resume-rise-pill,
+  html:not([data-motion='full']) .resume-rise,
+  html:not([data-motion='full']) .resume-sheet-arrive,
+  html:not([data-motion='full']) .resume-sun,
+  html:not([data-motion='full']) .resume-wipe-in-next,
+  html:not([data-motion='full']) .resume-wipe-in-back,
+  html:not([data-motion='full']) .resume-wipe-out-next,
+  html:not([data-motion='full']) .resume-wipe-out-back {
+    animation: none !important;
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  html:not([data-motion='full']) [data-resume-enter] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduced'] .resume-word-mask > span,
+html[data-motion='reduced'] .resume-rise-pill,
+html[data-motion='reduced'] .resume-rise,
+html[data-motion='reduced'] .resume-sheet-arrive,
+html[data-motion='reduced'] .resume-sun,
+html[data-motion='reduced'] .resume-wipe-in-next,
+html[data-motion='reduced'] .resume-wipe-in-back,
+html[data-motion='reduced'] .resume-wipe-out-next,
+html[data-motion='reduced'] .resume-wipe-out-back {
+  animation: none !important;
+  clip-path: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+html[data-motion='reduced'] [data-resume-enter] {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+@media print {
+  .resume-stage {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  .resume-word-mask,
+  .resume-word-mask > span,
+  .resume-rise,
+  .resume-sheet-arrive,
+  [data-resume-enter] {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    overflow: visible !important;
+  }
+
+  .resume-cells {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    gap: 0.75rem !important;
+  }
+
+  .resume-cell,
+  .resume-feature-card,
+  .resume-visual-stage,
+  .resume-wall-chip {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: #d4d4d4 !important;
+    transform: none !important;
+  }
+
+  .resume-reticle::before,
+  .resume-reticle::after,
+  .resume-visual-stage::before {
+    display: none !important;
+  }
+}
