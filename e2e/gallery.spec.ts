@@ -113,6 +113,22 @@ test('creative gallery opens with left-right spotlight above the All filter bar 
   await carousel.getByRole('button', { name: 'Previous featured item', exact: true }).click();
   await expect(carousel.getByText('Pick #1')).toBeVisible();
 
+  await expect(carousel.getByRole('button', { name: /Play preview/i })).toHaveCount(0);
+
+  let foundPlayable = false;
+  for (let i = 0; i < 10; i++) {
+    const muteToggle = carousel.getByRole('button', { name: /Unmute video|Mute video/ });
+    if ((await muteToggle.count()) > 0) {
+      await expect(muteToggle).toHaveText('Unmute');
+      await muteToggle.click();
+      await expect(carousel.getByRole('button', { name: 'Mute video' })).toHaveText('Mute');
+      foundPlayable = true;
+      break;
+    }
+    await carousel.getByRole('button', { name: 'Next featured item', exact: true }).click();
+  }
+  expect(foundPlayable).toBe(true);
+
   const shuffleBtn = carousel.getByRole('button', { name: 'Shuffle spotlight picks' });
   await expect(shuffleBtn).toBeVisible();
   await shuffleBtn.click();

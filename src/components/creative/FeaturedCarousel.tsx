@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Expand, Play, Shuffle, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Expand, Play, Shuffle, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import type { CreativeProject, MediaItem } from '@/types';
 import { getCategory } from '@/data/categories';
 import { cn } from '@/lib/cn';
@@ -7,6 +7,33 @@ import { paths } from '@/lib/routes';
 import { Button } from '@/components/ui/Button';
 import { Tag } from '@/components/ui/Tag';
 import { coverMedia, findPlayable } from './media';
+
+function autoplayEmbedUrl(src: string): string {
+  try {
+    const url = new URL(src);
+    const segments = url.pathname.split('/').filter(Boolean);
+    const id = segments[segments.length - 1] ?? '';
+    url.searchParams.set('autoplay', '1');
+    url.searchParams.set('mute', '1');
+    url.searchParams.set('loop', '1');
+    if (id) url.searchParams.set('playlist', id);
+    url.searchParams.set('playsinline', '1');
+    url.searchParams.set('controls', '0');
+    url.searchParams.set('rel', '0');
+    url.searchParams.set('modestbranding', '1');
+    url.searchParams.set('enablejsapi', '1');
+    return url.toString();
+  } catch {
+    return src;
+  }
+}
+
+function syncYoutubeMute(iframe: HTMLIFrameElement | null, isMuted: boolean) {
+  iframe?.contentWindow?.postMessage(
+    JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }),
+    '*',
+  );
+}
 
 interface FeaturedCarouselProps {
   items: CreativeProject[];
@@ -31,7 +58,10 @@ export function FeaturedCarousel({
   className,
 }: FeaturedCarouselProps) {
   const [indexState, setIndexState] = useState(() => ({ ref: items, index: 0 }));
+  const [muted, setMuted] = useState(true);
   const touchStartX = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const count = items.length;
   const rawIndex = indexState.ref === items ? indexState.index : 0;
@@ -81,6 +111,7 @@ export function FeaturedCarousel({
     if (!activeProject) return null;
     const cover = coverMedia(activeProject);
     const playable = findPlayable(activeProject);
+    const embedSrc = playable?.kind === 'embed' ? autoplayEmbedUrl(playable.src) : null;
     const galleryImages = (activeProject.gallery ?? []).filter((item): item is MediaItem => item.kind === 'image');
     const previewFrames = galleryImages.slice(0, 4);
     const formatLabel =
@@ -90,12 +121,29 @@ export function FeaturedCarousel({
     const portraitCover =
       (cover.width !== undefined && cover.height !== undefined && cover.height > cover.width) ||
       activeProject.aspect === 'portrait';
-    return { cover, playable, previewFrames, formatLabel, portraitCover };
+    return { cover, playable, embedSrc, previewFrames, formatLabel, portraitCover };
   }, [activeProject]);
+
+  const activePlayableSrc = activeMedia?.playable?.src;
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = muted;
+      void videoRef.current.play().catch(() => {});
+    }
+    syncYoutubeMute(iframeRef.current, muted);
+  }, [muted, activePlayableSrc]);
+
+  const toggleMute = () => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    if (videoRef.current) videoRef.current.muted = nextMuted;
+    syncYoutubeMute(iframeRef.current, nextMuted);
+  };
 
   if (!activeProject || !activeMedia) return null;
 
-  const { cover, playable, previewFrames, formatLabel, portraitCover } = activeMedia;
+  const { cover, playable, embedSrc, previewFrames, formatLabel, portraitCover } = activeMedia;
   const rankLabel = String(activeIndex + 1).padStart(2, '0');
   const totalLabel = String(count).padStart(2, '0');
 
@@ -181,7 +229,57 @@ export function FeaturedCarousel({
             <div className="grid lg:grid-cols-12">
               <div className="relative flex overflow-hidden bg-ink-950 lg:col-span-7">
                 <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-auto lg:min-h-[23rem]">
-                  {portraitCover ? (
+                  {playable?.kind === 'video' ? (
+                    portraitCover ? (
+                      <>
+                        <img
+                          src={cover.src}
+                          alt=""
+                          aria-hidden="true"
+                          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl saturate-125"
+                        />
+                        <video
+                          key={playable.src}
+                          ref={videoRef}
+                          src={playable.src}
+                          poster={playable.poster ?? cover.src}
+                          autoPlay
+                          muted={muted}
+                          loop
+                          playsInline
+                          preload="metadata"
+                          aria-label={playable.alt || activeProject.title}
+                          className="relative z-10 h-full w-full object-contain p-2 sm:p-4"
+                        />
+                      </>
+                    ) : (
+                      <video
+                        key={playable.src}
+                        ref={videoRef}
+                        src={playable.src}
+                        poster={playable.poster ?? cover.src}
+                        autoPlay
+                        muted={muted}
+                        loop
+                        playsInline
+                        preload="metadata"
+                        aria-label={playable.alt || activeProject.title}
+                        className="h-full w-full object-cover"
+                      />
+                    )
+                  ) : playable?.kind === 'embed' && embedSrc ? (
+                    <iframe
+                      key={embedSrc}
+                      ref={iframeRef}
+                      src={embedSrc}
+                      title={playable.alt || activeProject.title}
+                      onLoad={() => syncYoutubeMute(iframeRef.current, muted)}
+                      allow="autoplay; fullscreen; picture-in-picture; encrypted-media; compute-pressure"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      className="h-full w-full border-0 bg-black"
+                    />
+                  ) : portraitCover ? (
                     <>
                       <img
                         src={cover.src}
@@ -206,23 +304,40 @@ export function FeaturedCarousel({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
                   />
-                  <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2 sm:left-4 sm:top-4">
+                  <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2 sm:left-4 sm:top-4">
                     <span className="glass inline-flex h-7 items-center gap-1.5 rounded-full px-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg">
                       {playable && <Play className="h-3 w-3 fill-current text-cre" aria-hidden="true" />}
                       {formatLabel}
                     </span>
                   </div>
-                  {onQuickView && (
+                  {playable ? (
                     <button
                       type="button"
-                      onClick={() => onQuickView(activeProject)}
-                      aria-label={`Quick view: ${activeProject.title}`}
-                      aria-haspopup="dialog"
-                      className="glass absolute bottom-3 right-3 z-10 inline-flex h-10 items-center gap-2 rounded-full px-4 text-xs font-medium text-fg transition-colors duration-200 hover:border-cre/50 hover:text-contrast sm:bottom-4 sm:right-4"
+                      onClick={toggleMute}
+                      aria-pressed={!muted}
+                      aria-label={muted ? 'Unmute video' : 'Mute video'}
+                      className="glass absolute bottom-3 right-3 z-20 inline-flex h-10 items-center gap-2 rounded-full px-4 text-xs font-medium text-fg transition-colors duration-200 hover:border-cre/50 hover:text-contrast sm:bottom-4 sm:right-4"
                     >
-                      {playable ? <Play className="h-3.5 w-3.5 fill-current text-cre" aria-hidden="true" /> : <Expand className="h-3.5 w-3.5" aria-hidden="true" />}
-                      {playable ? 'Play preview' : 'Quick view'}
+                      {muted ? (
+                        <VolumeX className="h-3.5 w-3.5 text-cre" aria-hidden="true" />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5 text-cre" aria-hidden="true" />
+                      )}
+                      {muted ? 'Unmute' : 'Mute'}
                     </button>
+                  ) : (
+                    onQuickView && (
+                      <button
+                        type="button"
+                        onClick={() => onQuickView(activeProject)}
+                        aria-label={`Quick view: ${activeProject.title}`}
+                        aria-haspopup="dialog"
+                        className="glass absolute bottom-3 right-3 z-10 inline-flex h-10 items-center gap-2 rounded-full px-4 text-xs font-medium text-fg transition-colors duration-200 hover:border-cre/50 hover:text-contrast sm:bottom-4 sm:right-4"
+                      >
+                        <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                        Quick view
+                      </button>
+                    )
                   )}
                 </div>
               </div>
