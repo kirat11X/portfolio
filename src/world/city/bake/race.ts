@@ -8,7 +8,7 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { neon } from '@/styles/tokens';
 import { RACE } from '../../config/layout';
-import { COLORS, Y } from '../constants';
+import { COLORS, DAY_GROUND, Y } from '../constants';
 import { rgb } from '../lib/GeometryBuilder';
 import { signUv } from '../lib/signAtlas';
 import { zoneUv } from '../lib/zoneAtlas';
@@ -200,7 +200,9 @@ function startGantry(b: Builders): void {
   const metal = rgb('#1b1f2e');
   const { z, xs } = START_GANTRY;
   for (const x of xs) b.metal.box(x - 0.15, 0, z - 0.15, x + 0.15, 4.6, z + 0.15, { color: metal, skip: { ny: true } });
-  b.metal.box(xs[0] - 0.15, 4.3, z - 0.2, xs[1] + 0.15, 4.9, z + 0.2, { color: rgb('#0b0d15') });
+  b.metal.withPaint(rgb(DAY_GROUND.darkPlate), () =>
+    b.metal.box(xs[0] - 0.15, 4.3, z - 0.2, xs[1] + 0.15, 4.9, z + 0.2, { color: rgb('#0b0d15') }),
+  );
   const tt = zoneUv('race:timetrial');
   for (const nz of [-1, 1]) {
     atlasQuad(b.zone, tt, new Vector3(s.x, 4.6, z + nz * 0.212), new Vector3(0, 0, nz), UP, 5.4, rgb('#ffffff', 1.4));

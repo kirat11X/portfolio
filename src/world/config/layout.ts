@@ -98,7 +98,7 @@ export const DISTRICTS: Record<DistrictId, DistrictDef> = {
     id: 'creative',
     label: 'Creative Studio',
     shortLabel: 'Creative',
-    description: 'Photography, editing, video, motion and design.',
+    description: 'Aftermovies, reels, UI/UX, print flexes and poster design.',
     accent: neon.violet,
     center: [24, 0],
     zoneRadius: 12,

@@ -47,8 +47,8 @@ export function useDaylightUniform(time: TimeOfDay) {
   }, [time]);
 }
 
-/** Direction toward the sun: high in the south-west, so facades get clear light/shade sides. */
-export const SUN_DIR = new Vector3(0.48, 0.74, 0.47).normalize();
+/** Direction toward the sun: 3/4 architectural angle so light/shade sides and shadows read clearly. */
+export const SUN_DIR = new Vector3(-0.62, 0.6, 0.51).normalize();
 
 /** Everything that differs between the two lighting setups. */
 export const LIGHTING = {
@@ -74,22 +74,22 @@ export const LIGHTING = {
     decalOpacity: 1,
   },
   day: {
-    background: '#a9c6e8',
-    fog: { color: '#c3d5ea', near: 120, far: 340 },
-    hemi: { sky: '#cfe2ff', ground: '#7a705f', intensity: 0.85 },
-    key: { color: '#fff0d6', intensity: 3.4 },
-    points: 0.25,
-    envIntensity: 0.9,
+    background: '#9ec2e8',
+    fog: { color: '#cbe0f5', near: 175, far: 430 },
+    hemi: { sky: '#b8d8ff', ground: '#9e866b', intensity: 0.95 },
+    key: { color: '#fff0cf', intensity: 3.05 },
+    points: 0.15,
+    envIntensity: 0.85,
     bloom: { threshold: 1.25, intensity: 0.55, mediumIntensity: 0.45 },
     vignette: { high: 0.32, medium: 0.26 },
-    skyline: { base: '#6d7c96', fog: '#c3d5ea' },
+    skyline: { base: '#7b8da6', fog: '#cbe0f5' },
     sky: {
-      zenith: '#3f7fd0',
-      horizon: '#c4d8ee',
-      band: '#f3efe6',
-      bandGain: 0.18,
-      nadir: '#9fb6cf',
-      disc: '#fff6e2',
+      zenith: '#2c6db8',
+      horizon: '#c9e0f5',
+      band: '#fff2db',
+      bandGain: 0.24,
+      nadir: '#98b3cf',
+      disc: '#fff5dc',
     },
     islandGlow: 0,
     decalOpacity: 0.32,
@@ -109,18 +109,25 @@ const GLSL_LIFT = /* glsl */ `
   uniform float uDay;
   uniform vec3 uDayTint;
   uniform vec2 uDayLift; // gain, desaturate
-  vec3 kiratDaylight(vec3 c) {
+  varying vec3 vDayPaint;
+  // c: albedo after maps and vertex colour. base: albedo after maps only (before
+  // the night vertex colour), used by painted vertices (GeometryBuilder.withPaint).
+  vec3 kiratDaylight(vec3 c, vec3 base) {
     vec3 lifted = sqrt(max(c, vec3(0.0)));
     float l = dot(lifted, vec3(0.2126, 0.7152, 0.0722));
     lifted = mix(lifted, vec3(l), uDayLift.y) * uDayTint * uDayLift.x;
-    return mix(c, lifted, uDay);
+    float painted = step(1e-4, max(vDayPaint.r, max(vDayPaint.g, vDayPaint.b)));
+    vec3 day = mix(lifted, base * vDayPaint, painted);
+    return mix(c, day, uDay);
   }
 `;
 
 /**
  * Adds the daylight lift to a lit (or basic) material: the albedo after vertex
- * colours / maps is raised toward a sunlit value as uDay goes 0 → 1. Chains any
- * existing onBeforeCompile and extends the program cache key.
+ * colours / maps is raised toward a sunlit value as uDay goes 0 → 1. Vertices
+ * carrying a day paint (`aDay`, from GeometryBuilder.withPaint) use that colour
+ * instead. Chains any existing onBeforeCompile and extends the program cache key.
+ * The geometry must have an `aDay` attribute (every GeometryBuilder output does).
  */
 export function withDaylight<T extends Material>(material: T, lift: DaylightLift): T {
   const previous = material.onBeforeCompile.bind(material);
@@ -131,10 +138,16 @@ export function withDaylight<T extends Material>(material: T, lift: DaylightLift
     shader.uniforms.uDay = cityUniforms.uDay;
     shader.uniforms.uDayTint = { value: tint };
     shader.uniforms.uDayLift = { value: [lift.gain, lift.desaturate] };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec3 aDay;\nvarying vec3 vDayPaint;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDayPaint = aDay;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${GLSL_LIFT}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = kiratDaylight( diffuseColor.rgb );');
+      .replace(
+        '#include <color_fragment>',
+        'vec3 kiratBase = diffuseColor.rgb;\n#include <color_fragment>\ndiffuseColor.rgb = kiratDaylight( diffuseColor.rgb, kiratBase );',
+      );
   };
-  material.customProgramCacheKey = () => `${previousKey()}|daylight`;
+  material.customProgramCacheKey = () => `${previousKey()}|daylight-v2`;
   return material;
 }

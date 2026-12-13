@@ -3,7 +3,7 @@
 
 import { Vector3 } from 'three';
 import { ISLAND_CENTER, islandOutline } from '../../config/layout';
-import { COLORS, ISLAND_DEPTH } from '../constants';
+import { COLORS, DAY_GROUND, ISLAND_DEPTH } from '../constants';
 import { rgb } from '../lib/GeometryBuilder';
 import type { Builders } from './builders';
 
@@ -23,16 +23,21 @@ export function bakeIsland(b: Builders): void {
 
   // Top surface: fan from the centre (normal +Y needs (c, p[i+1], p[i])).
   _o.set(ISLAND_CENTER.x, 0, ISLAND_CENTER.z);
-  for (let i = 0; i < n; i++) {
-    const [x0, z0] = top[i];
-    const [x1, z1] = top[(i + 1) % n];
-    b.ground.tri(_o, _a.set(x1, 0, z1), _b.set(x0, 0, z0), ground, [ISLAND_CENTER.x / s, -ISLAND_CENTER.z / s, x1 / s, -z1 / s, x0 / s, -z0 / s]);
-  }
+  b.ground.withPaint(rgb(DAY_GROUND.island), () => {
+    for (let i = 0; i < n; i++) {
+      const [x0, z0] = top[i];
+      const [x1, z1] = top[(i + 1) % n];
+      b.ground.tri(_o, _a.set(x1, 0, z1), _b.set(x0, 0, z0), ground, [ISLAND_CENTER.x / s, -ISLAND_CENTER.z / s, x1 / s, -z1 / s, x0 / s, -z0 / s]);
+    }
+  });
 
   const edge = rgb('#323952');
   const sideTop = rgb(COLORS.islandSide);
   const sideBottom = rgb('#07080e');
   const bottom = rgb(COLORS.islandBottom);
+  const dayEdge = rgb(DAY_GROUND.islandEdge);
+  const daySide = rgb(DAY_GROUND.islandSideTop).lerp(rgb(DAY_GROUND.islandSideBottom), 0.35);
+  const dayBottom = rgb(DAY_GROUND.islandSideBottom);
   const yTop = -chamfer;
   const yBot = -ISLAND_DEPTH;
   for (let i = 0; i < n; i++) {
@@ -41,17 +46,19 @@ export function bakeIsland(b: Builders): void {
     const [tx0, tz0] = top[i];
     const [tx1, tz1] = top[(i + 1) % n];
     // Chamfer.
-    b.island.quad(_a.set(tx0, 0, tz0), _b.set(tx1, 0, tz1), _c.set(x1, yTop, z1), _d.set(x0, yTop, z0), edge);
+    b.island.withPaint(dayEdge, () => b.island.quad(_a.set(tx0, 0, tz0), _b.set(tx1, 0, tz1), _c.set(x1, yTop, z1), _d.set(x0, yTop, z0), edge));
     // Side wall with a vertical gradient.
-    b.island.quad(
-      _a.set(x0, yTop, z0),
-      _b.set(x1, yTop, z1),
-      _c.set(x1, yBot, z1),
-      _d.set(x0, yBot, z0),
-      [sideTop, sideTop, sideBottom, sideBottom],
+    b.island.withPaint(daySide, () =>
+      b.island.quad(
+        _a.set(x0, yTop, z0),
+        _b.set(x1, yTop, z1),
+        _c.set(x1, yBot, z1),
+        _d.set(x0, yBot, z0),
+        [sideTop, sideTop, sideBottom, sideBottom],
+      ),
     );
     // Underside.
-    b.island.tri(_o.set(ISLAND_CENTER.x, yBot, ISLAND_CENTER.z), _a.set(x0, yBot, z0), _b.set(x1, yBot, z1), bottom);
+    b.island.withPaint(dayBottom, () => b.island.tri(_o.set(ISLAND_CENTER.x, yBot, ISLAND_CENTER.z), _a.set(x0, yBot, z0), _b.set(x1, yBot, z1), bottom));
   }
 
   // Trim lines just proud of the wall.

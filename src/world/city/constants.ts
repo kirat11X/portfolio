@@ -60,6 +60,44 @@ export const COLORS = {
   tree: '#0f2629',
 } as const;
 
+/**
+ * Daytime facade paints (sRGB). Night facades are near-black blues; by day each
+ * block gets a sunlit render / brick / painted-concrete colour, biased by the
+ * nearest district so the quarters read apart: cool tones near Engineering,
+ * warm near Creative, sandstone near About, playful near Gaming.
+ */
+export const DAY_FACADES: Record<DistrictId, string[]> = {
+  hub: ['#d8cbb8', '#cbb698', '#aebdcc', '#d6ae92'],
+  engineering: ['#5d8fae', '#73a69c', '#547f8c', '#9eb4c7', '#6c8ab5', '#c8c2b4'],
+  creative: ['#cc6b52', '#d69c4e', '#c76b78', '#d98f6c', '#9e77a3', '#d9c2a7'],
+  about: ['#cfb07e', '#bd8858', '#b58b68', '#d6c5a3', '#8ea378', '#c79362'],
+  gaming: ['#d97248', '#8f78bf', '#db9f46', '#5fa896', '#cf748e', '#d6c6a9'],
+};
+
+/** Daytime trim / roof paints shared by every block. */
+export const DAY_TRIM = {
+  podiums: ['#c7beb0', '#9da6b2', '#b8ab99'],
+  parapet: '#e3dacb',
+  roof: '#8c8982',
+  clutter: '#b8bec7',
+  clutterTop: '#9ea5b0',
+  tank: '#a67b56',
+  metal: '#656d7a',
+} as const;
+
+/** Daytime ground, paving and dark backing-plate paints. */
+export const DAY_GROUND = {
+  island: '#9ea6b2',
+  islandEdge: '#b8b2a6',
+  islandSideTop: '#7b8494',
+  islandSideBottom: '#454d5c',
+  sidewalk: '#cfc6b6',
+  curb: '#9c9589',
+  parking: '#858d99',
+  concourse: '#b8b3a8',
+  darkPlate: '#181d2a',
+} as const;
+
 export type DistrictAccent = keyof typeof ACCENT;
 
 /** Direction toward the moon (sky glow and the moonlight both use it). */

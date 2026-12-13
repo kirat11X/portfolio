@@ -11,6 +11,8 @@ interface VideoPlayerProps {
   title: string;
   /** WebVTT caption or subtitle tracks (video files only). */
   tracks?: CaptionTrack[];
+  /** Start playback immediately (used after an explicit Play click). */
+  autoPlay?: boolean;
   className?: string;
 }
 
@@ -18,7 +20,7 @@ interface VideoPlayerProps {
  * Native, accessible video: browser controls, poster frame, inline playback on
  * phones, caption tracks, and no autoplay. Embeds render as a titled iframe.
  */
-export function VideoPlayer({ media, title, tracks = [], className }: VideoPlayerProps) {
+export function VideoPlayer({ media, title, tracks = [], autoPlay = false, className }: VideoPlayerProps) {
   const [failed, setFailed] = useState(false);
   const ratio = media.width && media.height ? media.width / media.height : 16 / 9;
   const name = media.alt.trim() || title;
@@ -29,7 +31,7 @@ export function VideoPlayer({ media, title, tracks = [], className }: VideoPlaye
         src={media.src}
         title={name}
         loading="lazy"
-        allow="fullscreen; picture-in-picture; encrypted-media"
+        allow="autoplay; fullscreen; picture-in-picture; encrypted-media; compute-pressure"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
         className={cn('block w-full rounded-card border-0 bg-black', className)}
@@ -63,6 +65,7 @@ export function VideoPlayer({ media, title, tracks = [], className }: VideoPlaye
       width={media.width}
       height={media.height}
       controls
+      autoPlay={autoPlay}
       playsInline
       preload="metadata"
       aria-label={name}

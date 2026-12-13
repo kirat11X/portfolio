@@ -8,6 +8,7 @@ const EngineeringGallery = lazy(() => import('@/pages/EngineeringGallery'));
 const EngineeringProjectPage = lazy(() => import('@/pages/EngineeringProjectPage'));
 const CreativeGallery = lazy(() => import('@/pages/CreativeGallery'));
 const CreativeProjectPage = lazy(() => import('@/pages/CreativeProjectPage'));
+const FeaturedPage = lazy(() => import('@/pages/FeaturedPage'));
 const AboutPage = lazy(() => import('@/pages/AboutPage'));
 const ResumePage = lazy(() => import('@/pages/ResumePage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="engineering/:slug" element={<EngineeringProjectPage />} />
           <Route path="creative" element={<CreativeGallery />} />
           <Route path="creative/:slug" element={<CreativeProjectPage />} />
+          <Route path="featured" element={<FeaturedPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="resume" element={<ResumePage />} />
           <Route path="contact" element={<ContactPage />} />

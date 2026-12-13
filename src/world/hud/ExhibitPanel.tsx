@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { VideoPlayer } from '@/components/creative/VideoPlayer';
+import { findPlayable } from '@/components/creative/media';
 import { Button } from '@/components/ui/Button';
 import { ProjectCover } from '@/components/ui/ProjectCover';
 import { Tag } from '@/components/ui/Tag';
@@ -34,6 +36,7 @@ export function ExhibitPanel() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Exhibit changes made with previous/next are announced (focus stays on the button).
   const [announcement, setAnnouncement] = useState<{ id: string; text: string } | null>(null);
+  const [playingId, setPlayingId] = useState<string | null>(null);
 
   // Focus the heading on open; give focus back on close.
   useLayoutEffect(() => {
@@ -79,6 +82,12 @@ export function ExhibitPanel() {
   if (!exhibit) return <>{liveRegion}</>;
 
   const { project } = exhibit;
+  const playable = project.discipline === 'creative' && project.medium === 'video' ? findPlayable(project) : undefined;
+  const playing = Boolean(playable && playingId === exhibit.id);
+  const playMedia =
+    playable?.kind === 'embed'
+      ? { ...playable, src: `${playable.src}${playable.src.includes('?') ? '&' : '?'}autoplay=1` }
+      : playable;
   const tone = project.discipline === 'engineering' ? 'eng' : 'cre';
   const index = WORLD_EXHIBITS.findIndex((e) => e.id === exhibit.id);
   const count = WORLD_EXHIBITS.length;
@@ -131,7 +140,35 @@ export function ExhibitPanel() {
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-5">
-          <ProjectCover project={project} aspect="landscape" className="mb-5 hidden rounded-xl md:block" showPlaceholderLabel={false} />
+          {playable ? (
+            playing && playMedia ? (
+              <VideoPlayer key={exhibit.id} media={playMedia} title={project.title} autoPlay className="mb-5 max-h-[22rem] rounded-xl" />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPlayingId(exhibit.id)}
+                aria-label={`Play video: ${project.title}`}
+                className="group relative mb-5 block w-full overflow-hidden rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cre"
+              >
+                <ProjectCover
+                  project={project}
+                  aspect="landscape"
+                  showPlaceholderLabel={false}
+                  imgClassName="transition-transform duration-300 ease-out-expo group-hover:scale-[1.03]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 grid place-items-center bg-black/25 transition-colors duration-200 group-hover:bg-black/35"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-ink-950/80 text-white shadow-panel backdrop-blur-md transition-transform duration-200 group-hover:scale-105">
+                    <Play className="ml-0.5 h-5 w-5 fill-current" />
+                  </span>
+                </span>
+              </button>
+            )
+          ) : (
+            <ProjectCover project={project} aspect="landscape" className="mb-5 hidden rounded-xl md:block" showPlaceholderLabel={false} />
+          )}
           <p className={tone === 'eng' ? 'eyebrow text-eng' : 'eyebrow text-cre'}>{DISTRICTS[exhibit.district].label}</p>
           <h2
             id={TITLE_ID}

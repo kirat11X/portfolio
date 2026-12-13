@@ -58,7 +58,7 @@ export const creativeCategories: CategoryMeta<CreativeCategory>[] = [
     discipline: 'creative',
     label: 'Video Editing',
     shortLabel: 'Video',
-    description: 'Edits, reels and short films.',
+    description: 'Reels, aftermovies, concert edits and teasers.',
   },
   {
     id: 'motion',
@@ -72,14 +72,14 @@ export const creativeCategories: CategoryMeta<CreativeCategory>[] = [
     discipline: 'creative',
     label: 'UI / UX Design',
     shortLabel: 'UI / UX',
-    description: 'Interface design and prototypes in Figma.',
+    description: 'Interface concepts, landing pages and motion prototypes.',
   },
   {
     id: 'graphic-design',
     discipline: 'creative',
-    label: 'Graphic Design',
-    shortLabel: 'Graphic',
-    description: 'Posters, branding, thumbnails and event creatives.',
+    label: 'Graphic & Print Design',
+    shortLabel: 'Graphic & Print',
+    description: 'Posters, print flexes, brochures, maps, ID cards, branding and decks.',
   },
 ];
 

@@ -9,12 +9,12 @@ import { COLORS } from './constants';
 import { useDisposable } from './lib/useDisposable';
 import { useTimeOfDay } from './lib/daylight';
 
-/** Sunlit canopy green (the night colour is COLORS.tree). */
-const DAY_TREE = '#4f8a4a';
+/** Sunlit canopy greens (the night colour is COLORS.tree). */
+const DAY_TREES = ['#4a8c42', '#5e9e47', '#3f7d4c'] as const;
 
 function applyTreeLighting(canopy: MeshStandardMaterial, trunk: MeshStandardMaterial, day: boolean) {
   canopy.emissiveIntensity = day ? 0 : 0.6;
-  trunk.color.set(day ? '#5a4632' : '#1a1712');
+  trunk.color.set(day ? '#6b533b' : '#1a1712');
 }
 
 const _o = new Object3D();
@@ -59,7 +59,7 @@ export function Trees() {
       _o.scale.set(0.36 * tree.scale, 0.46 * tree.scale, 0.36 * tree.scale);
       _o.updateMatrix();
       c.setMatrixAt(i, _o.matrix);
-      _c.set(day ? DAY_TREE : COLORS.tree).multiplyScalar(tree.tint);
+      _c.set(day ? DAY_TREES[i % DAY_TREES.length] : COLORS.tree).multiplyScalar(day ? 0.78 + (tree.tint - 0.8) * 0.65 : tree.tint);
       c.setColorAt(i, _c);
     });
     t.instanceMatrix.needsUpdate = true;
@@ -72,8 +72,8 @@ export function Trees() {
   if (!trees.length) return null;
   return (
     <group name="trees">
-      <instancedMesh ref={trunks} args={[res.trunkGeo, res.trunkMat, trees.length]} />
-      <instancedMesh ref={canopies} args={[res.canopyGeo, res.canopyMat, trees.length]} />
+      <instancedMesh ref={trunks} args={[res.trunkGeo, res.trunkMat, trees.length]} castShadow receiveShadow />
+      <instancedMesh ref={canopies} args={[res.canopyGeo, res.canopyMat, trees.length]} castShadow receiveShadow />
     </group>
   );
 }

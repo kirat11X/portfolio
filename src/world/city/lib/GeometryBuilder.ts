@@ -22,6 +22,8 @@ export interface BoxOptions {
   color: RGB;
   /** Colour of the top face (defaults to `color`). */
   top?: RGB;
+  /** Daytime colour of the top face (defaults to the active `withPaint` colour). */
+  dayTop?: RGB;
   /** Colour of the bottom face (defaults to `color`). */
   bottom?: RGB;
   /** Skip faces, e.g. the bottom of anything sitting on the ground. */
@@ -48,9 +50,27 @@ export class GeometryBuilder {
   private readonly uv: number[] = [];
   private readonly col: number[] = [];
   private readonly win: number[] | null;
+  /** Daytime albedo per vertex (0,0,0 = unpainted: the material's daylight lift applies). */
+  private readonly day: number[] = [];
+  private paint: RGB | null = null;
 
   constructor(options: { windows?: boolean } = {}) {
     this.win = options.windows ? [] : null;
+  }
+
+  /**
+   * Runs `fn` with a daytime colour applied to every vertex it adds. Day mode
+   * renders those vertices with this albedo instead of the lifted night colour
+   * (see withDaylight in lib/daylight.ts). Night rendering is unaffected.
+   */
+  withPaint(color: RGB | null, fn: () => void): void {
+    const previous = this.paint;
+    this.paint = color;
+    try {
+      fn();
+    } finally {
+      this.paint = previous;
+    }
   }
 
   get vertexCount(): number {
@@ -63,6 +83,11 @@ export class GeometryBuilder {
     this.uv.push(u, v);
     this.col.push(c.r, c.g, c.b);
     this.win?.push(w);
+    const paint = this.paint;
+    if (paint) {
+      // Keep painted vertices distinguishable from unpainted (0,0,0).
+      this.day.push(Math.max(paint.r, 1e-3), Math.max(paint.g, 1e-3), Math.max(paint.b, 1e-3));
+    } else this.day.push(0, 0, 0);
   }
 
   /**
@@ -166,10 +191,14 @@ export class GeometryBuilder {
     if (!skip.nx) side(_a.set(x0, y0, z0), _b.set(x0, y0, z1), _c.set(x0, y1, z1), _d.set(x0, y1, z0), dz, z0, z1);
     if (!skip.pz) side(_a.set(x0, y0, z1), _b.set(x1, y0, z1), _c.set(x1, y1, z1), _d.set(x0, y1, z1), dx, x0, x1);
     if (!skip.nz) side(_a.set(x1, y0, z0), _b.set(x0, y0, z0), _c.set(x0, y1, z0), _d.set(x1, y1, z0), dx, -x1, -x0);
-    if (!skip.py)
-      this.quad(_a.set(x0, y1, z1), _b.set(x1, y1, z1), _c.set(x1, y1, z0), _d.set(x0, y1, z0), top, [
-        x0 / s, -z1 / s, x1 / s, -z1 / s, x1 / s, -z0 / s, x0 / s, -z0 / s,
-      ]);
+    if (!skip.py) {
+      const emitTop = () =>
+        this.quad(_a.set(x0, y1, z1), _b.set(x1, y1, z1), _c.set(x1, y1, z0), _d.set(x0, y1, z0), top, [
+          x0 / s, -z1 / s, x1 / s, -z1 / s, x1 / s, -z0 / s, x0 / s, -z0 / s,
+        ]);
+      if (o.dayTop) this.withPaint(o.dayTop, emitTop);
+      else emitTop();
+    }
     if (!skip.ny)
       this.quad(_a.set(x0, y0, z0), _b.set(x1, y0, z0), _c.set(x1, y0, z1), _d.set(x0, y0, z1), bottom, [
         x0 / s, -z0 / s, x1 / s, -z0 / s, x1 / s, -z1 / s, x0 / s, -z1 / s,
@@ -207,6 +236,9 @@ export class GeometryBuilder {
     g.setAttribute('uv', new BufferAttribute(new Float32Array(this.uv), 2));
     g.setAttribute('color', new BufferAttribute(new Float32Array(this.col), 3));
     if (this.win) g.setAttribute('aWin', new BufferAttribute(new Float32Array(this.win), 1));
+    // Always uploaded: lit city materials read it (0,0,0 = unpainted). Relying on a
+    // missing attribute's generic default is unsafe (that state is shared across programs).
+    g.setAttribute('aDay', new BufferAttribute(new Float32Array(this.day), 3));
     g.computeBoundingSphere();
     g.computeBoundingBox();
     return g;

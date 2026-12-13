@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Camera, CircleHelp, LayoutGrid, Map as MapIcon, Waves } from 'lucide-react';
+import { Camera, CircleHelp, LayoutGrid, Map as MapIcon, Moon, Sun, Waves } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useMotionStore, useReducedMotion } from '@/lib/motion';
+import { useDaylightStore, useTimeOfDay } from '../city/lib/daylight';
 import { toggleShowcase } from '../scene/showcase';
 import { useHudStore } from '../scene/uiState';
 import { useWorldStore } from '../state/worldStore';
@@ -50,6 +51,8 @@ export function Toolbar({ onRequestClassic }: { onRequestClassic: () => void }) 
   const setHelpOpen = useWorldStore((s) => s.setHelpOpen);
   const setMapOpen = useHudStore((s) => s.setMapOpen);
   const showcase = useHudStore((s) => s.showcase);
+  const day = useTimeOfDay() === 'day';
+  const setOverride = useDaylightStore((s) => s.setOverride);
   return (
     <div className="absolute right-4 top-3 flex items-center gap-2 sm:right-6">
       <CarPicker />
@@ -63,6 +66,12 @@ export function Toolbar({ onRequestClassic }: { onRequestClassic: () => void }) 
       />
       <ToolButton label="Map" icon={<MapIcon className="h-[18px] w-[18px]" />} onClick={() => setMapOpen(true)} />
       <ToolButton label="Controls and help" icon={<CircleHelp className="h-[18px] w-[18px]" />} onClick={() => setHelpOpen(true)} />
+      <ToolButton
+        label={day ? 'Switch to night' : 'Switch to daylight'}
+        iconOnly
+        icon={day ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
+        onClick={() => setOverride(day ? 'night' : 'day')}
+      />
       <ToolButton
         label="Reduce motion"
         icon={<Waves className="h-[18px] w-[18px]" />}

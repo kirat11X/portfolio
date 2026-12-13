@@ -29,3 +29,6 @@ test-results
 playwright-report
 blob-report
 playwright/.cache
+
+# Raw print/video source assets (>100 MB originals rendered into public/creative/)
+POSTS/

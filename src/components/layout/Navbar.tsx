@@ -138,7 +138,7 @@ export function Navbar({ overlay = false }: NavbarProps) {
             </ul>
             <div className="pointer-events-auto flex items-center gap-1.5 justify-self-end">
               {/* The 3D world is always night, so the theme control only shows on the site pages. */}
-              <ThemeMenu className={overlay ? 'pointer-events-auto' : undefined} note={overlay ? 'Applies to the site pages — the 3D district always stays at night.' : undefined} />
+              <ThemeMenu className={overlay ? 'pointer-events-auto' : undefined} note={overlay ? 'Light switches the 3D district to daylight; Dark switches it to night.' : undefined} />
               {ctaItem && (
                 <NavLink
                   to={ctaItem.path}

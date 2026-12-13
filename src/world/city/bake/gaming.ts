@@ -7,7 +7,7 @@
 import { ExtrudeGeometry, Matrix4, Shape, Vector3, type BufferGeometry } from 'three';
 import { neon } from '@/styles/tokens';
 import { ARENA, GAMING_SPOTS, PLAZAS, RACE, type InteractiveSpot } from '../../config/layout';
-import { COLORS, Y } from '../constants';
+import { COLORS, DAY_GROUND, Y } from '../constants';
 import { rgb, type RGB } from '../lib/GeometryBuilder';
 import { createRng } from '../lib/random';
 import { signUv } from '../lib/signAtlas';
@@ -28,12 +28,13 @@ export interface CabinetDef {
   marquee: string;
   accent: string;
   body: string;
+  dayBody: string;
 }
 
 export const CABINETS: CabinetDef[] = [
-  { spot: GAMING_SPOTS.tetris, screen: 'blocks', marquee: 'cab:blocks', accent: neon.cyan, body: '#121a36' },
-  { spot: GAMING_SPOTS.pacman, screen: 'pacmaze', marquee: 'cab:pacmaze', accent: '#ffd23e', body: '#1f1a0c' },
-  { spot: GAMING_SPOTS.catgpt, screen: 'catgpt', marquee: 'cab:catgpt', accent: neon.magenta, body: '#220c26' },
+  { spot: GAMING_SPOTS.tetris, screen: 'blocks', marquee: 'cab:blocks', accent: neon.cyan, body: '#121a36', dayBody: '#28558c' },
+  { spot: GAMING_SPOTS.pacman, screen: 'pacmaze', marquee: 'cab:pacmaze', accent: '#ffd23e', body: '#1f1a0c', dayBody: '#c49525' },
+  { spot: GAMING_SPOTS.catgpt, screen: 'catgpt', marquee: 'cab:catgpt', accent: neon.magenta, body: '#220c26', dayBody: '#7d358a' },
 ];
 
 /** Cabinet dimensions in its local frame (front = +Z). */
@@ -92,7 +93,7 @@ function cabinet(b: Builders, def: CabinetDef): void {
   const dark = rgb('#07080d');
   const accent = rgb(def.accent, 1.7);
   const soft = rgb(def.accent, 0.9);
-  f.geo(b.metal, cabinetBody(), new Matrix4(), body);
+  b.metal.withPaint(rgb(def.dayBody), () => f.geo(b.metal, cabinetBody(), new Matrix4(), body));
   // Screen bezel (dark glass) just proud of the sloped front.
   const s = CAB.screen;
   f.box(b.glass, 0, s.y, s.z - 0.012, s.w + 0.12, s.h + 0.12, 0.012, dark, s.rx);
@@ -114,7 +115,7 @@ function cabinet(b: Builders, def: CabinetDef): void {
   const zq = zoneUv(def.marquee);
   f.quad(b.zone, 0, m.y, m.z, m.w, m.w / zq.aspect, rgb('#ffffff', 1.25), zq.uv);
   // Coin door.
-  f.box(b.metal, 0, 0.55, 0.365, 0.34, 0.36, 0.012, rgb('#0b0c12'));
+  b.metal.withPaint(rgb(DAY_GROUND.darkPlate), () => f.box(b.metal, 0, 0.55, 0.365, 0.34, 0.36, 0.012, rgb('#0b0c12')));
   for (const x of [-0.07, 0.07]) f.box(b.neon, x, 0.62, 0.373, 0.035, 0.08, 0.006, rgb(neon.amber, 2.2));
   // Joystick (static; the buttons blink in the FX mesh).
   const [jz, jy] = panelPoint(0.45);

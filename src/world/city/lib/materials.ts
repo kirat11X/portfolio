@@ -46,9 +46,21 @@ export function createFacadeMaterial(windows: Texture): MeshStandardMaterial {
       .replace(
         '#include <roughnessmap_fragment>',
         '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.16, winMask );',
+      )
+      // Runs after color_fragment (and the daylight paint applied there by
+      // withDaylight): by day, panes become blue-tinted dark glass that picks up
+      // the sky in the environment reflection instead of a darker wall colour.
+      .replace(
+        '#include <alphamap_fragment>',
+        `#include <alphamap_fragment>
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.05, 0.085, 0.13 ), 0.82 * winMask * uDayWin );`,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        '#include <metalnessmap_fragment>\nmetalnessFactor = mix( metalnessFactor, 0.75, winMask * uDayWin );',
       );
   };
-  material.customProgramCacheKey = () => 'kirat-city-facade-v2';
+  material.customProgramCacheKey = () => 'kirat-city-facade-v3';
   return material;
 }
 

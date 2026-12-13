@@ -24,7 +24,7 @@ export interface DistrictInfo {
 export const DISTRICT_INFO: Record<DistrictId, DistrictInfo> = {
   hub: { subtitle: 'Start here', detail: DISTRICTS.hub.description },
   engineering: { subtitle: 'Engineering projects', detail: 'Software, ML, computer vision and research — with a door to the full gallery.' },
-  creative: { subtitle: 'Creative work', detail: 'Photography, editing, video, motion and design — with a door to the full gallery.' },
+  creative: { subtitle: 'Creative work', detail: 'Aftermovies, reels, UI/UX, print flexes and poster design — with a door to the full gallery.' },
   about: { subtitle: 'About · Résumé · Contact', detail: `Three doors: background and skills, the résumé, and ways to get in touch (${contactChannels}).` },
   gaming: {
     subtitle: 'Arcade · Car soccer · Time trial',

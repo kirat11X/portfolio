@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { ProjectCover } from '@/components/ui/ProjectCover';
 import { Tag } from '@/components/ui/Tag';
 import { DeviceFrame } from './DeviceFrame';
-import { isPlaceholder, projectAspect, typeset } from './media';
+import { isPlaceholder, projectAspect, triptychImages, typeset } from './media';
 
 interface CreativeTileProps {
   project: CreativeProject;
@@ -47,7 +47,13 @@ export function CreativeTile({ project, onQuickView, headingLevel: Heading = 'h2
         {project.medium === 'design' ? (
           <DesignStage project={project} portrait={aspect === 'portrait'} loading={loading} zoom={zoom} />
         ) : (
-          <ProjectCover project={project} aspect={aspect} loading={loading} showPlaceholderLabel={false} imgClassName={zoom} />
+          <ProjectCover
+            project={project}
+            aspect={triptychImages(project) ? 'triptych' : aspect}
+            loading={loading}
+            showPlaceholderLabel={false}
+            imgClassName={zoom}
+          />
         )}
 
         <div
@@ -67,10 +73,12 @@ export function CreativeTile({ project, onQuickView, headingLevel: Heading = 'h2
             'pointer-fine:translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0',
           )}
         >
-          {/* Title first in the DOM so the link reads "title, discipline"; shown below the discipline. */}
+          {/* Title first in the DOM so the link reads "title, discipline"; shown below the format badge. */}
           <div className="flex min-w-0 flex-1 flex-col-reverse gap-1.5">
             <Heading className="text-[15px] font-semibold leading-snug text-fg sm:text-base">{typeset(project.title)}</Heading>
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-cre">{category.shortLabel}</p>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-cre">
+              {category.id === 'graphic-design' && project.tags[0] ? project.tags[0] : category.shortLabel}
+            </p>
           </div>
           <ArrowUpRight className="mb-0.5 h-5 w-5 shrink-0 text-fg" aria-hidden="true" />
         </div>
@@ -126,7 +134,15 @@ function DesignStage({ project, portrait, loading, zoom }: DesignStageProps) {
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(rgb(var(--contrast-rgb)/0.08)_1px,transparent_1px)] bg-size-[18px_18px] opacity-70"
       />
-      <DeviceFrame kind={portrait ? 'phone' : 'browser'} className={cn('relative', portrait ? 'w-[46%]' : 'w-[84%]', zoom)}>
+      <DeviceFrame
+        kind={portrait ? 'phone' : 'browser'}
+        screenRatio={
+          !portrait && project.cover?.width && project.cover?.height
+            ? project.cover.width / project.cover.height
+            : undefined
+        }
+        className={cn('relative', portrait ? 'w-[46%]' : 'w-[86%]', zoom)}
+      >
         <ProjectCover
           project={project}
           fill

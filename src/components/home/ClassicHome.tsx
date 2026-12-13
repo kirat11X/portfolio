@@ -1,4 +1,5 @@
-import { ArrowRight, Box, TriangleAlert, X } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Box, Shuffle, TriangleAlert, X } from 'lucide-react';
 import { ProjectCard } from '@/components/gallery/ProjectCard';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -8,7 +9,7 @@ import { Tag } from '@/components/ui/Tag';
 import { creativeCategories } from '@/data/categories';
 import { profileData } from '@/data/profile';
 import { cn } from '@/lib/cn';
-import { getFeatured } from '@/lib/projects';
+import { countByCategory, getFeatured, sampleFeaturedCreative } from '@/lib/projects';
 import { paths } from '@/lib/routes';
 import { useViewStore } from '@/lib/viewMode';
 import { DistrictMap } from './DistrictMap';
@@ -19,7 +20,12 @@ import { SkillGroups } from './SkillGroups';
 // Everything here is read from the data files.
 
 const featuredEngineering = getFeatured('engineering', 5);
-const featuredCreative = getFeatured('creative', 4);
+const initialFeaturedCreative = getFeatured('creative', 4);
+const activeCreativeCategories = (() => {
+  const counts = countByCategory('creative');
+  const populated = creativeCategories.filter((category) => counts.has(category.id));
+  return populated.length ? populated : creativeCategories;
+})();
 
 /** Column classes that keep a row of `count` cards free of orphans. */
 function gridColumns(count: number): string {
@@ -140,7 +146,7 @@ function DistrictCard({ webgl, onEnter }: { webgl: boolean; onEnter: () => void 
       <DistrictMap className="mx-auto mt-4 max-w-sm" />
       <p className="mt-5 px-1 text-sm leading-relaxed text-fg-muted">
         {webgl
-          ? 'This site is also a small night-time district you can drive around: engineering to the west, the creative studio to the east.'
+          ? 'This site is also an interactive 3D district you can drive around: engineering to the west, the creative studio to the east.'
           : 'This site also has an interactive 3D district, but it needs WebGL, which is not available in this browser. Everything it contains is right here.'}
       </p>
       {webgl && (
@@ -186,8 +192,15 @@ function FeaturedEngineering() {
 }
 
 function CreativeHighlights() {
+  const [featuredCreative, setFeaturedCreative] = useState(initialFeaturedCreative);
   if (featuredCreative.length === 0) return null;
   const curating = featuredCreative.every((project) => project.placeholder);
+
+  const reshuffle = () => {
+    setFeaturedCreative((current) =>
+      sampleFeaturedCreative(4, new Set(current.map((project) => project.slug))),
+    );
+  };
 
   return (
     <section aria-labelledby="home-creative" className="border-t border-line py-20 sm:py-24">
@@ -199,17 +212,28 @@ function CreativeHighlights() {
           title="The creative studio"
           description={
             curating
-              ? 'Photography, photo editing, video, motion graphics and design. The studio is being curated: the entries below are labelled placeholders until the original work is added.'
-              : 'Photography, photo editing, video, motion graphics and design.'
+              ? 'Aftermovies, reels, UI/UX concepts, graphic posts, printables, brochures and PPTs. The studio is being curated: the entries below are labelled placeholders until the original work is added.'
+              : 'Selected samples from a wider creative archive — aftermovies, reels, UI/UX concepts, graphic posts, printables, brochures and PPTs.'
           }
           action={
-            <Button to={paths.creative} variant="outline" tone="cre" iconRight={<ArrowRight className="h-4 w-4" />}>
-              Visit the studio
-            </Button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                type="button"
+                onClick={reshuffle}
+                variant="ghost"
+                tone="cre"
+                iconLeft={<Shuffle className="h-4 w-4" />}
+              >
+                Shuffle
+              </Button>
+              <Button to={paths.creative} variant="outline" tone="cre" iconRight={<ArrowRight className="h-4 w-4" />}>
+                Visit the studio
+              </Button>
+            </div>
           }
         />
         <ul aria-label="Creative disciplines" className="-mt-4 mb-10 flex flex-wrap gap-2">
-          {creativeCategories.map((category) => (
+          {activeCreativeCategories.map((category) => (
             <li key={category.id}>
               <Tag tone="neutral" casing="plain" size="md">
                 {category.label}
@@ -296,7 +320,7 @@ function ContactCallout() {
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-fg-muted">
               I’m open to collaborating on software, machine learning and computer vision projects, and on
-              photography, video and design work.
+              video editing, UI/UX and print/graphic design work.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button to={paths.contact} iconRight={<ArrowRight className="h-4 w-4" />}>

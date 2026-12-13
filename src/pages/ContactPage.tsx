@@ -16,7 +16,7 @@ const BLURB: Partial<Record<SocialLink['kind'], string>> = {
   email: 'Write to me directly.',
   github: 'Repositories and code.',
   linkedin: 'Professional profile.',
-  instagram: 'Photography and visual work.',
+  instagram: 'Reels, posters, print and visual work.',
   behance: 'Design projects.',
   dribbble: 'Design work.',
 };
@@ -34,7 +34,7 @@ export default function ContactPage() {
       <PageHeader
         eyebrow="Contact"
         title="Let’s talk."
-        lede="I’m happy to hear about collaborations: software, machine learning and computer vision projects, or photography, video and design work."
+        lede="I’m happy to hear about collaborations: software, machine learning and computer vision projects, or video editing, UI/UX and print/graphic design work."
       />
 
       {channels.length > 0 && (

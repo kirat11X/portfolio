@@ -195,7 +195,7 @@ export function MobileMenu({ id, open, overWorld = false, headerRef, onClose }: 
             Theme
           </p>
           <ThemeSwitch labelledBy={themeLabelId} className="mt-3" />
-          {overWorld && <p className="mt-2 text-sm text-fg-subtle">Applies to the site pages. The 3D district is always at night.</p>}
+          {overWorld && <p className="mt-2 text-sm text-fg-subtle">Light switches the 3D district to daylight; Dark switches it to night.</p>}
         </div>
 
         {hasExtras && (

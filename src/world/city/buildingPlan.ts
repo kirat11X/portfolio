@@ -5,7 +5,7 @@
 
 import { neon } from '@/styles/tokens';
 import { BUILDING_LOTS, DISTRICTS, type DistrictId, type Rect } from '../config/layout';
-import { ACCENT, COLORS, FLOOR_H, SECONDARY, WIN_COLS, WIN_ROWS } from './constants';
+import { ACCENT, COLORS, DAY_FACADES, DAY_TRIM, FLOOR_H, SECONDARY, WIN_COLS, WIN_ROWS } from './constants';
 import { createRng, type Rng } from './lib/random';
 
 export interface PlanBox {
@@ -16,6 +16,8 @@ export interface PlanBox {
   y0: number;
   y1: number;
   color: string;
+  /** Daytime facade paint (sRGB hex); night uses `color`. */
+  dayColor: string;
   /** Window light gain (0 = blank wall). */
   win: number;
   uOff: number;
@@ -215,6 +217,13 @@ export function planCity(): CityPlan {
     const oz = lot.minZ + MARGIN;
     const facade = r.pick(COLORS.facades);
     const local = archetype(r, ring, H);
+    const cx = (lot.minX + lot.maxX) / 2;
+    const cz = (lot.minZ + lot.maxZ) / 2;
+    const district = nearestDistrict(cx, cz);
+    // Separate stream so adding day paint never shifts the layout rng.
+    const paintRng = createRng(`paint:${lot.id}`);
+    const towerPaint = paintRng.pick(DAY_FACADES[district]);
+    const podiumPaint = local.length > 1 && paintRng.chance(0.55) ? paintRng.pick(DAY_TRIM.podiums) : null;
     const boxes: PlanBox[] = local.map((b) => ({
       x0: ox + b.x0,
       x1: ox + b.x1,
@@ -223,6 +232,7 @@ export function planCity(): CityPlan {
       y0: b.y0,
       y1: b.y1,
       color: facade,
+      dayColor: podiumPaint && b.y0 === 0 && b.y1 < H * 0.72 ? podiumPaint : towerPaint,
       win: b.win,
       uOff: r.int(0, WIN_COLS - 1),
       vOff: r.int(0, WIN_ROWS - 1),
@@ -230,9 +240,6 @@ export function planCity(): CityPlan {
     plan.boxes.push(...boxes);
 
     const top = boxes.reduce((a, b) => (b.y1 > a.y1 ? b : a));
-    const cx = (lot.minX + lot.maxX) / 2;
-    const cz = (lot.minZ + lot.maxZ) / 2;
-    const district = nearestDistrict(cx, cz);
 
     // Roof clutter on the highest roof (inset so it never overhangs).
     const rx0 = top.x0 + 0.45;

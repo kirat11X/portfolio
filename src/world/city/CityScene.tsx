@@ -2,9 +2,12 @@
 // Rendered by World.tsx inside its Canvas (and by dev/city-preview.html).
 // Gameplay owns the camera, vehicle, input and HUD; this owns the look.
 
+import { useLayoutEffect, useRef } from 'react';
 import { Environment, Lightformer } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
+import type { DirectionalLight } from 'three';
 import { neon } from '@/styles/tokens';
+import { ISLAND_CENTER } from '../config/layout';
 import { useWorldStore } from '../state/worldStore';
 import { MOON_DIR } from './constants';
 import { CityClock } from './lib/cityClock';
@@ -55,19 +58,74 @@ function DayEnvironment() {
 export function CityScene() {
   const quality = useWorldStore((s) => s.quality);
   const dpr = useThree((s) => s.viewport.dpr);
+  const scene = useThree((s) => s.scene);
   const time = useTimeOfDay();
   useDaylightUniform(time);
   const day = time === 'day';
   const L = LIGHTING[time];
   const keyDir = day ? SUN_DIR : MOON_DIR;
   const points = quality !== 'low' ? L.points : 0;
+  const shadowSize = quality === 'high' ? 2048 : 1024;
+  const keyRef = useRef<DirectionalLight>(null);
+  const shadowFrames = useRef(0);
+
+  useLayoutEffect(() => {
+    const light = keyRef.current;
+    if (!light) return;
+    light.target.position.set(ISLAND_CENTER.x, 0, ISLAND_CENTER.z);
+    scene.add(light.target);
+    light.target.updateMatrixWorld();
+    return () => {
+      scene.remove(light.target);
+    };
+  }, [scene]);
+
+  useLayoutEffect(() => {
+    const light = keyRef.current;
+    if (!light) return;
+    light.shadow.autoUpdate = false;
+    if (light.shadow.map && (light.shadow.map.width !== shadowSize || light.shadow.map.height !== shadowSize)) {
+      light.shadow.map.dispose();
+      light.shadow.map = null;
+    }
+    if (day && quality !== 'low') {
+      light.shadow.needsUpdate = true;
+      shadowFrames.current = 2;
+    } else {
+      shadowFrames.current = 0;
+    }
+  }, [day, quality, shadowSize]);
+
+  useFrame(() => {
+    const light = keyRef.current;
+    if (!light || shadowFrames.current <= 0) return;
+    light.shadow.needsUpdate = true;
+    shadowFrames.current--;
+  }, -1);
+
   return (
     <>
       <color attach="background" args={[L.background]} />
       <fog attach="fog" args={[L.fog.color, L.fog.near, L.fog.far]} />
       <CityClock />
       <hemisphereLight args={[L.hemi.sky, L.hemi.ground, L.hemi.intensity]} />
-      <directionalLight color={L.key.color} intensity={L.key.intensity} position={[keyDir.x * 60, keyDir.y * 60 + 20, keyDir.z * 60]} />
+      <directionalLight
+        ref={keyRef}
+        color={L.key.color}
+        intensity={L.key.intensity}
+        position={[ISLAND_CENTER.x + keyDir.x * 100, keyDir.y * 100, ISLAND_CENTER.z + keyDir.z * 100]}
+        castShadow={day && quality !== 'low'}
+        shadow-mapSize={[shadowSize, shadowSize]}
+        shadow-camera-left={-84}
+        shadow-camera-right={84}
+        shadow-camera-top={76}
+        shadow-camera-bottom={-76}
+        shadow-camera-near={10}
+        shadow-camera-far={220}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.04}
+        shadow-radius={2.2}
+      />
       {/* Always mounted: toggling lights changes the light count baked into every
           lit shader and would recompile them all on a quality change. Low just dims them. */}
       <pointLight color="#d8e8ff" intensity={30 * points} distance={24} decay={2} position={[0, 7.5, 2.5]} />

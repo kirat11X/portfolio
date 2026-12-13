@@ -5,7 +5,7 @@ import { Shape, ShapeGeometry, Vector3 } from 'three';
 import { neon } from '@/styles/tokens';
 import { HUB_PROPS } from '../../config/layout';
 import { WORLD_EXHIBITS } from '../../config/exhibits';
-import { ACCENT, COLORS } from '../constants';
+import { ACCENT, COLORS, DAY_GROUND } from '../constants';
 import { PHONE_BOOTH } from '../propLayout';
 import { rgb, trs, unitBox } from '../lib/GeometryBuilder';
 import { cylinder, type Builders } from './builders';
@@ -35,8 +35,10 @@ export function bakeHub(b: Builders): void {
   const obsidian = rgb(COLORS.obsidian);
   const stone = rgb('#151927');
   const { x, z, r } = HUB_PROPS.monolith;
-  b.metal.addGeometry(cylinder(48), trs(x, 0.125, z, 0, r, 0.25, r), stone);
-  b.metal.addGeometry(cylinder(48), trs(x, 0.375, z, 0, r - 0.32, 0.25, r - 0.32), stone);
+  b.metal.withPaint(rgb('#8e95a3'), () => {
+    b.metal.addGeometry(cylinder(48), trs(x, 0.125, z, 0, r, 0.25, r), stone);
+    b.metal.addGeometry(cylinder(48), trs(x, 0.375, z, 0, r - 0.32, 0.25, r - 0.32), stone);
+  });
   const hw = MONOLITH.width / 2;
   const hd = MONOLITH.depth / 2;
   b.glass.box(x - hw, MONOLITH.y0, z - hd, x + hw, MONOLITH.y1, z + hd, { color: obsidian });
@@ -69,7 +71,9 @@ export function bakeHub(b: Builders): void {
     const at = (lx: number, ly: number, lz: number) => _a.set(blade.x + lx * c + lz * s, ly, blade.z - lx * s + lz * c);
     const L = blade.length;
     // Plate (local +X along the blade).
-    b.metal.addGeometry(unitBox(), trs(at(0.12 + L / 2, blade.y, 0).x, blade.y, at(0.12 + L / 2, blade.y, 0).z, blade.rotY, L, 0.48, 0.05), rgb('#0c0e18'));
+    b.metal.withPaint(rgb(DAY_GROUND.darkPlate), () =>
+      b.metal.addGeometry(unitBox(), trs(at(0.12 + L / 2, blade.y, 0).x, blade.y, at(0.12 + L / 2, blade.y, 0).z, blade.rotY, L, 0.48, 0.05), rgb('#0c0e18')),
+    );
     // Arrow tip in the blade plane (neon material is double-sided).
     const tip = at(0.12 + L, blade.y, 0);
     b.neon.addGeometry(arrowGeometry(), trs(tip.x, blade.y, tip.z, blade.rotY), accent);

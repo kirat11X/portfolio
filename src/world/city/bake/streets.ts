@@ -6,7 +6,7 @@ import { Vector3 } from 'three';
 import { neon } from '@/styles/tokens';
 import { AVENUES, BUILDING_LOTS, HUB_PROPS, PLAZAS, PORTALS, type DistrictId } from '../../config/layout';
 import { WORLD_EXHIBITS } from '../../config/exhibits';
-import { ACCENT, COLORS, Y } from '../constants';
+import { ACCENT, COLORS, DAY_GROUND, Y } from '../constants';
 import { STREET_LAMPS } from '../propLayout';
 import { rgb, trs, unitBox } from '../lib/GeometryBuilder';
 import { cylinder, type Builders } from './builders';
@@ -55,9 +55,12 @@ function plazaOf(id: DistrictId) {
 export function bakeStreets(b: Builders): void {
   const sidewalk = rgb(COLORS.sidewalk);
   const curb = rgb(COLORS.curb);
-  for (const lot of BUILDING_LOTS) {
-    b.ground.box(lot.minX, 0, lot.minZ, lot.maxX, Y.sidewalk, lot.maxZ, { color: curb, top: sidewalk, skip: { ny: true } });
-  }
+  const daySidewalk = rgb(DAY_GROUND.sidewalk);
+  b.ground.withPaint(rgb(DAY_GROUND.curb), () => {
+    for (const lot of BUILDING_LOTS) {
+      b.ground.box(lot.minX, 0, lot.minZ, lot.maxX, Y.sidewalk, lot.maxZ, { color: curb, top: sidewalk, dayTop: daySidewalk, skip: { ny: true } });
+    }
+  });
 
   const asphalt = rgb(COLORS.asphalt);
   for (const a of AVENUES) b.asphalt.flatRect(a.minX, a.minZ, a.maxX, a.maxZ, Y.avenue, asphalt);

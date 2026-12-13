@@ -1,7 +1,7 @@
 // Bakes the city blocks from CITY_PLAN into the facade / neon / metal buckets.
 
 import { Vector3 } from 'three';
-import { BAY_W, COLORS, FLOOR_H, WIN_COLS, WIN_ROWS } from '../constants';
+import { BAY_W, COLORS, DAY_TRIM, FLOOR_H, WIN_COLS, WIN_ROWS } from '../constants';
 import { CITY_PLAN, type PlanBox } from '../buildingPlan';
 import { rgb, trs, unitBox } from '../lib/GeometryBuilder';
 import { cylinder, type Builders } from './builders';
@@ -24,32 +24,51 @@ function parapet(b: Builders, box: PlanBox): void {
 
 export function bakeBuildings(b: Builders): void {
   const roof = rgb(COLORS.roof);
+  const dayRoof = rgb(DAY_TRIM.roof);
+  const dayParapet = rgb(DAY_TRIM.parapet);
+  const podiumSet = new Set<string>(DAY_TRIM.podiums);
   for (const box of CITY_PLAN.boxes) {
-    b.facade.box(box.x0, box.y0, box.z0, box.x1, box.y1, box.z1, {
-      color: rgb(box.color),
-      top: roof,
-      skip: { ny: true },
-      windows: { gain: box.win, uOff: box.uOff, vOff: box.vOff, bayW: BAY_W, floorH: FLOOR_H, cols: WIN_COLS, rows: WIN_ROWS },
+    // Ground podiums sharing the tower's colour read a shade deeper by day.
+    const shade = box.y0 === 0 && box.y1 < 8 && !podiumSet.has(box.dayColor) ? 0.88 : 1;
+    b.facade.withPaint(rgb(box.dayColor, shade), () => {
+      b.facade.box(box.x0, box.y0, box.z0, box.x1, box.y1, box.z1, {
+        color: rgb(box.color),
+        top: roof,
+        dayTop: dayRoof,
+        skip: { ny: true },
+        windows: { gain: box.win, uOff: box.uOff, vOff: box.vOff, bayW: BAY_W, floorH: FLOOR_H, cols: WIN_COLS, rows: WIN_ROWS },
+      });
     });
-    parapet(b, box);
+    b.facade.withPaint(dayParapet, () => parapet(b, box));
   }
 
   const clutter = rgb(COLORS.clutter);
   const dark = rgb(COLORS.metal);
+  const dayClutter = rgb(DAY_TRIM.clutter);
+  const dayClutterTop = rgb(DAY_TRIM.clutterTop);
+  const dayTank = rgb(DAY_TRIM.tank);
+  const dayMetal = rgb(DAY_TRIM.metal);
   for (const item of CITY_PLAN.roofItems) {
     if (item.kind === 'ac' || item.kind === 'vent') {
-      b.facade.box(item.x - item.sx / 2, item.y, item.z - item.sz / 2, item.x + item.sx / 2, item.y + item.sy, item.z + item.sz / 2, {
-        color: clutter,
-        top: rgb('#30364b'),
-        skip: { ny: true },
-      });
+      b.facade.withPaint(dayClutter, () =>
+        b.facade.box(item.x - item.sx / 2, item.y, item.z - item.sz / 2, item.x + item.sx / 2, item.y + item.sy, item.z + item.sz / 2, {
+          color: clutter,
+          top: rgb('#30364b'),
+          dayTop: dayClutterTop,
+          skip: { ny: true },
+        }),
+      );
     } else if (item.kind === 'tank') {
-      b.facade.addGeometry(cylinder(12), trs(item.x, item.y + 0.2 + item.sy / 2, item.z, 0, item.sx, item.sy, item.sx), clutter);
-      b.facade.addGeometry(cylinder(12, 0.15, 1), trs(item.x, item.y + 0.2 + item.sy + 0.12, item.z, 0, item.sx, 0.24, item.sx), clutter);
-      b.facade.addGeometry(unitBox(), trs(item.x, item.y + 0.1, item.z, 0, item.sx * 1.4, 0.2, item.sx * 1.4), dark);
+      b.facade.withPaint(dayTank, () => {
+        b.facade.addGeometry(cylinder(12), trs(item.x, item.y + 0.2 + item.sy / 2, item.z, 0, item.sx, item.sy, item.sx), clutter);
+        b.facade.addGeometry(cylinder(12, 0.15, 1), trs(item.x, item.y + 0.2 + item.sy + 0.12, item.z, 0, item.sx, 0.24, item.sx), clutter);
+      });
+      b.facade.withPaint(dayMetal, () => b.facade.addGeometry(unitBox(), trs(item.x, item.y + 0.1, item.z, 0, item.sx * 1.4, 0.2, item.sx * 1.4), dark));
     } else {
-      b.facade.bar(_a.set(item.x, item.y, item.z), _b.set(item.x, item.y + item.sy, item.z), 0.07, dark);
-      b.facade.bar(_a.set(item.x - 0.3, item.y + item.sy * 0.7, item.z), _b.set(item.x + 0.3, item.y + item.sy * 0.7, item.z), 0.04, dark);
+      b.facade.withPaint(dayMetal, () => {
+        b.facade.bar(_a.set(item.x, item.y, item.z), _b.set(item.x, item.y + item.sy, item.z), 0.07, dark);
+        b.facade.bar(_a.set(item.x - 0.3, item.y + item.sy * 0.7, item.z), _b.set(item.x + 0.3, item.y + item.sy * 0.7, item.z), 0.04, dark);
+      });
     }
   }
   b.beacons.push(...CITY_PLAN.beacons);
@@ -78,18 +97,20 @@ export function bakeBuildings(b: Builders): void {
   }
 
   // Billboard rails and posts (the letters themselves are Text components).
-  for (const board of CITY_PLAN.billboards) {
-    const c = Math.cos(board.rotationY);
-    const s = Math.sin(board.rotationY);
-    const local = (lx: number, y: number, lz: number) => _a.set(board.x + lx * c + lz * s, y, board.z - lx * s + lz * c);
-    const base = board.y - board.fontSize * 0.62;
-    const roofY = board.y - 1.15;
-    const half = board.width * 0.36;
-    for (const lx of [-half, half]) {
-      const from = local(lx, roofY, -0.08).clone();
-      b.metal.bar(from, _b.copy(local(lx, base, -0.08)), 0.08, dark);
+  b.metal.withPaint(dayMetal, () => {
+    for (const board of CITY_PLAN.billboards) {
+      const c = Math.cos(board.rotationY);
+      const s = Math.sin(board.rotationY);
+      const local = (lx: number, y: number, lz: number) => _a.set(board.x + lx * c + lz * s, y, board.z - lx * s + lz * c);
+      const base = board.y - board.fontSize * 0.62;
+      const roofY = board.y - 1.15;
+      const half = board.width * 0.36;
+      for (const lx of [-half, half]) {
+        const from = local(lx, roofY, -0.08).clone();
+        b.metal.bar(from, _b.copy(local(lx, base, -0.08)), 0.08, dark);
+      }
+      const left = local(-board.width / 2, base, -0.08).clone();
+      b.metal.bar(left, _b.copy(local(board.width / 2, base, -0.08)), 0.09, dark);
     }
-    const left = local(-board.width / 2, base, -0.08).clone();
-    b.metal.bar(left, _b.copy(local(board.width / 2, base, -0.08)), 0.09, dark);
-  }
+  });
 }

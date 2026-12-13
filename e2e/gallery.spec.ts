@@ -90,11 +90,57 @@ test('clicking an engineering card title opens its case study', async ({ page })
 test('creative quick view opens a dialog that Escape closes, returning focus', async ({ page }) => {
   pending('creativeGallery');
   await gotoRoute(page, paths.creative);
-  const trigger = page.getByRole('button', { name: `Quick view: ${sortedCreative[0].title}` }).first();
+  const firstImage = sortedCreative.find((project) => project.medium !== 'video') ?? sortedCreative[0];
+  const trigger = page.getByRole('button', { name: `Quick view: ${firstImage.title}` }).first();
   await trigger.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test('creative Featured tab loads a balanced 10-item mix and shuffles on demand', async ({ page }) => {
+  pending('creativeGallery');
+  await gotoRoute(page, paths.creative);
+  const featuredTab = page.locator('main button[aria-pressed]').filter({ hasText: /^Featured/ });
+  await expect(featuredTab).toBeVisible();
+  await featuredTab.click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('category')).toBe('featured');
+  await expect(page.getByText(/Showing 10 of \d+/)).toBeVisible();
+
+  const carousel = page.getByRole('region', { name: 'Featured & Recommended' });
+  await expect(carousel).toBeVisible();
+  await expect(carousel.getByText('Pick #1')).toBeVisible();
+  await carousel.getByRole('button', { name: 'Next featured item', exact: true }).click();
+  await expect(carousel.getByText('Pick #2')).toBeVisible();
+  await carousel.getByRole('button', { name: 'Previous featured item', exact: true }).click();
+  await expect(carousel.getByText('Pick #1')).toBeVisible();
+
+  await expect(page.getByRole('button', { name: 'Shuffle' })).toBeVisible();
+  await page.getByRole('button', { name: 'Shuffle' }).click();
+  await expect(page.getByText(/Showing 10 of \d+/)).toBeVisible();
+});
+
+test('graphic printables dropdown filters PECFEST, Orientation, Convocation, separated ID cards and GTTA', async ({ page }) => {
+  pending('creativeGallery');
+  await gotoRoute(page, `${paths.creative}?category=graphic-printable`);
+  const select = page.getByLabel('Filter printables by event series');
+  await expect(select).toBeVisible();
+
+  await select.selectOption('id-cards');
+  await expect(page.getByText(/Showing 5 of \d+/)).toBeVisible();
+  await expect(resultLink(page, '/creative/kritansh-orientation-2026-accs-id-card')).toBeVisible();
+  await expect(resultLink(page, '/creative/gtta-training-programs-poster')).toHaveCount(0);
+
+  await select.selectOption('pecfest');
+  await expect(resultLink(page, '/creative/pecfest-meme-making-rules-sheet')).toBeVisible();
+  await expect(resultLink(page, '/creative/pecfest-musical-night-flex')).toBeVisible();
+
+  await select.selectOption('convocation');
+  await expect(resultLink(page, '/creative/pec-55th-convocation-souvenir')).toBeVisible();
+
+  await select.selectOption('gtta-sports');
+  await expect(page.getByText(/Showing 3 of \d+/)).toBeVisible();
+  await expect(resultLink(page, '/creative/gtta-training-programs-poster')).toBeVisible();
 });

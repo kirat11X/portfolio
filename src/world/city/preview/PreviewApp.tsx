@@ -176,6 +176,7 @@ export function PreviewApp() {
   return (
     <MemoryRouter>
       <Canvas
+        shadows="percentage"
         camera={{ position: camPos, fov, near: 0.5, far: 230 }}
         dpr={[1, 1.75]}
         gl={{ antialias: true, powerPreference: 'high-performance' }}

@@ -8,7 +8,7 @@ import { createRng } from './lib/random';
 import { createWindowTexture } from './lib/textures';
 import { useDisposable } from './lib/useDisposable';
 import { cityUniforms } from './lib/cityUniforms';
-import { LIGHTING, useTimeOfDay } from './lib/daylight';
+import { LIGHTING, SUN_DIR, useTimeOfDay } from './lib/daylight';
 import { ISLAND, ISLAND_CENTER, ISLAND_SIZE } from '../config/layout';
 
 const vertexShader = /* glsl */ `
@@ -30,6 +30,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uBase;
   uniform vec3 uFog;
   uniform float uDay;
+  uniform vec3 uSunDir;
   varying vec3 vWorld;
   varying vec3 vNormalW;
   varying vec2 vTower;
@@ -41,8 +42,15 @@ const fragmentShader = /* glsl */ `
     vec2 cell = vec2(s / 1.5, vWorld.y / 1.15);
     vec4 w = texture2D(uWindows, (cell + vTower.x * vec2(37.0, 11.0)) / vec2(16.0, 32.0));
     float sparse = step(hash(floor(cell) + vTower.x * 17.0), vTower.y);
-    vec3 col = uBase * (0.5 + 0.5 * max(n.y, 0.0) + 0.18 * n.x);
-    col *= mix(1.0, 0.55, w.a * side);
+    float tone = fract(vTower.x * 7.13);
+    vec3 tint = tone < 0.25 ? vec3(1.12, 1.04, 0.92) : tone < 0.5 ? vec3(1.08, 0.92, 0.84) : tone < 0.75 ? vec3(0.84, 0.96, 1.10) : vec3(0.90, 0.98, 0.92);
+    vec3 base = mix(uBase, uBase * tint, uDay * 0.85);
+    float nightShade = 0.5 + 0.5 * max(n.y, 0.0) + 0.18 * n.x;
+    float sun = max(dot(n, uSunDir), 0.0);
+    float dayShade = 0.42 + 0.34 * max(n.y, 0.0) + 0.62 * sun;
+    vec3 col = base * mix(nightShade, dayShade, uDay);
+    vec3 dayGlass = vec3(0.28, 0.42, 0.58);
+    col = mix(col, mix(col * 0.55, dayGlass, uDay * 0.65), w.a * side);
     col += w.rgb * w.a * sparse * side * mix(0.6, 0.04, uDay);
     float d = length(vWorld.xz - vec2(${ISLAND_CENTER.x.toFixed(1)}, ${ISLAND_CENTER.z.toFixed(1)}));
     float k = smoothstep(-46.0, 4.0, vWorld.y) * (1.0 - 0.7 * smoothstep(85.0, 145.0, d));
@@ -76,6 +84,7 @@ export function Skyline({ count = 150 }: { count?: number }) {
           uBase: { value: new Color(LIGHTING.night.skyline.base) },
           uFog: { value: new Color(LIGHTING.night.skyline.fog) },
           uDay: cityUniforms.uDay,
+          uSunDir: { value: SUN_DIR },
         },
         vertexShader,
         fragmentShader,

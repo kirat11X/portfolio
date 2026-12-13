@@ -7,6 +7,7 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, type Texture } from 'three';
 import { palette } from '@/styles/tokens';
 import { artDataUrl } from '@/lib/generativeArt';
+import { triptychImages } from '@/lib/media';
 import { getCategory } from '@/data/categories';
 import type { WorldExhibit } from '../config/exhibits';
 import { CANVAS_FONTS, canvasFontsReady, setTracking } from './lib/canvasFonts';
@@ -83,26 +84,58 @@ function drawLabels(ctx: CanvasRenderingContext2D, exhibit: WorldExhibit, accent
   setTracking(ctx, 0);
 }
 
-function compose(texture: CanvasTexture, exhibit: WorldExhibit, accent: string, img: HTMLImageElement | null): void {
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+): void {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) {
+    ctx.drawImage(img, dx, dy, dw, dh);
+    return;
+  }
+  const scale = Math.max(dw / iw, dh / ih);
+  const sw = dw / scale;
+  const sh = dh / scale;
+  const sx = (iw - sw) / 2;
+  const sy = (ih - sh) / 2;
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+function loadCanvasImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function compose(texture: CanvasTexture, exhibit: WorldExhibit, accent: string, images: HTMLImageElement[]): void {
   const canvas = texture.image as HTMLCanvasElement;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const { w, h } = ART_PX;
   ctx.fillStyle = palette.ink900;
   ctx.fillRect(0, 0, w, h);
-  if (img) {
+  if (images.length > 0) {
     try {
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      if (iw && ih) {
-        const scale = Math.max(w / iw, h / ih);
-        const dw = iw * scale;
-        const dh = ih * scale;
-        const dx = (w - dw) / 2;
-        const dy = (h - dh) / 2;
-        ctx.drawImage(img, dx, dy, dw, dh);
+      if (images.length > 1) {
+        const padX = 28;
+        const gap = 14;
+        const slotW = (w - padX * 2 - gap * (images.length - 1)) / images.length;
+        const slotH = Math.min(h - 90, slotW * 1.25);
+        const y = (h - slotH) / 2 - 22;
+        images.forEach((img, i) => {
+          drawImageCover(ctx, img, padX + i * (slotW + gap), y, slotW, slotH);
+        });
       } else {
-        ctx.drawImage(img, 0, 0, w, h);
+        drawImageCover(ctx, images[0], 0, 0, w, h);
       }
       ctx.getImageData(0, 0, 1, 1); // throws if drawing the SVG tainted the canvas
     } catch {
@@ -111,7 +144,7 @@ function compose(texture: CanvasTexture, exhibit: WorldExhibit, accent: string, 
       fresh.width = w;
       fresh.height = h;
       texture.image = fresh;
-      compose(texture, exhibit, accent, null);
+      compose(texture, exhibit, accent, []);
       return;
     }
   }
@@ -144,21 +177,28 @@ export function acquireExhibitFace(exhibit: WorldExhibit, accent: string): Textu
     const created: Entry = { texture, refs: 0 };
     entry = created;
     cache.set(exhibit.id, created);
-    compose(texture, exhibit, accent, null);
-    const img = new Image();
-    img.decoding = 'async';
-    const loaded = new Promise<HTMLImageElement | null>((resolve) => {
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-    });
-    img.src =
-      exhibit.project.slug === 'profitlens-amex-challenge'
-        ? '/world/profitlens-3d.jpg'
-        : exhibit.project.slug === 'libreshare-p2p-transfer'
-        ? '/world/libreshare-3d.png'
-        : artDataUrl({ seed: exhibit.project.slug, category: exhibit.project.category });
-    Promise.all([loaded, canvasFontsReady()]).then(([image]) => {
-      if (cache.get(exhibit.id) === created) compose(texture, exhibit, accent, image);
+    compose(texture, exhibit, accent, []);
+    const { project } = exhibit;
+    const triptych = project.discipline === 'creative' ? triptychImages(project) : undefined;
+    const sources: string[] = triptych
+      ? triptych.map((item) => item.src)
+      : [
+          project.slug === 'profitlens-amex-challenge'
+            ? '/world/profitlens-3d.jpg'
+            : project.slug === 'libreshare-p2p-transfer'
+              ? '/world/libreshare-3d.png'
+              : (project.cover?.kind === 'image' && !project.cover.placeholder
+                  ? project.cover.src
+                  : project.cover?.kind === 'video' && project.cover.poster && !project.cover.placeholder
+                    ? project.cover.poster
+                    : null) ?? artDataUrl({ seed: project.slug, category: project.category }),
+        ];
+    const loaded = Promise.all(sources.map(loadCanvasImage));
+    Promise.all([loaded, canvasFontsReady()]).then(([images]) => {
+      if (cache.get(exhibit.id) === created) {
+        const valid = images.filter((img): img is HTMLImageElement => img !== null);
+        compose(texture, exhibit, accent, valid);
+      }
     });
   }
   entry.refs++;

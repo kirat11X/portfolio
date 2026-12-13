@@ -20,13 +20,17 @@ interface CreativeHeroProps {
   tracks?: CaptionTrack[];
   /** Opens the lightbox on the cover (kinds 'image' and 'design'). */
   onOpenCover?: () => void;
+  /** Combined 3-image series displayed side by side (kind 'image'). */
+  triptych?: MediaItem[];
+  /** Opens the lightbox at a specific triptych panel index. */
+  onOpenItem?: (index: number) => void;
 }
 
 /** Muted look for the stand-in "before" image, so the placeholder slider has something to reveal. */
 const MUTED_BEFORE = 'grayscale brightness-[0.62] contrast-[0.88]';
 
 /** The media-first hero of a creative project page. */
-export function CreativeHero({ project, kind, playable, comparison, tracks, onOpenCover }: CreativeHeroProps) {
+export function CreativeHero({ project, kind, playable, comparison, tracks, onOpenCover, triptych, onOpenItem }: CreativeHeroProps) {
   const placeholder = isPlaceholder(project);
   const ratio = heroRatio(project, kind, playable, comparison);
   const cover = coverMedia(project);
@@ -87,11 +91,66 @@ export function CreativeHero({ project, kind, playable, comparison, tracks, onOp
     );
   }
 
+  if (kind === 'image' && triptych && triptych.length > 0) {
+    return (
+      <MediaStage ratio={ratio} backdrop={cover.src} badge={badge}>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
+          {triptych.map((item, i) => {
+            const frame = (
+              <div className="aspect-[4/5] w-full overflow-hidden rounded-card bg-ink-950">
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  width={item.width}
+                  height={item.height}
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-300 ease-out-expo group-hover/cover:scale-[1.02]"
+                />
+              </div>
+            );
+            return onOpenItem ? (
+              <button
+                key={item.src}
+                type="button"
+                onClick={() => onOpenItem(i)}
+                aria-label={`View larger: ${item.alt}`}
+                aria-haspopup="dialog"
+                className="group/cover relative block w-full overflow-hidden rounded-card text-left"
+              >
+                {frame}
+                <span className="glass absolute bottom-2 right-2 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-fg opacity-0 transition-opacity duration-200 group-hover/cover:opacity-100 sm:inline-flex">
+                  <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                  Expand
+                </span>
+              </button>
+            ) : (
+              <div key={item.src}>{frame}</div>
+            );
+          })}
+        </div>
+      </MediaStage>
+    );
+  }
+
   const portraitDevice = kind === 'design' && projectAspect(project) === 'portrait';
+  const designVideo = kind === 'design' ? playable : undefined;
+  const interactiveCover = Boolean(onOpenCover && !designVideo);
+  const screenRatio = !portraitDevice
+    ? designVideo && designVideo.width && designVideo.height
+      ? designVideo.width / designVideo.height
+      : cover.width && cover.height
+        ? cover.width / cover.height
+        : undefined
+    : undefined;
   const media =
     kind === 'design' ? (
-      <DeviceFrame kind={portraitDevice ? 'phone' : 'browser'}>
-        <ProjectCover project={project} fill aspect={portraitDevice ? 'portrait' : 'landscape'} loading="eager" showPlaceholderLabel={false} />
+      <DeviceFrame kind={portraitDevice ? 'phone' : 'browser'} screenRatio={screenRatio}>
+        {designVideo ? (
+          <VideoPlayer media={designVideo} title={project.title} tracks={tracks} className="h-full w-full rounded-none" />
+        ) : (
+          <ProjectCover project={project} fill aspect={portraitDevice ? 'portrait' : 'landscape'} loading="eager" showPlaceholderLabel={false} />
+        )}
       </DeviceFrame>
     ) : (
       <div className="overflow-hidden rounded-card" style={{ aspectRatio: ratio }}>
@@ -101,7 +160,7 @@ export function CreativeHero({ project, kind, playable, comparison, tracks, onOp
 
   return (
     <MediaStage ratio={ratio} backdrop={cover.src} badge={badge}>
-      {onOpenCover ? (
+      {interactiveCover ? (
         <button
           type="button"
           onClick={onOpenCover}

@@ -8,7 +8,7 @@
 import { Matrix4, RingGeometry, Vector3 } from 'three';
 import { neon } from '@/styles/tokens';
 import { BUILDING_LOTS, DISTRICTS, LANDMARKS, PLAZAS, PORTALS } from '../../config/layout';
-import { ACCENT, COLORS, EXTRA, Y } from '../constants';
+import { ACCENT, COLORS, DAY_GROUND, DAY_TRIM, EXTRA, Y } from '../constants';
 import { CITY_PLAN, type PlanBox } from '../buildingPlan';
 import { CAMERA_PROP, CONTACT_BOARDS, FILM_REEL, GPU_MONUMENT, PDC_SIGN, RACKS } from '../propLayout';
 import { PORTAL_LABEL_TEXT, PORTAL_LABEL_SIZE, PORTAL_DOOR_H } from '../portalLabels';
@@ -138,6 +138,7 @@ function contactSignage(b: Builders): void {
   // Free-standing boards at the Archive avenue entry, readable from the hub:
   // each faces the hub (toward z = 0).
   const metal = rgb(COLORS.metal);
+  const darkPlate = rgb(DAY_GROUND.darkPlate);
   for (const board of CONTACT_BOARDS) {
     const width = 3.6;
     const { aspect } = signUv(board.atlas);
@@ -145,7 +146,9 @@ function contactSignage(b: Builders): void {
     const yc = 2.0 + h / 2;
     const fz = board.z < 0 ? 1 : -1; // facing direction along z
     for (const dx of [-1.45, 1.45]) b.metal.addGeometry(unitBox(), trs(board.x + dx, (yc + h / 2) / 2, board.z - fz * 0.07, 0, 0.1, yc + h / 2, 0.1), metal);
-    b.metal.addGeometry(unitBox(), trs(board.x, yc, board.z - fz * 0.06, 0, width + 0.2, h + 0.18, 0.08), rgb('#0a0c16'));
+    b.metal.withPaint(darkPlate, () =>
+      b.metal.addGeometry(unitBox(), trs(board.x, yc, board.z - fz * 0.06, 0, width + 0.2, h + 0.18, 0.08), rgb('#0a0c16')),
+    );
     signQuad(b, board.atlas, N(board.x, yc, board.z), N(0, 0, fz), UP, width, rgb(board.atlas === 'sayhello' ? neon.emerald : EXTRA.teal, 1.6));
     decal(b, board.x, board.z + fz * 1.2, 4.4, 2.4, 0, neon.emerald, 0.16);
     // Archive styling: blue frame, plinth and a "this way" plate pointing to the doors.
@@ -165,7 +168,9 @@ function contactSignage(b: Builders): void {
     const pw = 2.9;
     const ph = pw / plate.aspect;
     const py = fy0 - 0.2 - ph / 2;
-    b.metal.addGeometry(unitBox(), trs(board.x, py, board.z - fz * 0.06, 0, pw + 0.12, ph + 0.1, 0.06), rgb('#0a0c16'));
+    b.metal.withPaint(darkPlate, () =>
+      b.metal.addGeometry(unitBox(), trs(board.x, py, board.z - fz * 0.06, 0, pw + 0.12, ph + 0.1, 0.06), rgb('#0a0c16')),
+    );
     atlasQuad(b.zone, plate, N(board.x, py, board.z), N(0, 0, fz), UP, pw, rgb(neon.blue, 1.7));
   }
 }
@@ -183,6 +188,7 @@ function creativeSignage(b: Builders): void {
     ['se-2', ['tile:figma', 'tile:canva']],
   ];
   const metal = rgb(COLORS.metal);
+  const darkPlate = rgb(DAY_GROUND.darkPlate);
   for (const [lotId, ids] of roofSets) {
     const boxes = boxesOf(lotId);
     if (!boxes.length) continue;
@@ -197,7 +203,9 @@ function creativeSignage(b: Builders): void {
       const off = (i - (ids.length - 1) / 2) * (size + 0.2);
       const c = N(cx, top.y1 + 0.3 + 0.55 + size / 2, cz).addScaledVector(right, off);
       b.metal.bar(N(c.x, top.y1, c.z).addScaledVector(normal, -0.08), N(c.x, c.y - size / 2, c.z).addScaledVector(normal, -0.08), 0.08, metal);
-      b.metal.addGeometry(unitBox(), trs(c.x - normal.x * 0.06, c.y, c.z - normal.z * 0.06, rot, size + 0.1, size + 0.1, 0.06), rgb('#0b0c16'));
+      b.metal.withPaint(darkPlate, () =>
+        b.metal.addGeometry(unitBox(), trs(c.x - normal.x * 0.06, c.y, c.z - normal.z * 0.06, rot, size + 0.1, size + 0.1, 0.06), rgb('#0b0c16')),
+      );
       signQuad(b, id, c, normal, UP, size, rgb('#ffffff', 1.3));
     });
   }
@@ -224,17 +232,19 @@ function creativeSignage(b: Builders): void {
 
 function portalPlates(b: Builders): void {
   const plate = rgb('#070910');
-  for (const portal of PORTALS) {
-    const text = PORTAL_LABEL_TEXT[portal.id] ?? portal.label;
-    const w = text.length * PORTAL_LABEL_SIZE * 0.78 + 0.6;
-    const fx = Math.sin(portal.rotationY);
-    const fz = Math.cos(portal.rotationY);
-    b.metal.addGeometry(
-      unitBox(),
-      trs(portal.x + fx * 0.1, PORTAL_DOOR_H + 0.42, portal.z + fz * 0.1, portal.rotationY, w, PORTAL_LABEL_SIZE + 0.26, 0.04),
-      plate,
-    );
-  }
+  b.metal.withPaint(rgb(DAY_GROUND.darkPlate), () => {
+    for (const portal of PORTALS) {
+      const text = PORTAL_LABEL_TEXT[portal.id] ?? portal.label;
+      const w = text.length * PORTAL_LABEL_SIZE * 0.78 + 0.6;
+      const fx = Math.sin(portal.rotationY);
+      const fz = Math.cos(portal.rotationY);
+      b.metal.addGeometry(
+        unitBox(),
+        trs(portal.x + fx * 0.1, PORTAL_DOOR_H + 0.42, portal.z + fz * 0.1, portal.rotationY, w, PORTAL_LABEL_SIZE + 0.26, 0.04),
+        plate,
+      );
+    }
+  });
 }
 
 // ---------------------------------------------------------------- tech props
@@ -320,7 +330,14 @@ function coolingRoofs(b: Builders): void {
       for (const oz of [-span, span]) {
         const ux = cx + ox * 0.95;
         const uz = cz + oz * 0.95;
-        b.facade.box(ux - 0.45, top.y1, uz - 0.45, ux + 0.45, top.y1 + 0.42, uz + 0.45, { color: metal, top: rgb('#151927'), skip: { ny: true } });
+        b.facade.withPaint(rgb(DAY_TRIM.clutter), () =>
+          b.facade.box(ux - 0.45, top.y1, uz - 0.45, ux + 0.45, top.y1 + 0.42, uz + 0.45, {
+            color: metal,
+            top: rgb('#151927'),
+            dayTop: rgb(DAY_TRIM.clutterTop),
+            skip: { ny: true },
+          }),
+        );
         b.neon.flatRing(ux, uz, 0.32, 0.035, top.y1 + 0.425, rgb(EXTRA.teal, 1.3), 28);
       }
     }
@@ -412,7 +429,9 @@ function pdcSignFrame(b: Builders): void {
   for (const lx of [-p.width * 0.36, p.width * 0.36]) b.metal.bar(at(lx, 0, -0.1), at(lx, p.bottom + 0.2, -0.1), 0.1, metal);
   // Back box of the lightbox.
   const back = at(0, yc, -0.1);
-  b.metal.addGeometry(unitBox(), trs(back.x, yc, back.z, p.rotationY, p.width + 0.3, h + 0.3, 0.16), rgb('#0b0c16'));
+  b.metal.withPaint(rgb(DAY_GROUND.darkPlate), () =>
+    b.metal.addGeometry(unitBox(), trs(back.x, yc, back.z, p.rotationY, p.width + 0.3, h + 0.3, 0.16), rgb('#0b0c16')),
+  );
   // Neon frame: violet sides, magenta top and bottom.
   const hw = p.width / 2 + 0.1;
   const hh = h / 2 + 0.1;

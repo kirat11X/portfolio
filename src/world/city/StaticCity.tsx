@@ -82,8 +82,16 @@ function createMaterials(): CityMaterials {
     textures: [windows, tiles, plaza, glow, racks, atlas, signAtlas, zoneAtlas],
     ground: withDaylight(createStandard({ vertexColors: true, roughness: 0.9, metalness: 0.05, map: tiles }), { gain: 1.7, desaturate: 0.7 }),
     island: withDaylight(createStandard({ vertexColors: true, roughness: 0.6, metalness: 0.2 }), { gain: 1.6, desaturate: 0.7 }),
-    asphalt: withDaylight(createStandard({ vertexColors: true, roughness: 0.34, metalness: 0.15, envMapIntensity: 1.4 }), { gain: 1.05, desaturate: 0.85 }),
-    plaza: withDaylight(createStandard({ roughness: 0.55, metalness: 0.1, map: plaza, envMapIntensity: 1.1, polygonOffset: 1 }), { gain: 1.9, desaturate: 0.6 }),
+    asphalt: withDaylight(createStandard({ vertexColors: true, roughness: 0.34, metalness: 0.15, envMapIntensity: 1.4 }), {
+      gain: 0.88,
+      desaturate: 0.9,
+      tint: [0.96, 0.97, 1.0],
+    }),
+    plaza: withDaylight(createStandard({ roughness: 0.55, metalness: 0.1, map: plaza, envMapIntensity: 1.1, polygonOffset: 1 }), {
+      gain: 1.55,
+      desaturate: 0.55,
+      tint: [1.02, 0.98, 0.91],
+    }),
     markings: withDaylight(new MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), {
       gain: 1.1,
       desaturate: 0.4,
@@ -131,6 +139,9 @@ function setDecalOpacity(materials: CityMaterials, opacity: number) {
   (materials.decals as MeshBasicMaterial).opacity = opacity;
 }
 
+const SHADOW_CASTERS = new Set<string>(['facade', 'glass', 'metal']);
+const SHADOW_RECEIVERS = new Set<string>(['ground', 'island', 'asphalt', 'plaza', 'facade', 'glass', 'metal']);
+
 export function StaticCity() {
   const { city, materials } = useDisposable(() => ({ city: bakeCity(), materials: createMaterials() }), [], disposeAll);
   const time = useTimeOfDay();
@@ -142,6 +153,8 @@ export function StaticCity() {
         key,
         geometry: city[key],
         material: materials[key],
+        castShadow: SHADOW_CASTERS.has(key),
+        receiveShadow: SHADOW_RECEIVERS.has(key),
         renderOrder: key === 'decals' ? 2 : key === 'labels' || key === 'signs' || key === 'zone' ? 4 : 0,
       })).filter((m) => m.geometry.getAttribute('position').count > 0),
     [city, materials],
@@ -149,7 +162,16 @@ export function StaticCity() {
   return (
     <group name="static-city">
       {meshes.map((m) => (
-        <mesh key={m.key} name={m.key} geometry={m.geometry} material={m.material} renderOrder={m.renderOrder} matrixAutoUpdate={false} />
+        <mesh
+          key={m.key}
+          name={m.key}
+          geometry={m.geometry}
+          material={m.material}
+          castShadow={m.castShadow}
+          receiveShadow={m.receiveShadow}
+          renderOrder={m.renderOrder}
+          matrixAutoUpdate={false}
+        />
       ))}
       <Beacons specs={city.beacons} />
       <Trees />

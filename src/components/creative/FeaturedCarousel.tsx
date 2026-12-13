@@ -1,0 +1,361 @@
+import { useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Expand, Play, Shuffle, Sparkles } from 'lucide-react';
+import type { CreativeProject, MediaItem } from '@/types';
+import { getCategory } from '@/data/categories';
+import { cn } from '@/lib/cn';
+import { paths } from '@/lib/routes';
+import { Button } from '@/components/ui/Button';
+import { Tag } from '@/components/ui/Tag';
+import { coverMedia, findPlayable } from './media';
+
+interface FeaturedCarouselProps {
+  items: CreativeProject[];
+  onQuickView?: (project: CreativeProject) => void;
+  onShuffle?: () => void;
+  title?: string;
+  className?: string;
+}
+
+/**
+ * Steam-style spotlight carousel for browsing randomized Featured creative picks
+ * with flanking navigation arrows, edge peeks, a 2x2 detail/preview pane, and
+ * clickable slide indicators.
+ */
+export function FeaturedCarousel({
+  items,
+  onQuickView,
+  onShuffle,
+  title = 'Featured & Recommended',
+  className,
+}: FeaturedCarouselProps) {
+  const [indexState, setIndexState] = useState(() => ({ ref: items, index: 0 }));
+  const touchStartX = useRef<number | null>(null);
+
+  const count = items.length;
+  const rawIndex = indexState.ref === items ? indexState.index : 0;
+  const activeIndex = count > 0 ? ((rawIndex % count) + count) % count : 0;
+
+  const setActiveIndex = (next: number | ((current: number) => number)) => {
+    setIndexState((current) => {
+      const base = current.ref === items ? current.index : 0;
+      const value = typeof next === 'function' ? next(base) : next;
+      return { ref: items, index: value };
+    });
+  };
+
+  const prevProject = count > 1 ? items[(activeIndex - 1 + count) % count] : null;
+  const activeProject = items[activeIndex];
+  const nextProject = count > 1 ? items[(activeIndex + 1) % count] : null;
+
+  const go = (delta: number) => {
+    if (count <= 1) return;
+    setActiveIndex((current) => (current + delta + count) % count);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      go(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      go(1);
+    }
+  };
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+    const delta = (event.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) >= 44) {
+      go(delta < 0 ? 1 : -1);
+    }
+  };
+
+  const activeMedia = useMemo(() => {
+    if (!activeProject) return null;
+    const cover = coverMedia(activeProject);
+    const playable = findPlayable(activeProject);
+    const galleryImages = (activeProject.gallery ?? []).filter((item): item is MediaItem => item.kind === 'image');
+    const previewFrames = galleryImages.slice(0, 4);
+    const formatLabel =
+      activeProject.category === 'graphic-design' && activeProject.tags[0]
+        ? activeProject.tags[0]
+        : getCategory(activeProject.category).shortLabel;
+    const portraitCover =
+      (cover.width !== undefined && cover.height !== undefined && cover.height > cover.width) ||
+      activeProject.aspect === 'portrait';
+    return { cover, playable, previewFrames, formatLabel, portraitCover };
+  }, [activeProject]);
+
+  if (!activeProject || !activeMedia) return null;
+
+  const { cover, playable, previewFrames, formatLabel, portraitCover } = activeMedia;
+  const rankLabel = String(activeIndex + 1).padStart(2, '0');
+  const totalLabel = String(count).padStart(2, '0');
+
+  return (
+    <section
+      aria-label={title}
+      aria-roledescription="carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className={cn('relative outline-none', className)}
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-cre">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {title}
+          </span>
+          <span className="font-mono text-xs text-fg-subtle">
+            {rankLabel} / {totalLabel}
+          </span>
+        </div>
+        {onShuffle && (
+          <Button
+            type="button"
+            onClick={onShuffle}
+            variant="ghost"
+            tone="cre"
+            size="sm"
+            iconLeft={<Shuffle className="h-3.5 w-3.5" />}
+          >
+            Randomize picks
+          </Button>
+        )}
+      </div>
+
+      <div
+        className="relative flex items-stretch gap-2 sm:gap-3"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        {prevProject && (
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label={`Previous featured item: ${prevProject.title}`}
+            className="hidden w-12 shrink-0 overflow-hidden rounded-panel border border-line bg-ink-900/60 opacity-45 blur-[1px] transition-opacity duration-200 hover:opacity-75 xl:block"
+          >
+            <img
+              src={coverMedia(prevProject).src}
+              alt=""
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
+          </button>
+        )}
+
+        {count > 1 && (
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous featured item"
+            className="glass z-20 hidden shrink-0 items-center justify-center self-center rounded-xl text-fg shadow-card transition-all duration-200 hover:border-cre/50 hover:text-cre sm:inline-flex sm:h-16 sm:w-10"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+
+        <div className="relative min-w-0 flex-1">
+          {count > 1 && (
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous featured item"
+              className="glass absolute left-2 top-24 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl text-fg shadow-card transition-all duration-200 hover:border-cre/50 hover:text-cre sm:hidden"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
+
+          <div className="overflow-hidden rounded-panel border border-line-strong bg-ink-900/85 shadow-panel">
+            <div className="grid lg:grid-cols-12">
+              <div className="relative flex overflow-hidden bg-ink-950 lg:col-span-7">
+                <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-auto lg:min-h-[23rem]">
+                  {portraitCover ? (
+                    <>
+                      <img
+                        src={cover.src}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl saturate-125"
+                      />
+                      <img
+                        src={cover.src}
+                        alt={cover.alt}
+                        className="relative z-10 h-full w-full object-contain p-2 sm:p-4"
+                      />
+                    </>
+                  ) : (
+                    <img
+                      src={cover.src}
+                      alt={cover.alt}
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out-expo"
+                    />
+                  )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+                  />
+                  <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2 sm:left-4 sm:top-4">
+                    <span className="glass inline-flex h-7 items-center gap-1.5 rounded-full px-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg">
+                      {playable && <Play className="h-3 w-3 fill-current text-cre" aria-hidden="true" />}
+                      {formatLabel}
+                    </span>
+                  </div>
+                  {onQuickView && (
+                    <button
+                      type="button"
+                      onClick={() => onQuickView(activeProject)}
+                      aria-label={`Quick view: ${activeProject.title}`}
+                      aria-haspopup="dialog"
+                      className="glass absolute bottom-3 right-3 z-10 inline-flex h-10 items-center gap-2 rounded-full px-4 text-xs font-medium text-fg transition-colors duration-200 hover:border-cre/50 hover:text-contrast sm:bottom-4 sm:right-4"
+                    >
+                      {playable ? <Play className="h-3.5 w-3.5 fill-current text-cre" aria-hidden="true" /> : <Expand className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {playable ? 'Play preview' : 'Quick view'}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-5 p-5 sm:p-6 lg:col-span-5">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-fg-subtle">
+                    <span className="font-mono uppercase tracking-[0.12em] text-cre">{formatLabel}</span>
+                    <span className="font-mono">
+                      {[activeProject.client, activeProject.year].filter(Boolean).join(' · ') || 'Portfolio showcase'}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-fg sm:text-2xl">
+                    {activeProject.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-fg-muted">{activeProject.tagline}</p>
+
+                  {previewFrames.length >= 2 ? (
+                    <div className="mt-4 grid grid-cols-2 gap-2" aria-label="Additional frames">
+                      {previewFrames.map((frame, frameIdx) => (
+                        <button
+                          key={frame.src}
+                          type="button"
+                          onClick={() => onQuickView?.(activeProject)}
+                          className="group/thumb relative aspect-[16/10] overflow-hidden rounded-lg border border-line bg-ink-950 text-left"
+                        >
+                          <img
+                            src={frame.src}
+                            alt={frame.alt}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
+                          />
+                          <span className="sr-only">Preview frame {frameIdx + 1}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-4 rounded-xl border border-line bg-ink-950/60 p-3.5">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg-subtle">About this piece</p>
+                      <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-fg-muted">{activeProject.summary}</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-3 border-t border-line pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeProject.tags.slice(0, 3).map((tag) => (
+                        <Tag key={tag} casing="plain">
+                          {tag}
+                        </Tag>
+                      ))}
+                    </div>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-cre">Pick #{activeIndex + 1}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button
+                      to={`${paths.creative}/${activeProject.slug}`}
+                      variant="primary"
+                      tone="cre"
+                      size="sm"
+                      iconRight={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      Open piece
+                    </Button>
+                    {onQuickView && (
+                      <Button type="button" onClick={() => onQuickView(activeProject)} variant="secondary" tone="neutral" size="sm">
+                        Quick view
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {count > 1 && (
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next featured item"
+              className="glass absolute right-2 top-24 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl text-fg shadow-card transition-all duration-200 hover:border-cre/50 hover:text-cre sm:hidden"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {count > 1 && (
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next featured item"
+            className="glass z-20 hidden shrink-0 items-center justify-center self-center rounded-xl text-fg shadow-card transition-all duration-200 hover:border-cre/50 hover:text-cre sm:inline-flex sm:h-16 sm:w-10"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+
+        {nextProject && (
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label={`Next featured item: ${nextProject.title}`}
+            className="hidden w-12 shrink-0 overflow-hidden rounded-panel border border-line bg-ink-900/60 opacity-45 blur-[1px] transition-opacity duration-200 hover:opacity-75 xl:block"
+          >
+            <img
+              src={coverMedia(nextProject).src}
+              alt=""
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
+          </button>
+        )}
+      </div>
+
+      {count > 1 && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Featured slides">
+          {items.map((item, idx) => {
+            const selected = idx === activeIndex;
+            return (
+              <button
+                key={item.slug}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-label={`Slide ${idx + 1}: ${item.title}`}
+                onClick={() => setActiveIndex(idx)}
+                className={cn(
+                  'h-2.5 rounded-full transition-all duration-200',
+                  selected ? 'w-8 bg-cre' : 'w-4 bg-line-strong hover:bg-fg-subtle',
+                )}
+              />
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

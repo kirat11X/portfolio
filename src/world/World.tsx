@@ -106,7 +106,7 @@ export default function World({ active, onRequestClassic }: WorldProps) {
   return (
     <div className="absolute inset-0 overflow-hidden" data-theme="dark">
       <div ref={stageRef} className="absolute inset-0 touch-none select-none" aria-hidden="true">
-        <Canvas frameloop={active && visible ? 'always' : 'never'} dpr={DPR[quality]} gl={GL_OPTIONS} camera={CAMERA_OPTIONS}>
+        <Canvas frameloop={active && visible ? 'always' : 'never'} shadows="percentage" dpr={DPR[quality]} gl={GL_OPTIONS} camera={CAMERA_OPTIONS}>
           <ContextLossGuard />
           {import.meta.env.DEV && <PerfProbe />}
           <Suspense fallback={null}>

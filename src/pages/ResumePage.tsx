@@ -27,8 +27,8 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
   archived: 'Archived',
 };
 
-// Stand-in entries never appear on a resume.
-const selectedCreative = getFeatured('creative').filter((project) => !project.placeholder);
+// Stand-in entries never appear on a resume; cap random featured creative items at four.
+const selectedCreative = getFeatured('creative', 4).filter((project) => !project.placeholder);
 
 /** Page-level print rules that utilities cannot express: paper margins and a white page. */
 // The skip link is fixed-position, so it would otherwise repeat on every printed page.

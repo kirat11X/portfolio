@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useResolvedTheme, useThemeStore, type ThemePreference } from '@/lib/theme';
+import { useDaylightStore } from '@/world/city/lib/daylight';
 
 interface ThemeOption {
   value: ThemePreference;
@@ -127,6 +128,7 @@ export function ThemeMenu({ className, note }: { className?: string; note?: stri
                 aria-checked={checked}
                 tabIndex={-1}
                 onClick={() => {
+                  useDaylightStore.getState().setOverride(null);
                   setPreference(value);
                   close(true);
                 }}
@@ -159,6 +161,7 @@ export function ThemeSwitch({ className, labelledBy }: { className?: string; lab
     const next = stepIndex(event, index, false) ?? stepIndex(event, index, true);
     if (next === null) return;
     event.preventDefault();
+    useDaylightStore.getState().setOverride(null);
     setPreference(OPTIONS[next].value);
     refs.current[next]?.focus();
   };
@@ -182,7 +185,10 @@ export function ThemeSwitch({ className, labelledBy }: { className?: string; lab
             role="radio"
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
-            onClick={() => setPreference(value)}
+            onClick={() => {
+              useDaylightStore.getState().setOverride(null);
+              setPreference(value);
+            }}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               'inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm transition-colors duration-200',

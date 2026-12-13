@@ -8,6 +8,7 @@ import { Text } from '@react-three/drei';
 import { Color, FrontSide, type MeshBasicMaterial } from 'three';
 import { useReducedMotion } from '@/lib/motion';
 import { fontUrls, type FontRole } from '@/lib/fonts';
+import { useTimeOfDay } from './lib/daylight';
 import { safeText } from './lib/text';
 
 export interface NeonTextProps {
@@ -32,6 +33,8 @@ export interface NeonTextProps {
   gainRef?: { current: number };
   toneMapped?: boolean;
   renderOrder?: number;
+  /** Adds a dark metal casing outline in daylight so sky-backed signs stay legible. */
+  dayCasing?: boolean;
   extra?: ReactNode;
 }
 
@@ -62,10 +65,13 @@ export function NeonText({
   gainRef,
   toneMapped = false,
   renderOrder,
+  dayCasing = false,
 }: NeonTextProps) {
   const reduced = useReducedMotion();
+  const day = useTimeOfDay() === 'day';
   const material = useRef<MeshBasicMaterial>(null);
-  const base = useMemo(() => new Color(color).multiplyScalar(intensity), [color, intensity]);
+  const effectiveIntensity = day ? (dayCasing ? 1.05 : Math.min(intensity, 1.35)) : intensity;
+  const base = useMemo(() => new Color(color).multiplyScalar(effectiveIntensity), [color, effectiveIntensity]);
   useFrame(({ clock }) => {
     const m = material.current;
     const flickering = flicker > 0 && !reduced;
@@ -88,6 +94,8 @@ export function NeonText({
       anchorX={anchorX}
       anchorY={anchorY}
       renderOrder={renderOrder}
+      outlineWidth={day && dayCasing ? '5.5%' : 0}
+      outlineColor="#171d2a"
     >
       {safeText(children)}
       <meshBasicMaterial ref={material} color={base} toneMapped={toneMapped} transparent opacity={opacity} side={FrontSide} depthWrite={false} />

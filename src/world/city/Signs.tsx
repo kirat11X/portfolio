@@ -25,16 +25,16 @@ function LandmarkSigns() {
   const g = LANDMARKS.gaming;
   return (
     <>
-      <NeonText color={neon.cyan} intensity={2.6} fontSize={1.0} letterSpacing={0.06} anchorY="bottom" position={[e.maxX - 0.56, 9.2, 0]} rotation={[0, Math.PI / 2, 0]}>
+      <NeonText dayCasing color={neon.cyan} intensity={2.6} fontSize={1.0} letterSpacing={0.06} anchorY="bottom" position={[e.maxX - 0.56, 9.2, 0]} rotation={[0, Math.PI / 2, 0]}>
         ENGINEERING
       </NeonText>
-      <NeonText color={neon.violet} intensity={2.6} fontSize={0.66} letterSpacing={0.07} position={[c.minX - 0.1, 7.15, 0]} rotation={[0, -Math.PI / 2, 0]} flicker={5}>
+      <NeonText dayCasing color={neon.violet} intensity={2.6} fontSize={0.66} letterSpacing={0.07} position={[c.minX - 0.1, 7.15, 0]} rotation={[0, -Math.PI / 2, 0]} flicker={5}>
         CREATIVE STUDIO
       </NeonText>
-      <NeonText color={neon.blue} intensity={3.4} fontSize={1.2} letterSpacing={0.1} anchorY="bottom" position={[0, 7.38, a.maxZ - 0.56]}>
+      <NeonText dayCasing color={neon.blue} intensity={3.4} fontSize={1.2} letterSpacing={0.1} anchorY="bottom" position={[0, 7.38, a.maxZ - 0.56]}>
         THE ARCHIVE
       </NeonText>
-      <NeonText color={neon.orange} intensity={2.7} fontSize={1.02} letterSpacing={0.06} anchorY="bottom" position={[0, 6.48, g.minZ + 0.56]} rotation={[0, Math.PI, 0]}>
+      <NeonText dayCasing color={neon.orange} intensity={2.7} fontSize={1.02} letterSpacing={0.06} anchorY="bottom" position={[0, 6.48, g.minZ + 0.56]} rotation={[0, Math.PI, 0]}>
         GAMING ZONE
       </NeonText>
     </>
@@ -47,6 +47,7 @@ function Billboards() {
       {CITY_PLAN.billboards.map((b) => (
         <NeonText
           key={b.id}
+          dayCasing
           color={b.color}
           intensity={2.4}
           font={b.font}

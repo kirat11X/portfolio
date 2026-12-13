@@ -7,7 +7,7 @@
 import { Vector3 } from 'three';
 import { neon } from '@/styles/tokens';
 import { ARENA, type ArenaWall } from '../../config/layout';
-import { Y } from '../constants';
+import { DAY_GROUND, Y } from '../constants';
 import { rgb, trs, type RGB } from '../lib/GeometryBuilder';
 import { createRng } from '../lib/random';
 import { zoneUv } from '../lib/zoneAtlas';
@@ -45,11 +45,18 @@ function turf(b: Builders): void {
   const { pitch, goals } = ARENA;
   const a = rgb('#0e2622');
   const c = rgb('#122d28');
+  // Day: rich mown stadium grass stripes.
+  const dayA = rgb('#4e8c3d');
+  const dayC = rgb('#5c9c49');
   const band = 2;
   for (let z = pitch.minZ, i = 0; z < pitch.maxZ - 1e-6; z += band, i++) {
-    b.asphalt.flatRect(pitch.minX, z, pitch.maxX, Math.min(pitch.maxZ, z + band), Y.avenue, i % 2 ? a : c);
+    b.asphalt.withPaint(i % 2 ? dayA : dayC, () =>
+      b.asphalt.flatRect(pitch.minX, z, pitch.maxX, Math.min(pitch.maxZ, z + band), Y.avenue, i % 2 ? a : c),
+    );
   }
-  for (const g of Object.values(goals)) b.asphalt.flatRect(g.area.minX, g.area.minZ, g.area.maxX, g.area.maxZ, Y.avenue, rgb('#0a1513'));
+  b.asphalt.withPaint(rgb('#447d35'), () => {
+    for (const g of Object.values(goals)) b.asphalt.flatRect(g.area.minX, g.area.minZ, g.area.maxX, g.area.maxZ, Y.avenue, rgb('#0a1513'));
+  });
   // Faint team tint over each half.
   const cz = ARENA.center.z;
   decal(b, 0, (pitch.minZ + cz) / 2, 34, 14, 0, TEAM.home, 0.05);
@@ -121,7 +128,9 @@ function walls(b: Builders): void {
   for (const w of list) {
     const goalPart = w.id.startsWith('arena:goal-');
     if (goalPart) continue;
-    b.metal.box(w.minX, 0, w.minZ, w.maxX, h, w.maxZ, { color: body, top: rgb('#1d2233'), skip: { ny: true } });
+    b.metal.withPaint(rgb(DAY_GROUND.darkPlate), () =>
+      b.metal.box(w.minX, 0, w.minZ, w.maxX, h, w.maxZ, { color: body, top: rgb('#1d2233'), skip: { ny: true } }),
+    );
     const alongX = w.maxX - w.minX >= w.maxZ - w.minZ;
     const mz = (w.minZ + w.maxZ) / 2;
     const mx = (w.minX + w.maxX) / 2;
@@ -262,10 +271,12 @@ function stands(b: Builders): void {
       const y1 = 0.45 + i * 0.5;
       const xa = s.side < 0 ? s.x1 - depth * (i + 1) : s.x0 + depth * i;
       const xb = xa + depth;
-      b.metal.box(xa, 0, s.z0, xb, y1, s.z1, { color: concrete, top: rgb('#1d2232'), skip: { ny: true } });
+      b.metal.withPaint(rgb('#c7c1b6'), () =>
+        b.metal.box(xa, 0, s.z0, xb, y1, s.z1, { color: concrete, top: rgb('#1d2232'), dayTop: rgb('#dad4c8'), skip: { ny: true } }),
+      );
       // Seat strip at the front edge of each step.
       const xs = s.side < 0 ? xb - 0.32 : xa + 0.04;
-      b.metal.box(xs, y1, s.z0 + 0.2, xs + 0.28, y1 + 0.12, s.z1 - 0.2, { color: seat });
+      b.metal.withPaint(rgb(team), () => b.metal.box(xs, y1, s.z0 + 0.2, xs + 0.28, y1 + 0.12, s.z1 - 0.2, { color: seat }));
       // Phone lights in the crowd.
       for (let k = 0; k < 14; k++) {
         const z = r.range(s.z0 + 0.4, s.z1 - 0.4);
@@ -297,7 +308,9 @@ function scoreboard(b: Builders): void {
     b.metal.box(sb.x + dx - 0.22, 0, sb.z - 0.22, sb.x + dx + 0.22, sb.bottom + 0.4, sb.z + 0.22, { color: metal, skip: { ny: true } });
   }
   const hw = sb.width / 2 + 0.25;
-  b.metal.box(sb.x - hw, sb.bottom - 0.25, sb.z - 0.25, sb.x + hw, top + 0.25, sb.z + 0.25, { color: rgb('#0b0d15') });
+  b.metal.withPaint(rgb(DAY_GROUND.darkPlate), () =>
+    b.metal.box(sb.x - hw, sb.bottom - 0.25, sb.z - 0.25, sb.x + hw, top + 0.25, sb.z + 0.25, { color: rgb('#0b0d15') }),
+  );
   const face = sb.z - 0.26;
   const glow = rgb('#e8f1ff', 1.8);
   b.neon.bar(_a.set(sb.x - hw, sb.bottom - 0.25, face), _b.set(sb.x + hw, sb.bottom - 0.25, face), 0.07, glow);
@@ -320,10 +333,12 @@ function surroundings(b: Builders): void {
   const x1 = pitch.maxX + t + o;
   const z0 = pitch.minZ - t - 1.0;
   const z1 = pitch.maxZ + t + o;
-  b.ground.flatRect(x0, z0, x1, pitch.minZ - t, y, pave);
-  b.ground.flatRect(x0, pitch.maxZ + t, x1, z1, y, pave);
-  b.ground.flatRect(x0, pitch.minZ - t, pitch.minX - t, pitch.maxZ + t, y, pave);
-  b.ground.flatRect(pitch.maxX + t, pitch.minZ - t, x1, pitch.maxZ + t, y, pave);
+  b.ground.withPaint(rgb(DAY_GROUND.concourse), () => {
+    b.ground.flatRect(x0, z0, x1, pitch.minZ - t, y, pave);
+    b.ground.flatRect(x0, pitch.maxZ + t, x1, z1, y, pave);
+    b.ground.flatRect(x0, pitch.minZ - t, pitch.minX - t, pitch.maxZ + t, y, pave);
+    b.ground.flatRect(pitch.maxX + t, pitch.minZ - t, x1, pitch.maxZ + t, y, pave);
+  });
   const cz = ARENA.center.z;
   const edge = (za: number, zb: number) => rgb(((za + zb) / 2) < cz ? TEAM.home : TEAM.away, 0.75);
   for (const x of [x0, x1]) {
@@ -348,9 +363,10 @@ function surroundings(b: Builders): void {
   }
   // Parking bays (two facing rows) with lit kerbs.
   const line = rgb(neon.white, 0.3);
+  const dayParking = rgb(DAY_GROUND.parking);
   for (const p of PARKING) {
     const mid = (p.x0 + p.x1) / 2;
-    b.ground.flatRect(p.x0, p.z0, p.x1, p.z1, y, rgb('#151a28'));
+    b.ground.withPaint(dayParking, () => b.ground.flatRect(p.x0, p.z0, p.x1, p.z1, y, rgb('#151a28')));
     b.neon.flatRect(mid - 0.05, p.z0, mid + 0.05, p.z1, Y.marking, line);
     for (let z = p.z0; z <= p.z1 + 1e-6; z += 2.8) {
       b.neon.flatRect(p.x0 + 0.6, z - 0.05, p.x1 - 0.6, z + 0.05, Y.marking, line);

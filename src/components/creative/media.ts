@@ -2,7 +2,10 @@
 
 import type { CreativeCategory, CreativeProject, MediaItem } from '@/types';
 import { ART_SIZES, artDataUrl, type ArtAspect } from '@/lib/generativeArt';
+import { triptychImages } from '@/lib/media';
 import type { BeforeAfterPair } from '@/data/creativeProjects';
+
+export { triptychImages };
 
 /** Width ÷ height of each cover aspect (matches ProjectCover's aspect classes). */
 export const ASPECT_RATIO: Record<ArtAspect, number> = {
@@ -87,6 +90,7 @@ export function canQuickView(project: CreativeProject): boolean {
 
 /** Width ÷ height of a gallery tile, used to balance the masonry columns. */
 export function tileRatio(project: CreativeProject): number {
+  if (triptychImages(project)) return 12 / 5;
   const aspect = projectAspect(project);
   if (project.medium === 'design') return aspect === 'portrait' ? 3 / 4 : 4 / 3;
   return ASPECT_RATIO[aspect];
@@ -129,11 +133,15 @@ export function heroRatio(project: CreativeProject, kind: HeroKind, playable?: M
     case 'video':
       return mediaRatio(playable, playable?.kind === 'embed' ? 16 / 9 : fallback);
     case 'design':
-      return projectAspect(project) === 'portrait' ? PHONE_RATIO : BROWSER_RATIO;
+      return projectAspect(project) === 'portrait'
+        ? PHONE_RATIO
+        : mediaRatio(playable ?? (project.cover?.kind === 'image' ? project.cover : undefined), BROWSER_RATIO);
     case 'video-slot':
       return fallback;
     case 'image':
-      return mediaRatio(project.cover?.kind === 'image' ? project.cover : undefined, fallback);
+      return triptychImages(project)
+        ? 2.4
+        : mediaRatio(project.cover?.kind === 'image' ? project.cover : undefined, fallback);
   }
 }
 

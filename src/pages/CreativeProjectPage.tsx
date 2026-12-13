@@ -24,6 +24,7 @@ import {
   heroRatio,
   isPlaceholder,
   placeholderComparison,
+  triptychImages,
   typeset,
   type HeroKind,
 } from '@/components/creative/media';
@@ -58,7 +59,7 @@ function CreativeProjectView({ project }: { project: CreativeProject }) {
 
   const { playable, comparison, kind } = useMemo(() => {
     const extras = getCreativeExtras(project.slug);
-    const video = project.medium === 'video' ? findPlayable(project) : undefined;
+    const video = project.medium === 'video' || project.medium === 'design' ? findPlayable(project) : undefined;
     // Editing slots without a real pair still get the (clearly labelled) comparison, so the interaction is in place.
     const pair = extras.comparison ?? (project.category === 'editing' && placeholder ? placeholderComparison(project) : undefined);
     const heroKind: HeroKind = pair
@@ -74,13 +75,23 @@ function CreativeProjectView({ project }: { project: CreativeProject }) {
   }, [project, placeholder]);
 
   const tracks = getCreativeExtras(project.slug).captions;
+  const triptych = useMemo(() => (kind === 'image' ? triptychImages(project) : undefined), [kind, project]);
   const ratio = heroRatio(project, kind, playable, comparison);
   const wide = ratio >= 1.2;
 
-  // Viewer order: the cover (when it is the hero), then the gallery without the video already playing above.
-  const heroImage = useMemo(() => (kind === 'image' || kind === 'design' ? coverMedia(project) : undefined), [kind, project]);
-  const gallery = useMemo<MediaItem[]>(() => (project.gallery ?? []).filter((item) => item !== playable), [project, playable]);
-  const viewerItems = useMemo(() => (heroImage ? [heroImage, ...gallery] : gallery).map(forViewer), [heroImage, gallery]);
+  // Viewer order: all three panels for a triptych, or non-video cover then remaining gallery items.
+  const heroImage = useMemo(
+    () => (kind === 'image' || (kind === 'design' && !playable) ? coverMedia(project) : undefined),
+    [kind, playable, project],
+  );
+  const gallery = useMemo<MediaItem[]>(
+    () => (triptych ? [] : (project.gallery ?? []).filter((item) => item !== playable)),
+    [project, playable, triptych],
+  );
+  const viewerItems = useMemo(
+    () => (triptych ?? (heroImage ? [heroImage, ...gallery] : gallery)).map(forViewer),
+    [triptych, heroImage, gallery],
+  );
   const galleryOffset = heroImage ? 1 : 0;
 
   const openCover = useCallback(() => setViewerIndex(0), []);
@@ -113,7 +124,9 @@ function CreativeProjectView({ project }: { project: CreativeProject }) {
               playable={playable}
               comparison={comparison}
               tracks={tracks}
+              triptych={triptych}
               onOpenCover={heroImage ? openCover : undefined}
+              onOpenItem={triptych ? setViewerIndex : undefined}
             />
           </div>
 
