@@ -8,6 +8,7 @@ import { Footer } from './Footer';
 import { ScrollToTop } from './ScrollToTop';
 import { PageFallback } from './PageFallback';
 import { WorldHost } from './WorldHost';
+import { AmbientBackground } from './AmbientBackground';
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -20,11 +21,12 @@ export function Layout() {
   useLayoutEffect(syncTheme, []);
 
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative isolate min-h-dvh">
       <SkipLink />
       <ScrollToTop />
       <Navbar overlay={worldVisible} />
       <WorldHost visible={worldVisible} />
+      {!worldVisible && <AmbientBackground />}
       <main id="main" tabIndex={-1} className={worldVisible ? 'relative outline-none' : 'relative pt-(--nav-h) outline-none'}>
         <Suspense fallback={worldVisible ? null : <PageFallback />}>
           <Outlet />

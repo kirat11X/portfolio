@@ -290,3 +290,44 @@ export function createRackTexture(): Texture {
   ctx.fillRect(0, 0, w, h);
   return finish(new CanvasTexture(canvas), false, true, 4);
 }
+
+const LIGHTBOX_BOARDS: ReadonlyArray<{ src: string; slotX: number; fallbackA: string; fallbackB: string }> = [
+  { src: '/creative/kritansh-tedxpec-sub-head-id-card/cover.jpg', slotX: 0, fallbackA: '#2a0f18', fallbackB: '#7a1c2e' },
+  { src: '/creative/kritansh-orientation-2026-joint-head-id-card/cover.jpg', slotX: 512, fallbackA: '#13253a', fallbackB: '#2d5c88' },
+];
+
+/**
+ * Paired showcase texture for the Creative Studio building's flanking display
+ * boards: left (`u: 0..0.5`) TEDxPEC Kritansh ID Card, right (`u: 0.5..1`)
+ * Orientation 2026 Kritansh ID Card. Non-clickable static decor.
+ */
+export function createLightboxAtlas(): Texture {
+  const w = 1024;
+  const h = 768;
+  const half = w / 2;
+  const [canvas, ctx] = makeCanvas(w, h);
+
+  const drawFallback = (board: (typeof LIGHTBOX_BOARDS)[number]) => {
+    const grad = ctx.createLinearGradient(board.slotX, 0, board.slotX, h);
+    grad.addColorStop(0, board.fallbackA);
+    grad.addColorStop(1, board.fallbackB);
+    ctx.fillStyle = grad;
+    ctx.fillRect(board.slotX, 0, half, h);
+  };
+
+  for (const board of LIGHTBOX_BOARDS) drawFallback(board);
+  const texture = finish(new CanvasTexture(canvas), false, true, 8);
+
+  if (typeof Image !== 'undefined') {
+    for (const board of LIGHTBOX_BOARDS) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        ctx.drawImage(img, board.slotX, 0, half, h);
+        texture.needsUpdate = true;
+      };
+      img.src = board.src;
+    }
+  }
+  return texture;
+}

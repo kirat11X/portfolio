@@ -172,10 +172,6 @@ export default function CreativeGallery() {
 
   return (
     <div className="relative isolate">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-(--nav-h) -z-10 h-[36rem] bg-[radial-gradient(50%_60%_at_80%_0%,rgb(var(--cre-rgb)/0.13),transparent_72%)]"
-      />
       <Container>
         <PageHeader
           eyebrow="Creative"

@@ -117,11 +117,6 @@ export default function EngineeringGallery() {
 
   return (
     <div className="relative isolate">
-      {/* A faint wash of engineering cyan at the top of the wall. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-(--nav-h) -z-10 h-[38rem] bg-[radial-gradient(50%_60%_at_10%_0%,rgb(var(--eng-rgb)/0.07),transparent_70%)]"
-      />
       <Container>
         <PageHeader
           eyebrow="Engineering"

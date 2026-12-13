@@ -102,10 +102,6 @@ function CreativeProjectView({ project }: { project: CreativeProject }) {
 
   return (
     <div className="relative isolate">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-(--nav-h) -z-10 h-[40rem] bg-[radial-gradient(55%_55%_at_30%_0%,rgb(var(--cre-rgb)/0.1),transparent_72%)]"
-      />
       <Container className="pb-20 sm:pb-24">
         <Breadcrumbs
           className="pt-4 sm:pt-6"
@@ -267,10 +263,6 @@ function PlaceholderNote() {
 function CreativeNotFound({ slug }: { slug: string }) {
   return (
     <div className="relative isolate">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-(--nav-h) -z-10 h-[30rem] bg-[radial-gradient(50%_60%_at_20%_0%,rgb(var(--cre-rgb)/0.1),transparent_72%)]"
-      />
       <Container className="pb-24">
         <PageHeader
           eyebrow="Creative"

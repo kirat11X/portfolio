@@ -73,10 +73,6 @@ function CaseStudy({ project }: { project: EngineeringProject }) {
 
   return (
     <div className="relative isolate">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-(--nav-h) -z-10 h-[40rem] bg-[radial-gradient(45%_55%_at_85%_10%,rgb(var(--eng-rgb)/0.07),transparent_70%)]"
-      />
       <Container>
         <Breadcrumbs
           className="pt-6 sm:pt-8"

@@ -28,6 +28,7 @@ export const creativeProjects: CreativeProject[] = [
       'Theme reveal reel for Lumière Film Festival (@lumiere_pec) at Punjab Engineering College, Chandigarh: “Where the ordinary turns unfamiliar, and nothing follows logic anymore.”',
     year: '2025',
     status: 'shipped',
+    featured: true,
     client: 'Lumière, PEC Chandigarh',
     tags: ['Reel', 'Video edit', 'Surrealism'],
     cover: {
@@ -70,6 +71,7 @@ export const creativeProjects: CreativeProject[] = [
       'Official aftermovie published on YouTube for PECFEST 2025 (“A Crescent Mirage”) at Punjab Engineering College, Chandigarh.',
     year: '2025',
     status: 'shipped',
+    featured: true,
     client: 'PECFEST, PEC Chandigarh',
     tags: ['Aftermovie', 'Video edit', 'Live event'],
     cover: {
@@ -111,6 +113,7 @@ export const creativeProjects: CreativeProject[] = [
       'Official aftermovie published on the PECFEST channel for the 2024 edition at Punjab Engineering College, Chandigarh, featuring headlining performances by Salim–Sulaiman and Asees Kaur.',
     year: '2024',
     status: 'shipped',
+    featured: true,
     client: 'PECFEST, PEC Chandigarh',
     tags: ['Aftermovie', 'Video edit', 'Live event'],
     cover: {
@@ -144,12 +147,13 @@ export const creativeProjects: CreativeProject[] = [
     category: 'video',
     medium: 'video',
     aspect: 'landscape',
-    title: 'PU Pulse — The Star Is Here Reveal Reel',
+    title: 'The Star Is Here — Reveal Reel',
     tagline: 'Headliner reveal reel for PECFEST shared on PU Pulse.',
     summary:
       'High-impact concert reveal reel (“THE WAIT IS OVER. THE STAR IS HERE!”) capturing stage spotlights, smoke, and crowd energy at PECFEST.',
     year: '2026',
     status: 'shipped',
+    featured: true,
     client: 'PU Pulse',
     tags: ['Reel', 'Video edit', 'Concert edit'],
     cover: {
@@ -212,7 +216,7 @@ export const creativeProjects: CreativeProject[] = [
     category: 'video',
     medium: 'video',
     aspect: 'landscape',
-    title: 'PU Pulse — PECFEST Countdown Reel',
+    title: 'PECFEST Mystic Countdown Reel',
     tagline: 'Widescreen countdown teaser for PECFEST shared on PU Pulse.',
     summary:
       'Atmospheric widescreen teaser (“A touch of mystery, a surge of energy”) building excitement ahead of the fest.',
@@ -709,6 +713,7 @@ export const creativeProjects: CreativeProject[] = [
       'Spatial web interface concept (“02 / The Ascent — Follow the lanterns. Leave the ordinary.”) where sliding timber shoji doors split the Mystic Mikado emblem to reveal lantern-lit Events, Contact, and Gallery portals.',
     year: '2026',
     status: 'shipped',
+    featured: true,
     client: 'PECFEST, PEC Chandigarh',
     tags: ['UI / UX', 'Spatial web', 'Visual design'],
     cover: {
@@ -1430,6 +1435,7 @@ export const creativeProjects: CreativeProject[] = [
       'Headliner announcement poster for Kaustubh Aggarwal (“A Crescent Mirage”, 22nd November at PEC Chandigarh Auditorium) with sponsor lockups.',
     year: '2025',
     status: 'shipped',
+    featured: true,
     client: 'PECFEST, PEC Chandigarh',
     tags: ['Graphic post', 'Poster', 'Event branding'],
     cover: {

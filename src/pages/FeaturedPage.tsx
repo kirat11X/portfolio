@@ -57,10 +57,6 @@ export default function FeaturedPage() {
 
   return (
     <div className="relative isolate">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-(--nav-h) -z-10 h-[38rem] bg-[radial-gradient(50%_60%_at_70%_0%,rgb(var(--cre-rgb)/0.14),transparent_72%)]"
-      />
       <Container>
         <PageHeader
           eyebrow="Featured"

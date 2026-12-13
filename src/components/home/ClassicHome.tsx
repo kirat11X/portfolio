@@ -41,7 +41,6 @@ export function ClassicHome() {
 
   return (
     <div className="relative overflow-x-clip">
-      <Backdrop />
       {notice && (
         <Container className="relative pt-6">
           <Notice message={notice} onDismiss={clearNotice} />
@@ -53,18 +52,6 @@ export function ClassicHome() {
       <Skills />
       <AboutTeaser />
       <ContactCallout />
-    </div>
-  );
-}
-
-function Backdrop() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-x-0 -top-(--nav-h) h-[46rem] overflow-hidden"
-      aria-hidden="true"
-    >
-      <div className="absolute -top-64 left-[4%] h-[34rem] w-[34rem] rounded-full bg-[rgb(var(--eng-rgb)/0.07)] blur-[120px]" />
-      <div className="absolute -top-48 right-[-6%] h-[30rem] w-[30rem] rounded-full bg-[rgb(var(--cre-rgb)/0.07)] blur-[120px]" />
     </div>
   );
 }
