@@ -13,11 +13,12 @@ interface FeaturedCarouselProps {
   onQuickView?: (project: CreativeProject) => void;
   onShuffle?: () => void;
   title?: string;
+  showHeader?: boolean;
   className?: string;
 }
 
 /**
- * Steam-style spotlight carousel for browsing randomized Featured creative picks
+ * Steam-style spotlight carousel for browsing randomized creative picks
  * with flanking navigation arrows, edge peeks, a 2x2 detail/preview pane, and
  * clickable slide indicators.
  */
@@ -26,6 +27,7 @@ export function FeaturedCarousel({
   onQuickView,
   onShuffle,
   title = 'Featured & Recommended',
+  showHeader = true,
   className,
 }: FeaturedCarouselProps) {
   const [indexState, setIndexState] = useState(() => ({ ref: items, index: 0 }));
@@ -105,29 +107,31 @@ export function FeaturedCarousel({
       onKeyDown={handleKeyDown}
       className={cn('relative outline-none', className)}
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-cre">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {title}
-          </span>
-          <span className="font-mono text-xs text-fg-subtle">
-            {rankLabel} / {totalLabel}
-          </span>
+      {showHeader && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-cre">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {title}
+            </span>
+            <span className="font-mono text-xs text-fg-subtle">
+              {rankLabel} / {totalLabel}
+            </span>
+          </div>
+          {onShuffle && (
+            <Button
+              type="button"
+              onClick={onShuffle}
+              variant="ghost"
+              tone="cre"
+              size="sm"
+              iconLeft={<Shuffle className="h-3.5 w-3.5" />}
+            >
+              Randomize picks
+            </Button>
+          )}
         </div>
-        {onShuffle && (
-          <Button
-            type="button"
-            onClick={onShuffle}
-            variant="ghost"
-            tone="cre"
-            size="sm"
-            iconLeft={<Shuffle className="h-3.5 w-3.5" />}
-          >
-            Randomize picks
-          </Button>
-        )}
-      </div>
+      )}
 
       <div
         className="relative flex items-stretch gap-2 sm:gap-3"
@@ -336,24 +340,39 @@ export function FeaturedCarousel({
       </div>
 
       {count > 1 && (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Featured slides">
-          {items.map((item, idx) => {
-            const selected = idx === activeIndex;
-            return (
-              <button
-                key={item.slug}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-label={`Slide ${idx + 1}: ${item.title}`}
-                onClick={() => setActiveIndex(idx)}
-                className={cn(
-                  'h-2.5 rounded-full transition-all duration-200',
-                  selected ? 'w-8 bg-cre' : 'w-4 bg-line-strong hover:bg-fg-subtle',
-                )}
-              />
-            );
-          })}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Spotlight slides">
+            {items.map((item, idx) => {
+              const selected = idx === activeIndex;
+              return (
+                <button
+                  key={item.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-label={`Slide ${idx + 1}: ${item.title}`}
+                  onClick={() => setActiveIndex(idx)}
+                  className={cn(
+                    'h-2.5 rounded-full transition-all duration-200',
+                    selected ? 'w-8 bg-cre' : 'w-4 bg-line-strong hover:bg-fg-subtle',
+                  )}
+                />
+              );
+            })}
+          </div>
+          {!showHeader && onShuffle && (
+            <Button
+              type="button"
+              onClick={onShuffle}
+              variant="ghost"
+              tone="cre"
+              size="sm"
+              iconLeft={<Shuffle className="h-3.5 w-3.5" />}
+              aria-label="Shuffle spotlight picks"
+            >
+              Shuffle
+            </Button>
+          )}
         </div>
       )}
     </section>

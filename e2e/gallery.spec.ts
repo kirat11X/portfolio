@@ -100,16 +100,12 @@ test('creative quick view opens a dialog that Escape closes, returning focus', a
   await expect(trigger).toBeFocused();
 });
 
-test('creative Featured tab loads a balanced 10-item mix and shuffles on demand', async ({ page }) => {
+test('creative gallery opens with left-right spotlight above the All filter bar and shuffles on demand', async ({ page }) => {
   pending('creativeGallery');
   await gotoRoute(page, paths.creative);
-  const featuredTab = page.locator('main button[aria-pressed]').filter({ hasText: /^Featured/ });
-  await expect(featuredTab).toBeVisible();
-  await featuredTab.click();
-  await expect.poll(() => new URL(page.url()).searchParams.get('category')).toBe('featured');
-  await expect(page.getByText(/Showing 10 of \d+/)).toBeVisible();
+  await expect(page.locator('main button[aria-pressed]').filter({ hasText: /^Featured/ })).toHaveCount(0);
 
-  const carousel = page.getByRole('region', { name: 'Featured & Recommended' });
+  const carousel = page.getByRole('region', { name: 'Creative spotlight' });
   await expect(carousel).toBeVisible();
   await expect(carousel.getByText('Pick #1')).toBeVisible();
   await carousel.getByRole('button', { name: 'Next featured item', exact: true }).click();
@@ -117,9 +113,10 @@ test('creative Featured tab loads a balanced 10-item mix and shuffles on demand'
   await carousel.getByRole('button', { name: 'Previous featured item', exact: true }).click();
   await expect(carousel.getByText('Pick #1')).toBeVisible();
 
-  await expect(page.getByRole('button', { name: 'Shuffle' })).toBeVisible();
-  await page.getByRole('button', { name: 'Shuffle' }).click();
-  await expect(page.getByText(/Showing 10 of \d+/)).toBeVisible();
+  const shuffleBtn = carousel.getByRole('button', { name: 'Shuffle spotlight picks' });
+  await expect(shuffleBtn).toBeVisible();
+  await shuffleBtn.click();
+  await expect(carousel.getByText('Pick #1')).toBeVisible();
 });
 
 test('graphic printables dropdown filters PECFEST, Orientation, Convocation, separated ID cards and GTTA', async ({ page }) => {

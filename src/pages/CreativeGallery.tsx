@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ImageOff, Shuffle } from 'lucide-react';
+import { ArrowRight, ChevronDown, ImageOff } from 'lucide-react';
 import type { CreativeCategory, CreativeProject, MediaItem } from '@/types';
 import { creativeCategories, getCategory } from '@/data/categories';
 import { countByCategory, getProjects, selectFeaturedCreativeMix } from '@/lib/projects';
@@ -17,7 +17,7 @@ import { Masonry } from '@/components/creative/Masonry';
 import { canQuickView, coverMedia, forViewer, isPlaceholder, tileRatio } from '@/components/creative/media';
 
 type FormatFilter = 'graphic-post' | 'graphic-printable' | 'brochure' | 'ppt';
-type Filter = 'all' | 'featured' | CreativeCategory | FormatFilter;
+type Filter = 'all' | CreativeCategory | FormatFilter;
 type PrintableCollection = 'all' | 'pecfest' | 'orientation' | 'convocation' | 'id-cards' | 'gtta-sports' | 'maps';
 
 const FEATURED_MIX_SIZE = 10;
@@ -46,7 +46,6 @@ const PRINTABLE_COLLECTIONS: Array<{ id: PrintableCollection; label: string; tag
 const printableCollectionById = new Map(PRINTABLE_COLLECTIONS.map((c) => [c.id, c]));
 
 function parseFilter(value: string | null): Filter {
-  if (value === 'featured') return 'featured';
   if (value !== null && formatById.has(value as FormatFilter)) return value as FormatFilter;
   return value !== null && categoryIds.has(value) ? (value as CreativeCategory) : 'all';
 }
@@ -66,14 +65,13 @@ export default function CreativeGallery() {
   const collection = parseCollection(searchParams.get('collection'));
   const activeFormat = formatById.get(active as FormatFilter) ?? null;
   const activeCollection = active === 'graphic-printable' ? (printableCollectionById.get(collection) ?? null) : null;
-  const activeCategory = active === 'all' || active === 'featured' || activeFormat ? null : getCategory(active as CreativeCategory);
+  const activeCategory = active === 'all' || activeFormat ? null : getCategory(active as CreativeCategory);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [featuredMix, setFeaturedMix] = useState<CreativeProject[]>(() => selectFeaturedCreativeMix(FEATURED_MIX_SIZE));
 
   const printableProjects = useMemo(() => projects.filter((p) => p.tags.includes('Graphic printable')), []);
 
   const visible = useMemo(() => {
-    if (active === 'featured') return featuredMix;
     if (active === 'all') return projects;
     if (active === 'graphic-printable') {
       if (!activeCollection?.tag) return printableProjects;
@@ -82,7 +80,7 @@ export default function CreativeGallery() {
     }
     if (activeFormat) return projects.filter((p) => p.tags.includes(activeFormat.tag));
     return projects.filter((p) => p.category === active);
-  }, [active, activeCollection, activeFormat, featuredMix, printableProjects]);
+  }, [active, activeCollection, activeFormat, printableProjects]);
 
   const printableCounts = useMemo(
     () =>
@@ -96,12 +94,19 @@ export default function CreativeGallery() {
   );
 
   // Quick view steps through the visible image and design entries, in gallery order.
-  const previewable = useMemo(() => visible.filter(canQuickView), [visible]);
+  // Spotlight-only picks can also be opened directly in the lightbox when not in `visible`.
+  const spotlightOnly = useMemo(
+    () =>
+      active === 'all'
+        ? featuredMix.filter((p) => canQuickView(p) && !visible.some((v) => v.slug === p.slug))
+        : [],
+    [active, featuredMix, visible],
+  );
+  const previewable = useMemo(() => [...visible.filter(canQuickView), ...spotlightOnly], [spotlightOnly, visible]);
   const viewerItems = useMemo<MediaItem[]>(() => previewable.map((project) => forViewer(coverMedia(project))), [previewable]);
 
   const options = useMemo<FilterOption<Filter>[]>(
     () => [
-      { id: 'featured', label: 'Featured', count: featuredMix.length },
       { id: 'all', label: 'All', count: projects.length },
       ...creativeCategories
         .filter((category) => category.id !== 'graphic-design' && (counts.has(category.id) || category.id === active))
@@ -115,7 +120,7 @@ export default function CreativeGallery() {
         count: tagCount(fmt.tag),
       })),
     ],
-    [active, featuredMix.length],
+    [active],
   );
 
   const reshuffleFeatured = useCallback(() => {
@@ -124,7 +129,6 @@ export default function CreativeGallery() {
 
   const setFilter = useCallback(
     (next: Filter) => {
-      if (next === 'featured' && active !== 'featured') reshuffleFeatured();
       setSearchParams(
         (current) => {
           const params = new URLSearchParams(current);
@@ -136,7 +140,7 @@ export default function CreativeGallery() {
         { replace: true, preventScrollReset: true },
       );
     },
-    [active, reshuffleFeatured, setSearchParams],
+    [setSearchParams],
   );
 
   const setCollection = useCallback(
@@ -177,6 +181,7 @@ export default function CreativeGallery() {
           eyebrow="Creative"
           tone="cre"
           title="Reels, interfaces and print"
+          className="pb-6 pt-10 sm:pb-8 sm:pt-14"
           lede={
             <>
               <p>
@@ -195,24 +200,23 @@ export default function CreativeGallery() {
           }
         />
 
+        {active === 'all' && featuredMix.length > 0 && (
+          <div className="border-t border-line pb-8 pt-6">
+            <FeaturedCarousel
+              items={featuredMix}
+              onQuickView={openQuickView}
+              onShuffle={reshuffleFeatured}
+              showHeader={false}
+              title="Creative spotlight"
+            />
+          </div>
+        )}
+
         <div className="flex flex-col gap-3 border-t border-line pt-6">
           <FilterBar options={options} value={active} onChange={setFilter} label="Filter creative work by discipline" tone="cre" />
           <div className="flex shrink-0 items-center justify-end gap-3">
-            {active === 'featured' && (
-              <Button
-                type="button"
-                onClick={reshuffleFeatured}
-                variant="ghost"
-                tone="cre"
-                size="sm"
-                iconLeft={<Shuffle className="h-3.5 w-3.5" />}
-              >
-                Shuffle
-              </Button>
-            )}
             <p className="font-mono text-xs text-fg-subtle" aria-live="polite">
               Showing {visible.length} of {projects.length}
-              {active === 'featured' && <span className="text-fg-muted"> · Featured mix</span>}
               {activeFormat && (
                 <span className="text-fg-muted">
                   {' '}
@@ -255,15 +259,6 @@ export default function CreativeGallery() {
         )}
         {activeFormat && active !== 'graphic-printable' && <p className="mt-4 max-w-2xl text-sm text-fg-muted">{activeFormat.description}</p>}
         {activeCategory && <p className="mt-4 max-w-2xl text-sm text-fg-muted">{activeCategory.description}</p>}
-
-        {active === 'featured' && visible.length > 0 && (
-          <FeaturedCarousel
-            items={visible}
-            onQuickView={openQuickView}
-            onShuffle={reshuffleFeatured}
-            className="mt-8"
-          />
-        )}
 
         <div className="mt-8 sm:mt-10">
           {visible.length > 0 ? (
