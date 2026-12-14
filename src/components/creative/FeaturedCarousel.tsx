@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type TouchEvent } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Expand, Play, Shuffle, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import type { CreativeProject, MediaItem } from '@/types';
 import { getCategory } from '@/data/categories';
 import { cn } from '@/lib/cn';
+import { useReducedMotion } from '@/lib/motion';
 import { paths } from '@/lib/routes';
 import { Button } from '@/components/ui/Button';
 import { Tag } from '@/components/ui/Tag';
@@ -35,6 +36,8 @@ function syncYoutubeMute(iframe: HTMLIFrameElement | null, isMuted: boolean) {
   );
 }
 
+const AUTO_ADVANCE_MS = 5000;
+
 interface FeaturedCarouselProps {
   items: CreativeProject[];
   onQuickView?: (project: CreativeProject) => void;
@@ -59,6 +62,8 @@ export function FeaturedCarousel({
 }: FeaturedCarouselProps) {
   const [indexState, setIndexState] = useState(() => ({ ref: items, index: 0 }));
   const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const reducedMotion = useReducedMotion();
   const touchStartX = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -141,6 +146,32 @@ export function FeaturedCarousel({
     syncYoutubeMute(iframeRef.current, nextMuted);
   };
 
+  useEffect(() => {
+    if (count <= 1 || reducedMotion || paused) return;
+    let timer = 0;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState === 'hidden') return;
+      timer = window.setTimeout(() => {
+        setIndexState((current) => {
+          const base = current.ref === items ? current.index : 0;
+          return { ref: items, index: (base + 1) % count };
+        });
+      }, AUTO_ADVANCE_MS);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [activeIndex, count, items, paused, reducedMotion]);
+
+  const handleFocusCapture = () => setPaused(true);
+  const handleBlurCapture = (event: FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+  };
+
   if (!activeProject || !activeMedia) return null;
 
   const { cover, playable, embedSrc, previewFrames, formatLabel, portraitCover } = activeMedia;
@@ -153,6 +184,10 @@ export function FeaturedCarousel({
       aria-roledescription="carousel"
       tabIndex={0}
       onKeyDown={handleKeyDown}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={handleFocusCapture}
+      onBlurCapture={handleBlurCapture}
       className={cn('relative outline-none', className)}
     >
       {showHeader && (

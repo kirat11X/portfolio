@@ -1,30 +1,35 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, ArrowUp, Download, FileText, Printer } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown, ArrowRight, Download, FileText, Printer } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import type { EngineeringProject, ResumeTrack } from '@/types';
 import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
 import { profileData } from '@/data/profile';
 import { cn } from '@/lib/cn';
 import { useReducedMotion } from '@/lib/motion';
 import { getEngineeringProject, getFeatured } from '@/lib/projects';
 import { paths } from '@/lib/routes';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { KineticScrambleHeading } from './resume/KineticScrambleHeading';
 import { ResumeSheet, type ResumeSheetData } from './resume/ResumeSheet';
+import { SectionNav } from './resume/SectionNav';
 import { TrackSwitcher } from './resume/TrackSwitcher';
 import {
-  useResumeScrollChoreography,
-  useScrollDockState,
+  getResumeNavSections,
+  useActiveResumeSection,
   useScrollProgressVar,
 } from './resume/useResumeChoreography';
 import './resume/resumeMotion.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 // Role-specific résumés. Each track (profile.resumes) picks its skill groups
 // and selected projects and has its own PDF. The selected track lives in
 // ?track= so a link can point straight at, say, the ML / CV résumé. The page
 // prints cleanly: white paper, black text, no site chrome.
 
-// Stand-in entries never appear on a resume; cap random featured creative items at four.
+// Stand-in entries never appear on a resume; cap featured creative items at four.
 const selectedCreative = getFeatured('creative', 4).filter((project) => !project.placeholder);
 
 /** Page-level print rules that utilities cannot express: paper margins and a white page. */
@@ -32,7 +37,7 @@ const selectedCreative = getFeatured('creative', 4).filter((project) => !project
 const PRINT_CSS =
   '@media print { @page { margin: 14mm 15mm; } html, body { background: #fff !important; } a[href="#main"] { display: none !important; } }';
 
-const WIPE_DURATION_MS = 680;
+const WIPE_DURATION_MS = 620;
 
 interface TrackTransition {
   ghost: ResumeTrack;
@@ -75,16 +80,23 @@ export default function ResumePage() {
   const track = resumes.find((candidate) => candidate.id === searchParams.get('track')) ?? resumes[0];
 
   const [transition, setTransition] = useState<TrackTransition | null>(null);
+  const [hasSwitchedTrack, setHasSwitchedTrack] = useState(false);
   const wipeTimerRef = useRef<number | null>(null);
-  const stageRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const lightFloodRef = useRef<HTMLElement>(null);
 
   const activeData = useMemo(() => buildSheetData(track), [track]);
+  const navSections = useMemo(() => getResumeNavSections(track), [track]);
+  const navSectionIds = useMemo(() => navSections.map((sec) => sec.id), [navSections]);
   const nameWords = useMemo(() => name.trim().split(/\s+/), [name]);
 
-  useResumeScrollChoreography(stageRef, track.id, reducedMotion);
   useScrollProgressVar(lightFloodRef, reducedMotion);
-  const dockState = useScrollDockState(420);
+  const { activeId, progress } = useActiveResumeSection(stageRef, navSectionIds, track.id);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 900);
+    return () => window.clearTimeout(id);
+  }, [track.id]);
 
   useEffect(() => {
     return () => {
@@ -95,6 +107,7 @@ export default function ResumePage() {
   const selectTrack = useCallback(
     (id: ResumeTrack['id']) => {
       if (id === track.id) return;
+      setHasSwitchedTrack(true);
       const fromIndex = resumes.findIndex((item) => item.id === track.id);
       const toIndex = resumes.findIndex((item) => item.id === id);
 
@@ -107,6 +120,7 @@ export default function ResumePage() {
         wipeTimerRef.current = window.setTimeout(() => {
           setTransition(null);
           wipeTimerRef.current = null;
+          ScrollTrigger.refresh();
         }, WIPE_DURATION_MS);
       } else {
         setTransition(null);
@@ -117,9 +131,18 @@ export default function ResumePage() {
     [reducedMotion, resumes, setSearchParams, track],
   );
 
-  const scrollToTop = () => {
+  const jumpToSection = useCallback(
+    (sectionId: string) => {
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    },
+    [reducedMotion],
+  );
+
+  const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  };
+  }, [reducedMotion]);
 
   const wipeInClass =
     transition && !reducedMotion
@@ -138,24 +161,24 @@ export default function ResumePage() {
     <div className="resume-scope pb-24 sm:pb-28 print:-mt-(--nav-h) print:pb-0">
       <style>{PRINT_CSS}</style>
 
-      {/* ── Atmospheric sunrise hero + masked kinetic title ────────────────── */}
-      <header className="resume-hero-stage -mt-(--nav-h) pb-10 pt-[calc(var(--nav-h)+2.75rem)] sm:pb-14 sm:pt-[calc(var(--nav-h)+4rem)] print:mt-0 print:pb-4 print:pt-0">
+      {/* ── Atmospheric hero + masked kinetic title ────────────────────────── */}
+      <header className="resume-hero-stage -mt-(--nav-h) pb-8 pt-[calc(var(--nav-h)+2rem)] sm:pb-10 sm:pt-[calc(var(--nav-h)+2.75rem)] print:mt-0 print:pb-4 print:pt-0">
         <div aria-hidden="true" className="resume-hero-backdrop print:hidden">
           <div className="resume-hero-wash" />
           <div className="resume-sun" />
           <div className="resume-grain" />
         </div>
 
-        <Container size="lg" className="max-w-[68rem] print:max-w-none print:px-0">
+        <div className="mx-auto w-full max-w-[116rem] px-3 sm:px-6 lg:px-6 xl:px-10 2xl:px-14 print:max-w-none print:px-0">
           <div className="flex flex-col items-center text-center print:block print:text-left">
             <p className="resume-rise-pill inline-flex items-center gap-2 rounded-full border border-[var(--rs-hair-strong)] bg-[var(--rs-pill-bg)] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted backdrop-blur-md print:hidden">
-              <FileText className="h-3.5 w-3.5 text-[var(--rs-ember-label)]" aria-hidden="true" />
+              <FileText className="h-3.5 w-3.5 text-eng" aria-hidden="true" />
               <span>Resume · {resumes.length} tailored versions</span>
             </p>
 
             <h1
               id="resume-name"
-              className="mt-6 font-display text-[clamp(2.45rem,6.4vw,4.9rem)] font-semibold leading-[1.03] tracking-[-0.038em] text-fg print:mt-0 print:text-3xl print:tracking-tight print:text-black"
+              className="mt-4 font-display text-[clamp(2.35rem,5.6vw,4.35rem)] font-semibold leading-[1.03] tracking-[-0.038em] text-fg print:mt-0 print:text-3xl print:tracking-tight print:text-black"
             >
               {nameWords.map((word, index) => (
                 <span key={`${word}-${index}`}>
@@ -169,14 +192,15 @@ export default function ResumePage() {
 
             <p
               style={{ '--d': 1 } as CSSProperties}
-              className="resume-rise mt-5 max-w-[36rem] text-[15.5px] leading-[1.6] tracking-[-0.01em] text-fg-muted sm:text-[17px] print:hidden"
+              className="resume-rise mt-3.5 max-w-[40rem] text-[15.5px] leading-[1.6] tracking-[-0.01em] text-fg-muted sm:text-[17px] print:hidden"
             >
-              Four versions, each tuned to a kind of role. Pick one to read it here or download the PDF.
+              Computer science &amp; engineering at PEC Chandigarh — applied ML, computer vision, and full-stack
+              systems. Pick a role track below or download the PDF.
             </p>
 
             <div
               style={{ '--d': 2 } as CSSProperties}
-              className="resume-rise mt-7 flex flex-wrap items-center justify-center gap-3 print:hidden"
+              className="resume-rise mt-5 flex flex-wrap items-center justify-center gap-3 print:hidden"
             >
               {track.pdfUrl && (
                 <Button href={track.pdfUrl} download iconLeft={<Download className="h-4 w-4" />}>
@@ -191,94 +215,90 @@ export default function ResumePage() {
               >
                 Print this page
               </Button>
+              <Button to={paths.contact} variant="ghost" tone="neutral" iconRight={<ArrowRight className="h-4 w-4" />}>
+                Contact
+              </Button>
             </div>
 
             <div
               style={{ '--d': 3 } as CSSProperties}
-              className="resume-rise mt-10 w-full print:hidden"
+              className="resume-rise mt-7 w-full max-w-[78rem] print:hidden"
             >
               <TrackSwitcher tracks={resumes} activeTrack={track} onSelect={selectTrack} />
             </div>
+
+            <button
+              type="button"
+              onClick={() => jumpToSection('sec-intro')}
+              style={{ '--d': 4 } as CSSProperties}
+              className="resume-rise resume-pressable mt-5 inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-subtle transition-colors hover:text-eng print:hidden"
+            >
+              <span>Scroll to explore</span>
+              <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />
+            </button>
           </div>
-        </Container>
+        </div>
       </header>
 
-      {/* ── Main resume stage with directional clip-path wipe ──────────────── */}
-      <Container size="lg" className="max-w-[68rem] print:max-w-none print:px-0">
-        <article
-          ref={stageRef}
-          aria-labelledby="resume-name"
-          className="resume-stage resume-sheet-arrive"
-        >
-          {transition && (
-            <div aria-hidden="true" inert className={cn(wipeOutClass, 'print:hidden')}>
-              <ResumeSheet data={buildSheetData(transition.ghost)} isGhost />
-            </div>
-          )}
-          <div key={track.id} className={cn('relative z-1', wipeInClass)}>
-            <ResumeSheet data={activeData} />
-          </div>
-        </article>
+      {/* ── Extreme-left sticky section rail + wide spaced resume blocks ────── */}
+      <div className="mx-auto w-full max-w-[116rem] px-3 sm:px-6 lg:px-6 xl:px-10 2xl:px-14 print:max-w-none print:px-0">
+        <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-8 xl:gap-12 2xl:gap-14 print:block">
+          <SectionNav
+            sections={navSections}
+            activeId={activeId}
+            scrollProgress={progress}
+            track={track}
+            onJump={jumpToSection}
+            onScrollTop={scrollToTop}
+          />
 
-        {/* ── Scroll-scrubbed light-flood closing stage ──────────────────────── */}
-        <section
-          ref={lightFloodRef}
-          aria-labelledby="resume-next-heading"
-          className="resume-light-flood mt-14 px-6 py-14 text-center sm:mt-20 sm:px-12 sm:py-20 print:hidden"
-        >
-          <div aria-hidden="true" className="resume-lf-sun" />
-          <div className="resume-lf-copy relative z-1 mx-auto max-w-xl">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--rs-ember-label)]">
-              Next step
-            </p>
-            <h2
-              id="resume-next-heading"
-              className="mt-3 font-display text-[clamp(1.65rem,3.4vw,2.45rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-fg"
+          <div className="min-w-0">
+            <article aria-labelledby="resume-name" className="resume-blocks-stage resume-sheet-arrive print:animate-none">
+              {transition && (
+                <div aria-hidden="true" inert className={cn(wipeOutClass, 'print:hidden')}>
+                  <ResumeSheet data={buildSheetData(transition.ghost)} isGhost />
+                </div>
+              )}
+              <div ref={stageRef} key={track.id} className={cn('relative z-1', wipeInClass)}>
+                <ResumeSheet data={activeData} animateIntroOnMount={!hasSwitchedTrack} />
+              </div>
+            </article>
+
+            {/* ── Scroll-scrubbed light-flood closing stage ──────────────────── */}
+            <section
+              ref={lightFloodRef}
+              aria-labelledby="resume-next-heading"
+              className="resume-light-flood mt-10 px-6 py-12 text-center sm:mt-14 sm:px-10 sm:py-16 print:hidden"
             >
-              See the work behind the bullets.
-            </h2>
-            <p className="mt-4 text-[15.5px] leading-relaxed text-fg-muted sm:text-[16.5px]">
-              Browse full engineering case studies with architecture notes, or reach out directly to talk about roles and collaborations.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Button to={paths.engineering} iconRight={<ArrowRight className="h-4 w-4" />}>
-                Explore engineering
-              </Button>
-              <Button to={paths.contact} variant="secondary" tone="neutral">
-                Get in touch
-              </Button>
-            </div>
+              <div aria-hidden="true" className="resume-lf-sun" />
+              <div className="resume-lf-copy relative z-1 mx-auto max-w-2xl">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-eng">Next step</p>
+                <KineticScrambleHeading
+                  id="resume-next-heading"
+                  as="h2"
+                  variant="heading"
+                  text="See the work behind the bullets."
+                  className="mt-3 font-display text-[clamp(1.6rem,3.2vw,2.35rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-fg"
+                />
+                <KineticScrambleHeading
+                  as="p"
+                  variant="subtitle"
+                  side="split"
+                  text="Explore architecture notes and benchmarks in the engineering gallery, or get in touch to talk about roles and collaborations."
+                  className="mx-auto mt-3.5 max-w-[60ch] text-[15.5px] leading-relaxed text-fg-muted sm:text-[16px]"
+                />
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                  <Button to={paths.engineering} iconRight={<ArrowRight className="h-4 w-4" />}>
+                    Explore engineering
+                  </Button>
+                  <Button to={paths.contact} variant="secondary" tone="neutral">
+                    Get in touch
+                  </Button>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
-      </Container>
-
-      {/* ── Tucking quick-action dock (appears on scroll up, tucks on down) ── */}
-      <div
-        data-dock={dockState}
-        aria-hidden={dockState !== 'visible'}
-        inert={dockState !== 'visible'}
-        className="resume-quick-dock fixed bottom-5 left-1/2 z-40 flex items-center gap-1.5 rounded-full border border-[var(--rs-hair-strong)] bg-[var(--glass-strong-bg)] p-1.5 shadow-panel backdrop-blur-xl print:hidden"
-      >
-        <span className="px-3 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">
-          {track.shortLabel}
-        </span>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-fg-muted transition-colors hover:bg-[var(--rs-surface-sunk)] hover:text-fg"
-        >
-          <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Print</span>
-        </button>
-        <button
-          type="button"
-          onClick={scrollToTop}
-          aria-label="Scroll to top of resume"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--rs-pill-active-bg)] px-3.5 text-xs font-semibold text-[#140a05] shadow-sm transition-transform hover:-translate-y-0.5"
-        >
-          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Top</span>
-        </button>
+        </div>
       </div>
     </div>
   );

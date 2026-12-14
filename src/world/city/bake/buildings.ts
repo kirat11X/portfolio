@@ -9,17 +9,65 @@ import { cylinder, type Builders } from './builders';
 const _a = new Vector3();
 const _b = new Vector3();
 
-function parapet(b: Builders, box: PlanBox): void {
+const EPS = 1e-4;
+
+function coveredSides(box: PlanBox, all: readonly PlanBox[]) {
+  const skip = { ny: true, px: false, nx: false, pz: false, nz: false };
+  for (const other of all) {
+    if (other === box) continue;
+    const coversY = other.y0 <= box.y0 + EPS && other.y1 >= box.y1 - EPS;
+    if (!coversY) continue;
+    if (other.z0 <= box.z0 + EPS && other.z1 >= box.z1 - EPS) {
+      if (Math.abs(other.x0 - box.x1) < EPS) skip.px = true;
+      if (Math.abs(other.x1 - box.x0) < EPS) skip.nx = true;
+    }
+    if (other.x0 <= box.x0 + EPS && other.x1 >= box.x1 - EPS) {
+      if (Math.abs(other.z0 - box.z1) < EPS) skip.pz = true;
+      if (Math.abs(other.z1 - box.z0) < EPS) skip.nz = true;
+    }
+  }
+  return skip;
+}
+
+/** Subtract `[c0, c1]` intervals from `[s0, s1]`, returning remaining exposed spans. */
+function subtractSpans(s0: number, s1: number, cuts: ReadonlyArray<[number, number]>): Array<[number, number]> {
+  let spans: Array<[number, number]> = [[s0, s1]];
+  for (const [c0, c1] of cuts) {
+    spans = spans.flatMap(([a, b]) => {
+      if (c1 <= a + EPS || c0 >= b - EPS) return [[a, b]];
+      const next: Array<[number, number]> = [];
+      if (a + EPS < c0) next.push([a, c0]);
+      if (c1 + EPS < b) next.push([c1, b]);
+      return next;
+    });
+  }
+  return spans;
+}
+
+function parapet(b: Builders, box: PlanBox, all: readonly PlanBox[]): void {
   const c = rgb(COLORS.parapet);
   const t = 0.12;
   const h = 0.28;
   const y0 = box.y1;
   const y1 = box.y1 + h;
   const o = { color: c, skip: { ny: true } };
-  b.facade.box(box.x0, y0, box.z0, box.x1, y1, box.z0 + t, o);
-  b.facade.box(box.x0, y0, box.z1 - t, box.x1, y1, box.z1, o);
-  b.facade.box(box.x0, y0, box.z0 + t, box.x0 + t, y1, box.z1 - t, o);
-  b.facade.box(box.x1 - t, y0, box.z0 + t, box.x1, y1, box.z1 - t, o);
+  // Skip any portion of a parapet strip covered by or flush with a taller tier's wall
+  // so lower podiums/annexes never z-fight against upper facades.
+  const tall = all.filter((other) => other !== box && other.y0 <= y0 + EPS && other.y1 > y0 + EPS);
+
+  const emitX = (x0: number, x1: number, z0: number, z1: number) => {
+    const cuts = tall.filter((u) => z1 > u.z0 - EPS && z0 < u.z1 + EPS).map((u): [number, number] => [u.x0, u.x1]);
+    for (const [sx0, sx1] of subtractSpans(x0, x1, cuts)) b.facade.box(sx0, y0, z0, sx1, y1, z1, o);
+  };
+  const emitZ = (x0: number, x1: number, z0: number, z1: number) => {
+    const cuts = tall.filter((u) => x1 > u.x0 - EPS && x0 < u.x1 + EPS).map((u): [number, number] => [u.z0, u.z1]);
+    for (const [sz0, sz1] of subtractSpans(z0, z1, cuts)) b.facade.box(x0, y0, sz0, x1, y1, sz1, o);
+  };
+
+  emitX(box.x0, box.x1, box.z0, box.z0 + t);
+  emitX(box.x0, box.x1, box.z1 - t, box.z1);
+  emitZ(box.x0, box.x0 + t, box.z0 + t, box.z1 - t);
+  emitZ(box.x1 - t, box.x1, box.z0 + t, box.z1 - t);
 }
 
 export function bakeBuildings(b: Builders): void {
@@ -35,11 +83,11 @@ export function bakeBuildings(b: Builders): void {
         color: rgb(box.color),
         top: roof,
         dayTop: dayRoof,
-        skip: { ny: true },
+        skip: coveredSides(box, CITY_PLAN.boxes),
         windows: { gain: box.win, uOff: box.uOff, vOff: box.vOff, bayW: BAY_W, floorH: FLOOR_H, cols: WIN_COLS, rows: WIN_ROWS },
       });
     });
-    b.facade.withPaint(dayParapet, () => parapet(b, box));
+    b.facade.withPaint(dayParapet, () => parapet(b, box, CITY_PLAN.boxes));
   }
 
   const clutter = rgb(COLORS.clutter);

@@ -133,6 +133,11 @@ test('creative gallery opens with left-right spotlight above the All filter bar 
   await expect(shuffleBtn).toBeVisible();
   await shuffleBtn.click();
   await expect(carousel.getByText('Pick #1')).toBeVisible();
+
+  // Move pointer away and blur so auto-advance timer advances after 5 seconds.
+  await page.mouse.move(0, 0);
+  await page.locator('h1').click();
+  await expect(carousel.getByText('Pick #2')).toBeVisible({ timeout: 7500 });
 });
 
 test('graphic printables dropdown filters PECFEST, Orientation, Convocation, separated ID cards and GTTA', async ({ page }) => {

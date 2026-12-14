@@ -1,77 +1,86 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+import type { ResumeTrack } from '@/types';
+
+export function getResumeNavSections(track: ResumeTrack) {
+  return [
+    { id: 'sec-intro', index: '01', label: 'Introduction' },
+    { id: 'sec-experience', index: '02', label: 'Experience' },
+    { id: 'sec-projects', index: '03', label: track.id === 'creative' ? 'Selected work' : 'Engineering work' },
+    { id: 'sec-education', index: '04', label: 'Education & wins' },
+    { id: 'sec-skills', index: '05', label: 'Capabilities' },
+    { id: 'sec-beyond', index: '06', label: 'Hobbies' },
+  ];
+}
 
 /**
- * Drives tasteskill-style bidirectional scroll reveals (`above` | `in` | `below`)
- * on all `[data-resume-enter]` elements inside `containerRef`. Elements below the
- * viewport wait cleanly, enter with staggered ease-out-expo timing when scrolled
- * into view, and subtly recede when scrolled above — reversing smoothly on scroll up.
+ * Tracks the currently active section id and overall reading progress (0..1)
+ * across the independent resume section blocks.
  */
-export function useResumeScrollChoreography(
+export function useActiveResumeSection(
   containerRef: RefObject<HTMLElement | null>,
+  sectionIds: string[],
   trackKey: string,
-  reducedMotion: boolean,
-) {
+): { activeId: string; progress: number } {
+  const [state, setState] = useState<{ activeId: string; progress: number }>({
+    activeId: sectionIds[0] ?? 'sec-intro',
+    progress: 0,
+  });
+
+  const idsKey = sectionIds.join(',');
+
   useEffect(() => {
     const root = containerRef.current;
-    if (!root) return;
+    if (!root || sectionIds.length === 0) return;
 
-    const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-resume-enter]'));
-    if (nodes.length === 0) return;
+    let raf = 0;
 
-    if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-      for (const node of nodes) node.dataset.enterState = 'in';
-      return;
-    }
-
-    const syncNode = (node: HTMLElement, isIntersecting: boolean) => {
-      if (isIntersecting) {
-        node.dataset.enterState = 'in';
-        return;
-      }
-      const rect = node.getBoundingClientRect();
+    const compute = () => {
+      raf = 0;
       const vh = window.innerHeight || 800;
-      if (rect.top >= vh * 0.96) {
-        node.dataset.enterState = 'below';
-      } else if (rect.bottom <= -20) {
-        node.dataset.enterState = 'above';
-      } else {
-        node.dataset.enterState = 'in';
+      const anchor = vh * 0.34;
+      let currentId = sectionIds[0];
+
+      for (const id of sectionIds) {
+        const node = document.getElementById(id);
+        if (!node) continue;
+        const rect = node.getBoundingClientRect();
+        if (rect.top <= anchor) {
+          currentId = id;
+        }
       }
+
+      const stageRect = root.getBoundingClientRect();
+      const totalTravel = Math.max(1, stageRect.height - vh * 0.55);
+      const traveled = Math.min(totalTravel, Math.max(0, vh * 0.38 - stageRect.top));
+      const progress = Math.min(1, Math.max(0, traveled / totalTravel));
+
+      setState((prev) =>
+        prev.activeId === currentId && Math.abs(prev.progress - progress) < 0.01
+          ? prev
+          : { activeId: currentId, progress },
+      );
     };
 
-    // Immediately settle anything currently visible or above on mount/track switch.
-    const vh = window.innerHeight || 800;
-    for (const node of nodes) {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < vh * 0.98 && rect.bottom > 0) {
-        node.dataset.enterState = 'in';
-      } else if (rect.bottom <= 0) {
-        node.dataset.enterState = 'above';
-      } else {
-        node.dataset.enterState = 'below';
-      }
-    }
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(compute);
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          syncNode(entry.target as HTMLElement, entry.isIntersecting);
-        }
-      },
-      {
-        threshold: [0, 0.06],
-        rootMargin: '-2% 0px -4% 0px',
-      },
-    );
+    compute();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [containerRef, idsKey, sectionIds, trackKey]);
 
-    for (const node of nodes) observer.observe(node);
-    return () => observer.disconnect();
-  }, [containerRef, trackKey, reducedMotion]);
+  return state;
 }
 
 /**
  * Scrubs `--p` (0..1) on an element based on its scroll progress through the viewport,
- * powering the tasteskill-style rising sunrise glow at the bottom of the resume.
+ * powering the tasteskill-style rising glow at the bottom of the resume.
  */
 export function useScrollProgressVar(ref: RefObject<HTMLElement | null>, reducedMotion: boolean) {
   useEffect(() => {
@@ -106,51 +115,6 @@ export function useScrollProgressVar(ref: RefObject<HTMLElement | null>, reduced
       window.removeEventListener('resize', schedule);
     };
   }, [ref, reducedMotion]);
-}
-
-export type DockState = 'hidden' | 'visible' | 'tucked';
-
-/**
- * Mirrors tasteskill.dev's adaptive nav tuck: hidden near the top hero,
- * visible when scrolling up in the document body, and tucked away when scrolling down.
- */
-export function useScrollDockState(triggerY = 380): DockState {
-  const [state, setState] = useState<DockState>('hidden');
-  const lastY = useRef(0);
-
-  useEffect(() => {
-    lastY.current = window.scrollY;
-    let raf = 0;
-
-    const update = () => {
-      raf = 0;
-      const y = window.scrollY;
-      const delta = y - lastY.current;
-      lastY.current = y;
-
-      if (y < triggerY) {
-        setState('hidden');
-        return;
-      }
-      if (delta > 6) {
-        setState('tucked');
-      } else if (delta < -6) {
-        setState('visible');
-      }
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [triggerY]);
-
-  return state;
 }
 
 export interface IndicatorRect {

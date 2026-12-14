@@ -1,0 +1,622 @@
+/*
+ * Scoped design tokens, film grain, horizon wash, corner reticles,
+ * hairline studio grids, scroll-driven process spine, diagonal-sheen quote
+ * panel, tilted 3D preview card, and light-flood closing band for /about.
+ */
+
+.about-scope,
+.classic-scope {
+  overflow-x: clip;
+  --ab-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ab-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ab-surface: rgb(12 15 24 / 0.84);
+  --ab-surface-elevated: rgb(17 21 33 / 0.92);
+  --ab-surface-sunk: rgb(255 255 255 / 0.035);
+  --ab-hair: rgb(255 255 255 / 0.085);
+  --ab-hair-strong: rgb(255 255 255 / 0.16);
+  --ab-pill-bg: rgb(255 255 255 / 0.06);
+  --ab-pill-active-bg: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(242 246 248 / 0.94));
+  --ab-pill-active-fg: #0b0f17;
+  --ab-card-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.05),
+    0 2px 6px rgb(0 0 0 / 0.28),
+    0 24px 48px -28px rgb(0 0 0 / 0.85);
+  --ab-lift-eng:
+    0 0 0 1px rgb(var(--eng-rgb) / 0.3),
+    0 8px 18px rgb(0 0 0 / 0.36),
+    0 26px 52px -24px rgb(var(--eng-rgb) / 0.28);
+  --ab-lift-cre:
+    0 0 0 1px rgb(var(--cre-rgb) / 0.32),
+    0 8px 18px rgb(0 0 0 / 0.36),
+    0 26px 52px -24px rgb(var(--cre-rgb) / 0.28);
+  --ab-quote-bg: linear-gradient(
+    145deg,
+    rgb(var(--eng-rgb) / 0.16) 0%,
+    rgb(16 19 31 / 0.96) 44%,
+    rgb(var(--cre-rgb) / 0.22) 100%
+  );
+  --ab-quote-sheen: rgb(255 255 255 / 0.045);
+  --ab-quote-border: rgb(var(--cre-rgb) / 0.32);
+  --ab-watermark-opacity: 0.055;
+  --ab-grain-opacity: 0.035;
+}
+
+[data-theme='light'] .about-scope,
+[data-theme='light'] .classic-scope {
+  --ab-surface: rgb(255 255 255 / 0.94);
+  --ab-surface-elevated: #ffffff;
+  --ab-surface-sunk: #f2f4f7;
+  --ab-hair: rgb(18 20 26 / 0.09);
+  --ab-hair-strong: rgb(18 20 26 / 0.16);
+  --ab-pill-bg: rgb(18 20 26 / 0.05);
+  --ab-pill-active-bg: #12141a;
+  --ab-pill-active-fg: #ffffff;
+  --ab-card-shadow:
+    0 0 0 1px rgb(18 20 26 / 0.05),
+    0 1px 3px rgb(18 20 26 / 0.04),
+    0 18px 40px -26px rgb(18 20 26 / 0.18);
+  --ab-lift-eng:
+    0 0 0 1px rgb(10 108 136 / 0.26),
+    0 6px 14px rgb(18 20 26 / 0.06),
+    0 24px 44px -22px rgb(10 108 136 / 0.22);
+  --ab-lift-cre:
+    0 0 0 1px rgb(109 40 217 / 0.26),
+    0 6px 14px rgb(18 20 26 / 0.06),
+    0 24px 44px -22px rgb(109 40 217 / 0.22);
+  --ab-quote-bg: linear-gradient(
+    145deg,
+    rgb(40 180 220 / 0.13) 0%,
+    rgb(255 255 255 / 0.96) 46%,
+    rgb(139 92 246 / 0.15) 100%
+  );
+  --ab-quote-sheen: rgb(18 20 26 / 0.03);
+  --ab-quote-border: rgb(109 40 217 / 0.24);
+  --ab-watermark-opacity: 0.05;
+  --ab-grain-opacity: 0.025;
+}
+
+/* ── Fixed 2px reading-progress bar & film grain ───────────────────────────── */
+
+.about-progress-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--color-eng), var(--color-cre));
+  pointer-events: none;
+}
+
+.about-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: var(--ab-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Atmospheric hero horizon & masked watermark ───────────────────────────── */
+
+.about-hero-stage {
+  position: relative;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.about-hero-backdrop {
+  position: absolute;
+  inset: 0 0 -9rem 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+}
+
+.about-hero-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(64% 62% at 24% 8%, rgb(var(--eng-rgb) / 0.14) 0%, transparent 70%),
+    radial-gradient(62% 60% at 78% 12%, rgb(var(--cre-rgb) / 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, rgb(10 13 22 / 0.84) 0%, transparent 82%);
+}
+
+[data-theme='light'] .about-hero-wash {
+  background:
+    radial-gradient(64% 62% at 24% 8%, rgb(var(--eng-rgb) / 0.14) 0%, transparent 72%),
+    radial-gradient(62% 60% at 78% 12%, rgb(var(--cre-rgb) / 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, rgb(235 241 245 / 0.65) 0%, transparent 84%);
+}
+
+.about-watermark {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(3.3rem, 13.5vw, 11.2rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  user-select: none;
+  color: var(--color-contrast);
+  opacity: var(--ab-watermark-opacity);
+  mask-image: linear-gradient(to top, transparent 0%, #000 72%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 72%);
+  animation: about-clip-rise 1.3s var(--ab-ease) both;
+}
+
+@keyframes about-clip-rise {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+.about-word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.about-word-mask > span {
+  display: inline-block;
+  animation: about-word-rise 0.85s var(--ab-ease-expo) calc(var(--w, 0) * 75ms + 60ms) both;
+}
+
+.about-rise {
+  animation: about-fade-up 0.8s var(--ab-ease-expo) calc(var(--d, 0) * 85ms + 140ms) both;
+}
+
+@keyframes about-word-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 112%, 0) rotate(5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes about-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Glass surfaces, 1px hairline grids & architectural reticles ───────────── */
+
+.about-panel {
+  position: relative;
+  border-radius: 1.5rem;
+  border: 1px solid var(--ab-hair-strong);
+  background: var(--ab-surface);
+  box-shadow: var(--ab-card-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.about-feature-card {
+  position: relative;
+  border-radius: 1.35rem;
+  border: 1px solid var(--ab-hair-strong);
+  background: var(--ab-surface-elevated);
+  box-shadow: var(--ab-card-shadow);
+  transition:
+    transform 0.34s var(--ab-ease),
+    box-shadow 0.34s var(--ab-ease),
+    border-color 0.34s var(--ab-ease);
+}
+
+.about-feature-card:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: var(--ab-lift-eng);
+  border-color: rgb(var(--eng-rgb) / 0.34);
+}
+
+.about-reticle {
+  position: relative;
+}
+
+.about-reticle::before,
+.about-reticle::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 2;
+  transition:
+    transform 0.32s var(--ab-ease),
+    border-color 0.32s var(--ab-ease);
+}
+
+.about-reticle::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1.5px solid rgb(var(--eng-rgb) / 0.45);
+  border-left: 1.5px solid rgb(var(--eng-rgb) / 0.45);
+}
+
+.about-reticle::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1.5px solid rgb(var(--cre-rgb) / 0.45);
+  border-right: 1.5px solid rgb(var(--cre-rgb) / 0.45);
+}
+
+.about-reticle:hover::before {
+  transform: translate3d(-2px, -2px, 0);
+  border-color: rgb(var(--eng-rgb) / 0.85);
+}
+
+.about-reticle:hover::after {
+  transform: translate3d(2px, 2px, 0);
+  border-color: rgb(var(--cre-rgb) / 0.85);
+}
+
+.about-studio-grid {
+  display: grid;
+  gap: 1px;
+  background: var(--ab-hair);
+  border: 1px solid var(--ab-hair-strong);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  box-shadow: var(--ab-card-shadow);
+}
+
+.about-studio-col {
+  background: var(--ab-surface-elevated);
+}
+
+/* ── Portrait fade mask & subtle rim glow ──────────────────────────────────── */
+
+.about-portrait-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.about-portrait-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgb(var(--eng-rgb) / 0.22) 0%,
+    rgb(var(--cre-rgb) / 0.16) 46%,
+    transparent 74%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.about-portrait-img {
+  mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+}
+
+/* ── Sliding filter pill bar ───────────────────────────────────────────────── */
+
+.about-tabs {
+  position: relative;
+  background: var(--ab-pill-bg);
+  border: 1px solid var(--ab-hair-strong);
+}
+
+.about-tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0.65rem;
+  background: var(--ab-pill-active-bg);
+  box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.35);
+  transition:
+    transform 0.4s var(--ab-ease-expo),
+    width 0.4s var(--ab-ease-expo),
+    height 0.4s var(--ab-ease-expo);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about-tab-btn {
+  position: relative;
+  z-index: 1;
+  transition: color 0.24s var(--ab-ease);
+}
+
+.about-tab-btn[aria-pressed='true'] {
+  color: var(--ab-pill-active-fg);
+}
+
+/* ── Scroll-linked vertical Process Spine ──────────────────────────────────── */
+
+.about-process-list {
+  --spine-p: 1;
+  position: relative;
+}
+
+.about-process-track {
+  position: absolute;
+  left: 2.35rem;
+  top: 0.65rem;
+  bottom: 2.4rem;
+  width: 1px;
+  background: var(--ab-hair-strong);
+}
+
+.about-process-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  transform: scaleY(var(--spine-p));
+  background: linear-gradient(180deg, var(--color-eng), var(--color-cre));
+}
+
+.about-process-node {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ab-hair-strong);
+  background: var(--ab-surface-elevated);
+  margin-top: 0.32rem;
+  transition:
+    border-color 0.3s var(--ab-ease),
+    box-shadow 0.3s var(--ab-ease);
+}
+
+.about-process-node::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  background: var(--node-color, var(--color-eng));
+  transform: scale(0.5);
+  opacity: 0.45;
+  transition:
+    transform 0.3s var(--ab-ease),
+    opacity 0.3s var(--ab-ease);
+}
+
+.about-process-row[data-lit='true'] .about-process-node {
+  border-color: var(--node-color, var(--color-eng));
+  box-shadow: 0 0 12px rgb(var(--eng-rgb) / 0.35);
+}
+
+.about-process-row[data-lit='true'] .about-process-node::after {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* ── Signature Quote Panel with 45deg diagonal light beam ──────────────────── */
+
+.about-quote-panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--ab-quote-bg);
+  border-left: 1px solid var(--ab-quote-border);
+}
+
+.about-quote-panel::before {
+  content: '';
+  position: absolute;
+  width: 210%;
+  height: 46px;
+  top: 76px;
+  left: -65%;
+  transform: rotate(-45deg);
+  background: var(--ab-quote-sheen);
+  pointer-events: none;
+}
+
+/* ── Leadership & Recognition 30% accent rule + directional wash ───────────── */
+
+.about-dest-row {
+  position: relative;
+  border-bottom: 1px solid var(--ab-hair);
+  transition: background-color 0.26s var(--ab-ease);
+}
+
+.about-dest-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 28%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--row-accent, var(--color-cre)), transparent);
+  transition: width 0.35s var(--ab-ease);
+  pointer-events: none;
+}
+
+.about-dest-row:hover {
+  background: linear-gradient(90deg, rgb(var(--cre-rgb) / 0.06), transparent 72%);
+}
+
+.about-dest-row:hover::after {
+  width: 62%;
+}
+
+/* ── Experience Accordion morph ────────────────────────────────────────────── */
+
+.about-accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.36s var(--ab-ease),
+    opacity 0.28s ease;
+}
+
+.about-accordion-row[data-open='true'] .about-accordion-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.about-accordion-inner {
+  overflow: hidden;
+}
+
+/* ── Bidirectional scroll choreography ("coming and going") ────────────────── */
+
+[data-about-enter] {
+  transition:
+    opacity 0.72s var(--ab-ease) calc(var(--enter-i, 0) * 50ms),
+    transform 0.72s var(--ab-ease) calc(var(--enter-i, 0) * 50ms);
+  will-change: opacity, transform;
+}
+
+[data-about-enter][data-enter-state='below'] {
+  opacity: 0.86;
+  transform: translate3d(0, 20px, 0) scale(0.992);
+}
+
+[data-about-enter][data-enter-state='in'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+[data-about-enter][data-enter-state='above'] {
+  opacity: 0.88;
+  transform: translate3d(0, -10px, 0) scale(0.994);
+  transition-delay: 0ms;
+}
+
+/* ── Tilted 3D-perspective preview card ────────────────────────────────────── */
+
+.about-tilted-stage {
+  perspective: 1000px;
+}
+
+.about-tilted-card {
+  transition:
+    transform 0.55s var(--ab-ease),
+    box-shadow 0.45s var(--ab-ease),
+    border-color 0.35s var(--ab-ease);
+}
+
+@media (min-width: 640px) {
+  .about-tilted-card {
+    transform: rotate(3.6deg);
+  }
+}
+
+@media (hover: hover) {
+  .about-tilted-card:hover {
+    transform: rotate(0deg) translateY(-6px);
+    box-shadow: var(--ab-lift-cre);
+    border-color: rgb(var(--cre-rgb) / 0.42);
+  }
+}
+
+/* ── Scroll-scrubbed light-flood closing stage ─────────────────────────────── */
+
+.about-light-flood {
+  --p: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--ab-hair-strong);
+  background: var(--ab-surface);
+}
+
+.about-lf-sun {
+  position: absolute;
+  left: 50%;
+  top: calc(105% - var(--p) * 84%);
+  width: 155%;
+  height: 150%;
+  translate: -50% -18%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--eng-rgb) / calc(0.11 + var(--p) * 0.2)) 0%,
+    rgb(var(--cre-rgb) / calc(0.08 + var(--p) * 0.16)) 48%,
+    transparent 82%
+  );
+  filter: blur(36px);
+}
+
+.about-lf-copy {
+  transform: translate3d(0, calc((1 - var(--p)) * 16px), 0);
+  opacity: calc(0.58 + var(--p) * 0.42);
+}
+
+/* ── Tool hover-lift strip ─────────────────────────────────────────────────── */
+
+.about-tool-chip {
+  background: var(--ab-surface-sunk);
+  border: 1px solid var(--ab-hair);
+  transition:
+    transform 0.24s var(--ab-ease),
+    border-color 0.24s var(--ab-ease),
+    color 0.24s var(--ab-ease);
+}
+
+.about-tool-chip:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: rgb(var(--eng-rgb) / 0.4);
+}
+
+/* ── Reduced motion overrides ──────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .about-watermark,
+  html:not([data-motion='full']) .about-word-mask > span,
+  html:not([data-motion='full']) .about-rise {
+    animation: none !important;
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  html:not([data-motion='full']) [data-about-enter] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  html:not([data-motion='full']) .about-tilted-card {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  html:not([data-motion='full']) .about-process-list {
+    --spine-p: 1 !important;
+  }
+}
+
+html[data-motion='reduced'] .about-watermark,
+html[data-motion='reduced'] .about-word-mask > span,
+html[data-motion='reduced'] .about-rise {
+  animation: none !important;
+  clip-path: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+html[data-motion='reduced'] [data-about-enter] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-motion='reduced'] .about-tilted-card {
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-motion='reduced'] .about-process-list {
+  --spine-p: 1 !important;
+}

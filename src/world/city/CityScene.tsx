@@ -116,14 +116,14 @@ export function CityScene() {
         position={[ISLAND_CENTER.x + keyDir.x * 100, keyDir.y * 100, ISLAND_CENTER.z + keyDir.z * 100]}
         castShadow={day && quality !== 'low'}
         shadow-mapSize={[shadowSize, shadowSize]}
-        shadow-camera-left={-84}
-        shadow-camera-right={84}
-        shadow-camera-top={76}
-        shadow-camera-bottom={-76}
-        shadow-camera-near={10}
-        shadow-camera-far={220}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.04}
+        shadow-camera-left={-68}
+        shadow-camera-right={68}
+        shadow-camera-top={74}
+        shadow-camera-bottom={-74}
+        shadow-camera-near={35}
+        shadow-camera-far={200}
+        shadow-bias={-0.0008}
+        shadow-normalBias={0.12}
         shadow-radius={2.2}
       />
       {/* Always mounted: toggling lights changes the light count baked into every
