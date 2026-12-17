@@ -7,18 +7,18 @@ interface StageMeterProps {
   progress: number;
   label: string;
   reducedMotion: boolean;
+  className?: string;
 }
 
 /**
- * Stage label, percentage and a bar with one segment per loading stage, each
- * as wide as the stage's weight. Displayed values only ever catch up with the
- * real ones: they ease upward from below and snap (never glide) downward.
+ * Stage label, percentage, and 5-segment neon progress bar matching the hero sign.
+ * Displayed values only ever catch up with real loading progress.
  */
-export function StageMeter({ stages, progress, label, reducedMotion }: StageMeterProps) {
+export function StageMeter({ stages, progress, label, reducedMotion, className = '' }: StageMeterProps) {
   const percent = percentOf(progress);
 
   return (
-    <div className="ldr-meter">
+    <div className={`ldr-meter ${className}`} data-motion="progress">
       <div className="ldr-meter-row">
         <span className="ldr-meter-label">{label}</span>
         <span className="ldr-meter-value" aria-hidden="true">
@@ -53,7 +53,7 @@ function Segment({ stage }: { stage: StageView }) {
     shown.current = stage.fill;
     fill.style.transform = `scaleX(${stage.fill})`;
     if (previous !== null && stage.fill < previous) {
-      // A reset must not animate: gliding down would briefly show more than is real.
+      // Snap back on reset without gliding backward.
       fill.style.transition = 'none';
       void fill.offsetWidth;
       fill.style.transition = '';
@@ -72,7 +72,7 @@ function Segment({ stage }: { stage: StageView }) {
   );
 }
 
-/** Counts up toward `value` (a whole percent) without ever passing it. */
+/** Eases displayed whole percent smoothly toward real progress without overshooting. */
 function EasedPercent({ value, reducedMotion }: { value: number; reducedMotion: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef(0);

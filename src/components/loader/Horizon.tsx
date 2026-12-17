@@ -1,9 +1,9 @@
 import { FLOOR, SKYLINE } from './scenery';
 
 /**
- * The night-district backdrop, anchored to the bottom of the sign: a horizon
- * glow with a slow cyan → violet drift, a distant skyline, the horizon line and
- * a perspective street grid rolling toward the viewer. CSS + static SVG only.
+ * Translucent neon horizon backdrop anchored beneath the wordmark: soft cyan/violet
+ * aura, delicate silhouette skyline, glowing hairline horizon, and fading perspective
+ * floor grid layered lightly over the blurred live 3D district.
  */
 export function Horizon() {
   return (

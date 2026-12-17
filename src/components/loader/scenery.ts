@@ -1,6 +1,5 @@
-// Deterministic, static vector geometry for the loader backdrop: a distant
-// skyline silhouette on the horizon and a perspective street grid below it.
-// Computed once at module load; rendered as inline SVG (no WebGL, no images).
+// Deterministic vector silhouette & perspective street grid geometry for the
+// translucent horizon overlay beneath the neon wordmark. No runtime allocation.
 
 function mulberry32(seed: number) {
   let state = seed | 0;
@@ -20,19 +19,12 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
 export interface Skyline {
   width: number;
   height: number;
-  /** Building silhouettes (union of rectangles). */
   body: string;
-  /** A few lit windows, cyan. */
   windows: string;
-  /** A few lit windows, violet. */
   windowsAlt: string;
 }
 
-/**
- * Low in the middle (the sign sits there), taller toward both sides, with the
- * odd setback and antenna. Windows are sparse on purpose: it should read as a
- * far-off district at night, not a pattern.
- */
+/** Distant city silhouette: low in the center behind the sign, taller toward the edges. */
 export function buildSkyline(width = 1600, height = 120, seed = 23): Skyline {
   const rand = mulberry32(seed);
   const body: string[] = [];
@@ -77,20 +69,12 @@ export function buildSkyline(width = 1600, height = 120, seed = 23): Skyline {
 export interface FloorGrid {
   width: number;
   height: number;
-  /** Cross streets: geometric spacing toward the vanishing point. */
   rows: string;
-  /** Avenues: lines through the vanishing point at the top centre. */
   spokes: string;
-  /** Scale that maps every row onto the previous one (loop period of the drift). */
   period: number;
 }
 
-/**
- * Rows are spaced geometrically (y = h · r^i) so scaling the whole grid by 1/r
- * about the vanishing point maps it exactly onto itself. Spokes pass through
- * the vanishing point, so they are invariant under that scale. Together that
- * makes a seamless "rolling forward" loop from one compositor-only transform.
- */
+/** Geometric perspective street grid rolling gently toward the viewer. */
 export function buildFloorGrid(width = 1000, height = 400, ratio = 0.8, spokeGap = 64): FloorGrid {
   const cx = width / 2;
   const rows: string[] = [];
@@ -100,7 +84,6 @@ export function buildFloorGrid(width = 1000, height = 400, ratio = 0.8, spokeGap
   const reach = 24;
   for (let j = -reach; j <= reach; j++) {
     const bx = cx + j * spokeGap;
-    // Extend well past the bottom edge so the lines stay long while the grid scales up.
     spokes.push(`M${cx} 0L${(cx + (bx - cx) * 3).toFixed(1)} ${height * 3}`);
   }
   return { width, height, rows: rows.join(''), spokes: spokes.join(''), period: 1 / ratio };

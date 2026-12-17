@@ -7,7 +7,7 @@
 import type { RootState } from '@react-three/fiber';
 import { damp, damp3, dampAngle } from 'maath/easing';
 import { Vector3, type Object3D, type PerspectiveCamera } from 'three';
-import { useLoadingStore } from '@/lib/loadingStore';
+import { holdGrip, useLoadingStore } from '@/lib/loadingStore';
 import { getReducedMotion } from '@/lib/motion';
 import { getExhibit } from '../config/exhibits';
 import { ISLAND_CENTER } from '../config/layout';
@@ -170,13 +170,20 @@ export class CameraDirector {
     const loading = useLoadingStore.getState();
     const now = state.clock.elapsedTime;
 
-    // 1. Behind the loader: slow establishing orbit around the island.
+    // 1. Behind the loader: slow establishing orbit around the island, leaning in as the visitor holds to enter.
     if (!loading.entered) {
       this.mode = 'orbit';
       // enter() marks the session as returning, so remember the state from before it.
       this.returningVisitor = loading.returning;
       if (!reduced) this.orbitAngle += dt * CAMERA.orbitSpeed;
-      this.pos.set(ISLAND_CENTER.x + Math.sin(this.orbitAngle) * CAMERA.orbitRadius, CAMERA.orbitHeight, ISLAND_CENTER.z + Math.cos(this.orbitAngle) * CAMERA.orbitRadius);
+      const grip = reduced ? 0 : holdGrip.value;
+      const radius = CAMERA.orbitRadius - grip * 22;
+      const height = CAMERA.orbitHeight - grip * 14;
+      this.pos.set(
+        ISLAND_CENTER.x + Math.sin(this.orbitAngle) * radius,
+        height,
+        ISLAND_CENTER.z + Math.cos(this.orbitAngle) * radius,
+      );
       this.look.set(ISLAND_CENTER.x, 0, ISLAND_CENTER.z);
       camera.position.copy(this.pos);
       camera.lookAt(this.look);

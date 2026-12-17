@@ -24,6 +24,13 @@ export const LOAD_STAGES: readonly LoadStage[] = [
 
 const INTRO_KEY = 'kirat:intro-seen';
 
+/**
+ * Non-reactive 0..1 hold-to-enter progress read per frame by the 3D camera rig
+ * while waiting behind the loader so the establishing orbit leans in as the
+ * dot-chamber fills. Kept outside Zustand so holding never triggers React renders.
+ */
+export const holdGrip = { value: 0 };
+
 function readIntroSeen(): boolean {
   try {
     return window.sessionStorage.getItem(INTRO_KEY) === '1';
@@ -111,8 +118,10 @@ export const useLoadingStore = create<LoadingState>((set, get) => ({
     set({ entered: true, returning: true });
   },
 
-  resetForMount: () =>
-    set({ stages: freshStages(), sub: {}, status: 'idle', error: null, startedAt: null, entered: false }),
+  resetForMount: () => {
+    holdGrip.value = 0;
+    set({ stages: freshStages(), sub: {}, status: 'idle', error: null, startedAt: null, entered: false });
+  },
 }));
 
 /** Weighted 0..1 progress from completed stages plus any measured sub-progress. */

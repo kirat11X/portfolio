@@ -1,14 +1,14 @@
-import { LOAD_STAGES, type LoadStageId, type StageStatus } from '@/lib/loadingStore';
+// Pure helpers for the frosted neon-atrium district loader: per-stage view
+// model, neon letter ↔ stage mapping, percentage clamping, and accessible live copy.
 
-// Pure helpers for the neon-ignition loader: per-stage view model, the
-// letter ↔ stage mapping and the live-region copy. No React, no DOM.
+import { LOAD_STAGES, type LoadStageId, type StageStatus } from '@/lib/loadingStore';
 
 export type LoaderStatus = 'loading' | 'ready' | 'error';
 
 /** Which screen the loader shows. */
 export type LoaderView = 'loading' | 'slow' | 'ready' | 'error';
 
-/** Visual state of one neon letter. */
+/** Visual state of one neon outline letter. */
 export type LetterState = 'off' | 'striking' | 'on' | 'error';
 
 export interface StageView {
@@ -28,15 +28,6 @@ export interface LetterSlot {
   stages: number[];
 }
 
-/** Exit choreography (ms). flare + iris stays under the 900 ms budget. */
-export const EXIT_TIMING = {
-  flare: 240,
-  iris: 620,
-  flareQuick: 110,
-  irisQuick: 460,
-  fade: 200,
-} as const;
-
 const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
 
 export function viewFor(status: LoaderStatus, slow: boolean): LoaderView {
@@ -46,11 +37,9 @@ export function viewFor(status: LoaderStatus, slow: boolean): LoaderView {
 }
 
 /**
- * Per-stage detail for the letters and the segmented bar. Prefers the loading
- * store (the only source of per-stage truth). When the store holds no data —
- * the loader rendered outside the world host, e.g. in a test — it rebuilds the
- * stages from the weighted `progress` prop, assuming in-order completion.
- * Either way a segment is only ever filled by completed or measured work.
+ * Per-stage detail for the neon letters and segmented meter. Prefers the loading
+ * store (real loading events); when unavailable (e.g. unit test), reconstructs
+ * stages proportionally from `progress`.
  */
 export function deriveStages(
   stages: Readonly<Record<LoadStageId, StageStatus>>,
@@ -94,12 +83,7 @@ export function deriveStages(
   return LOAD_STAGES.map((stage, i) => ({ ...stage, status: statuses[i], fill: fills[i], current: i === current }));
 }
 
-/**
- * Splits the stages across the letters of `word` in order. With as many
- * letters as stages each letter is one stage; longer words share a stage
- * between neighbouring letters, shorter words give a letter several stages.
- * Whitespace gets no stage (it renders as a gap).
- */
+/** Splits the loading stages sequentially across the non-space glyphs of `word`. */
 export function mapLetters(word: string, stageCount: number = LOAD_STAGES.length): LetterSlot[] {
   const chars = Array.from(word);
   const letterCount = chars.filter((char) => char.trim() !== '').length;
@@ -113,12 +97,7 @@ export function mapLetters(word: string, stageCount: number = LOAD_STAGES.length
   });
 }
 
-/**
- * Lit when every stage behind the letter is done, striking while one of them
- * is in progress (or is the stage the label names), unlit before that.
- * `halted` (an error stopped loading) turns striking letters off: nothing is
- * progressing, so nothing should look like it is.
- */
+/** Determines whether a neon letter is dark glass, striking flicker, steady cyan, or amber error. */
 export function letterState(slot: LetterSlot, stages: readonly StageView[], halted: boolean): LetterState {
   const own = slot.stages.map((i) => stages[i]).filter((stage): stage is StageView => Boolean(stage));
   if (own.length === 0) return 'off';
@@ -131,7 +110,7 @@ export function letterState(slot: LetterSlot, stages: readonly StageView[], halt
 
 /** Whole-percent value that never exceeds the real progress. */
 export function percentOf(progress: number): number {
-  return Math.round(clamp01(progress) * 100);
+  return Math.floor(clamp01(progress) * 100);
 }
 
 interface MessageInput {
@@ -145,12 +124,14 @@ interface MessageInput {
 
 /**
  * Copy for the single polite live region: changes on stage changes, readiness,
- * slowness and errors — never on every percent. Deliberately avoids the words
- * of the enter button so text selectors only ever match the button itself.
+ * slowness and errors — never on every percent. Deliberately avoids the exact
+ * enter button label so Playwright text selectors match only the button itself.
  */
 export function statusMessage({ view, returning, stageLabel, stageNumber, stageCount, error }: MessageInput): string {
   if (view === 'error') return `Loading stopped. ${error ?? 'The 3D world could not start.'}`;
-  if (view === 'ready') return returning ? 'Ready. Opening the district.' : 'Ready. The 3D district has loaded.';
+  if (view === 'ready') {
+    return returning ? 'Ready. Opening the district.' : 'Ready. The 3D district is ready to explore.';
+  }
   const step = stageNumber > 0 ? `${stageLabel}, step ${stageNumber} of ${stageCount}.` : `${stageLabel}.`;
   if (view === 'slow') {
     return `${step} Still loading — the 3D world is taking longer than usual on this device. The classic view is available.`;

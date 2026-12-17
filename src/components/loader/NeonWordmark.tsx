@@ -12,9 +12,8 @@ interface NeonWordmarkProps {
 }
 
 /**
- * The name as outline-neon tubes. Each letter stands for one (or a share of
- * one) real loading stage: unlit glass → striking flicker → steadily lit.
- * Decorative: the live region and the progress bar carry the information.
+ * Outline-neon glass tubes spelling the portfolio wordmark. Each letter maps to real
+ * loading stages (unlit glass -> striking flicker -> steady cyan glow).
  */
 export function NeonWordmark({ word, stages, halted, fontReady, ref }: NeonWordmarkProps) {
   const slots = useMemo(() => mapLetters(word, stages.length), [word, stages.length]);

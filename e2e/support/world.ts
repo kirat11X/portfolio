@@ -52,7 +52,7 @@ export class HomeWorld {
     this.quickTravel = page.getByRole('navigation', { name: 'Quick travel', exact: true });
     this.classicView = page.getByRole('button', { name: 'Classic view', exact: true });
     this.enter3d = page.getByRole('button', { name: 'Enter the 3D world', exact: true });
-    this.canvas = page.locator('canvas');
+    this.canvas = page.locator('canvas[data-engine]');
     this.exhibitPanel = page.locator('aside').filter({ has: page.getByRole('link', { name: 'Open case study' }) });
     this.primaryNav = page.getByRole('navigation', { name: 'Primary', exact: true });
   }
@@ -73,7 +73,7 @@ export class HomeWorld {
     return Date.now() - started;
   }
 
-  /** Waits for the loader, enters, and waits for the loader to leave. Returns the load time in ms. */
+  /** Waits for the loader, clicks the center Enter button, and waits for the loader to leave. Returns load time in ms. */
   async enter(): Promise<number> {
     const loadMs = await this.waitUntilReady();
     await this.enterButton.click();
@@ -84,6 +84,7 @@ export class HomeWorld {
   /** The loader has gone and the world's own controls are on screen. */
   async expectEntered(timeout = 20_000): Promise<void> {
     await expect(this.loaderActions).toHaveCount(0, { timeout });
+    await expect(this.page.locator('section[aria-label="Loading screen"]')).toHaveCount(0, { timeout });
     await expect(this.classicView).toBeVisible({ timeout });
   }
 
