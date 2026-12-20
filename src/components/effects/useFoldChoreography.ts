@@ -90,6 +90,7 @@ export function useFoldChoreography(
 
         // Keep the hero flat after its entrance animation unless scrolling away.
         if (i === 0) {
+          el.classList.remove('fold-sheet--active');
           el.style.setProperty('--fold-deg', '0deg');
           el.style.setProperty('--fold-y', '0px');
           el.style.setProperty('--fold-scale', '1');
@@ -138,12 +139,20 @@ export function useFoldChoreography(
           crease = exitP * 0.35;
         }
 
-        el.style.setProperty('--fold-deg', `${deg.toFixed(2)}deg`);
-        el.style.setProperty('--fold-y', `${y.toFixed(1)}px`);
-        el.style.setProperty('--fold-scale', scale.toFixed(4));
-        el.style.setProperty('--fold-shadow', shadow.toFixed(3));
-        el.style.setProperty('--fold-sheen', sheen.toFixed(3));
-        el.style.setProperty('--fold-crease', crease.toFixed(3));
+        const isActive = Math.abs(deg) > 0.05 || Math.abs(y) > 0.1 || shadow > 0.005 || crease > 0.005;
+        el.classList.toggle('fold-sheet--active', isActive);
+        if (isActive) {
+          el.style.setProperty('--fold-deg', `${deg.toFixed(2)}deg`);
+          el.style.setProperty('--fold-y', `${y.toFixed(1)}px`);
+          el.style.setProperty('--fold-scale', scale.toFixed(4));
+          el.style.setProperty('--fold-shadow', shadow.toFixed(3));
+          el.style.setProperty('--fold-sheen', sheen.toFixed(3));
+          el.style.setProperty('--fold-crease', crease.toFixed(3));
+        } else {
+          el.style.setProperty('--fold-shadow', '0');
+          el.style.setProperty('--fold-sheen', '0');
+          el.style.setProperty('--fold-crease', '0');
+        }
       }
     };
 
@@ -163,7 +172,7 @@ export function useFoldChoreography(
       root.classList.remove('fold-scope');
       document.documentElement.style.removeProperty('--fold-scroll-progress');
       sheets.forEach((sheet) => {
-        sheet.classList.remove('fold-sheet', 'fold-sheet--hero');
+        sheet.classList.remove('fold-sheet', 'fold-sheet--hero', 'fold-sheet--active');
         sheet.style.removeProperty('--fold-deg');
         sheet.style.removeProperty('--fold-y');
         sheet.style.removeProperty('--fold-scale');

@@ -14,6 +14,7 @@ import { ProjectFacts } from '@/components/gallery/ProjectFacts';
 import { ProjectGrid } from '@/components/gallery/ProjectGrid';
 import { ProjectPager } from '@/components/gallery/ProjectPager';
 import { LinkIcon, MetaRow } from '@/components/gallery/ProjectMeta';
+import { KineticScrambleHeading } from '@/pages/resume/KineticScrambleHeading';
 import { categoryOf, usableLinks } from '@/components/gallery/projectMeta';
 import { getEngineeringProject, getFeatured } from '@/lib/projects';
 import { paths } from '@/lib/routes';
@@ -83,9 +84,17 @@ function CaseStudy({ project }: { project: EngineeringProject }) {
           <header className="grid grid-cols-1 gap-10 pb-14 pt-6 sm:pb-16 sm:pt-8 lg:grid-cols-12 lg:items-center lg:gap-12">
             <div className="lg:col-span-6">
               <MetaRow project={project} yearPlacement="inline" showPlaceholder fullCategory />
-              <h1 id="project-title" className="mt-6 font-display text-display-md font-semibold text-fg">
-                {project.title}
-              </h1>
+              <KineticScrambleHeading
+                id="project-title"
+                as="h1"
+                text={project.title}
+                variant="heading"
+                side="left"
+                animateOnMount
+                skipScrollTrigger
+                duration={0.76}
+                className="mt-6 font-display text-display-md font-semibold text-fg"
+              />
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fg-muted sm:text-xl">{project.tagline}</p>
               {links.length > 0 && (
                 <div className="mt-8 flex flex-wrap gap-3">
@@ -135,8 +144,8 @@ function CaseStudy({ project }: { project: EngineeringProject }) {
             </div>
 
             <div className="min-w-0 space-y-16 sm:space-y-20 lg:col-start-1 lg:row-start-1">
-              {chapters.map((chapter) => (
-                <CaseStudySection key={chapter.id} id={chapter.id} title={chapter.title}>
+              {chapters.map((chapter, index) => (
+                <CaseStudySection key={chapter.id} id={chapter.id} title={chapter.title} side={index % 2 === 0 ? 'left' : 'right'}>
                   {chapter.content}
                 </CaseStudySection>
               ))}

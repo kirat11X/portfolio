@@ -63,7 +63,16 @@ export function bakeStreets(b: Builders): void {
   });
 
   const asphalt = rgb(COLORS.asphalt);
-  for (const a of AVENUES) b.asphalt.flatRect(a.minX, a.minZ, a.maxX, a.maxZ, Y.avenue, asphalt);
+  // Emit the north-south avenue intact and split the east-west avenue around the
+  // central crossing so no two avenue quads overlap at the same Y height.
+  for (const a of AVENUES) {
+    if (a.minX < -4 && a.maxX > 4 && a.minZ >= -4 && a.maxZ <= 4) {
+      b.asphalt.flatRect(a.minX, a.minZ, -4, a.maxZ, Y.avenue, asphalt);
+      b.asphalt.flatRect(4, a.minZ, a.maxX, a.maxZ, Y.avenue, asphalt);
+    } else {
+      b.asphalt.flatRect(a.minX, a.minZ, a.maxX, a.maxZ, Y.avenue, asphalt);
+    }
+  }
 
   for (const p of PLAZAS) plazaDisc(b, p.x, p.z, p.r);
 

@@ -93,7 +93,7 @@ function EasedPercent({ value, reducedMotion }: { value: number; reducedMotion: 
     let frame = 0;
     write(Math.floor(current));
     const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
       last = now;
       current += (value - current) * (1 - Math.exp(-dt * 7));
       if (value - current < 0.4) current = value;

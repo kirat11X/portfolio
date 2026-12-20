@@ -148,7 +148,7 @@ function walls(b: Builders): void {
     // Inner face: base strip and LED boards.
     const face = innerFace(w);
     if (!face) continue;
-    const off = face.normal.clone().multiplyScalar(0.012);
+    const off = face.normal.clone().multiplyScalar(0.035);
     if (face.along === 'x') {
       const z = face.centre.z + off.z;
       b.neon.bar(_a.set(w.minX, 0.06, z), _b.set(w.maxX, 0.06, z), 0.035, rgb(face.centre.z < cz ? TEAM.home : TEAM.away, 1.1));

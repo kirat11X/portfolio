@@ -33,10 +33,13 @@
 
   position: relative;
   transform-origin: 50% 0%;
-  transform: rotateX(var(--fold-deg)) translate3d(0, var(--fold-y), 0) scale(var(--fold-scale));
-  transform-style: flat;
-  will-change: transform;
+  transform: none;
   backface-visibility: hidden;
+}
+
+.fold-sheet--active {
+  transform: rotateX(var(--fold-deg)) translate3d(0, var(--fold-y), 0) scale(var(--fold-scale));
+  will-change: transform;
 }
 
 .fold-sheet--hero {
@@ -66,7 +69,6 @@
       rgba(var(--eng-rgb), calc(var(--fold-sheen) * 0.45)) 54%,
       transparent 72%
     );
-  transition: opacity 80ms linear;
 }
 
 /* Razor-thin luminous paper-crease hairline at the top hinge */

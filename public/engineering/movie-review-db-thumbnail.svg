@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 1440 800" width="1440" height="800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="68%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#07080e" />
+    </radialGradient>
+    <radialGradient id="amberHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffb547" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#ffb547" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyanHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3ee0ff" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#3ee0ff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="16" cy="16" r="1.2" fill="#2a3048" opacity="0.6" />
+    </pattern>
+  </defs>
+
+  <rect x="-80" y="-40" width="1440" height="800" fill="url(#bg)" />
+  <rect x="-80" y="-40" width="1440" height="800" fill="url(#dots)" />
+  <circle cx="380" cy="360" r="280" fill="url(#cyanHalo)" />
+  <circle cx="960" cy="360" r="260" fill="url(#amberHalo)" />
+
+  <text x="76" y="64" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="13" letter-spacing="3">MOVIES REVIEW DATABASE · TMDB · EXPRESS · MONGODB</text>
+  <line x1="76" y1="80" x2="1204" y2="80" stroke="#1e2335" stroke-width="1.5" />
+
+  <!-- Left panel: TMDB Movie Catalogue -->
+  <rect x="76" y="122" width="664" height="492" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+  <text x="108" y="160" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2.2">TMDB CATALOGUE &amp; SEARCH</text>
+
+  <!-- Search bar -->
+  <rect x="108" y="182" width="600" height="44" rx="12" fill="#10131f" stroke="#2a3048" stroke-width="1.5" />
+  <circle cx="134" cy="204" r="7" fill="none" stroke="#3ee0ff" stroke-width="2" />
+  <line x1="139" y1="209" x2="145" y2="215" stroke="#3ee0ff" stroke-width="2" stroke-linecap="round" />
+  <text x="160" y="209" fill="#737a92" font-family="ui-monospace, monospace" font-size="12">Search titles, genres, release years...</text>
+
+  <!-- 3 Poster cards -->
+  <g transform="translate(108, 250)">
+    <rect x="0" y="0" width="184" height="278" rx="14" fill="#10131f" stroke="#3ee0ff" stroke-opacity="0.55" stroke-width="1.6" />
+    <rect x="14" y="14" width="156" height="196" rx="10" fill="#132b38" />
+    <circle cx="92" cy="108" r="34" fill="none" stroke="#3ee0ff" stroke-opacity="0.5" stroke-width="2" />
+    <polygon points="82,92 112,108 82,124" fill="#3ee0ff" fill-opacity="0.85" />
+    <rect x="14" y="226" width="118" height="9" rx="4.5" fill="#f2f4f8" fill-opacity="0.8" />
+    <rect x="14" y="246" width="76" height="7" rx="3.5" fill="#ffb547" />
+    <text x="156" y="254" text-anchor="end" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="11">8.4</text>
+
+    <rect x="208" y="0" width="184" height="278" rx="14" fill="#10131f" stroke="#2a3048" stroke-width="1.5" />
+    <rect x="222" y="14" width="156" height="196" rx="10" fill="#1d1834" />
+    <circle cx="300" cy="108" r="34" fill="none" stroke="#b48cff" stroke-opacity="0.5" stroke-width="2" />
+    <polygon points="290,92 320,108 290,124" fill="#b48cff" fill-opacity="0.85" />
+    <rect x="222" y="226" width="128" height="9" rx="4.5" fill="#f2f4f8" fill-opacity="0.65" />
+    <rect x="222" y="246" width="88" height="7" rx="3.5" fill="#ffb547" fill-opacity="0.85" />
+    <text x="364" y="254" text-anchor="end" fill="#b48cff" font-family="ui-monospace, monospace" font-size="11">7.9</text>
+
+    <rect x="416" y="0" width="184" height="278" rx="14" fill="#10131f" stroke="#2a3048" stroke-width="1.5" />
+    <rect x="430" y="14" width="156" height="196" rx="10" fill="#1f1a14" />
+    <circle cx="508" cy="108" r="34" fill="none" stroke="#ffb547" stroke-opacity="0.5" stroke-width="2" />
+    <polygon points="498,92 528,108 498,124" fill="#ffb547" fill-opacity="0.85" />
+    <rect x="430" y="226" width="104" height="9" rx="4.5" fill="#f2f4f8" fill-opacity="0.65" />
+    <rect x="430" y="246" width="66" height="7" rx="3.5" fill="#ffb547" fill-opacity="0.7" />
+    <text x="572" y="254" text-anchor="end" fill="#ffb547" font-family="ui-monospace, monospace" font-size="11">8.1</text>
+  </g>
+
+  <g transform="translate(108, 554)" font-family="ui-monospace, monospace" font-size="11">
+    <rect x="0" y="0" width="110" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="55" y="18" text-anchor="middle" fill="#3ee0ff">HTML / JS</text>
+    <rect x="122" y="0" width="108" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="176" y="18" text-anchor="middle" fill="#ffb547">TMDB API</text>
+    <rect x="242" y="0" width="96" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="290" y="18" text-anchor="middle" fill="#a9aec0">Render</text>
+  </g>
+
+  <!-- Right panel: Express CRUD + MongoDB Reviews -->
+  <rect x="772" y="122" width="432" height="492" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+  <text x="802" y="160" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2.2">EXPRESS API · MONGODB REVIEWS</text>
+
+  <g transform="translate(802, 192)" font-family="ui-monospace, monospace" font-size="11.5">
+    <rect x="0" y="0" width="372" height="44" rx="10" fill="#10131f" stroke="#2a3048" />
+    <rect x="12" y="10" width="54" height="24" rx="6" fill="#122b22" stroke="#4ade80" stroke-opacity="0.6" />
+    <text x="39" y="26" text-anchor="middle" fill="#4ade80">GET</text>
+    <text x="82" y="26" fill="#f2f4f8">/api/v1/reviews/movie/:id</text>
+
+    <rect x="0" y="56" width="372" height="44" rx="10" fill="#10131f" stroke="#2a3048" />
+    <rect x="12" y="66" width="54" height="24" rx="6" fill="#142834" stroke="#3ee0ff" stroke-opacity="0.6" />
+    <text x="39" y="82" text-anchor="middle" fill="#3ee0ff">POST</text>
+    <text x="82" y="82" fill="#f2f4f8">/api/v1/reviews/new</text>
+
+    <rect x="0" y="112" width="372" height="44" rx="10" fill="#10131f" stroke="#2a3048" />
+    <rect x="12" y="122" width="54" height="24" rx="6" fill="#261f38" stroke="#b48cff" stroke-opacity="0.6" />
+    <text x="39" y="138" text-anchor="middle" fill="#b48cff">PUT</text>
+    <text x="82" y="138" fill="#f2f4f8">/api/v1/reviews/:id</text>
+
+    <rect x="0" y="168" width="372" height="44" rx="10" fill="#10131f" stroke="#2a3048" />
+    <rect x="12" y="178" width="54" height="24" rx="6" fill="#2a1f14" stroke="#ffb547" stroke-opacity="0.6" />
+    <text x="39" y="194" text-anchor="middle" fill="#ffb547">DEL</text>
+    <text x="82" y="194" fill="#f2f4f8">/api/v1/reviews/:id</text>
+  </g>
+
+  <!-- Document card -->
+  <rect x="802" y="432" width="372" height="148" rx="14" fill="#10131f" stroke="#3ee0ff" stroke-opacity="0.4" stroke-width="1.4" />
+  <text x="824" y="462" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="11">MONGODB DOCUMENT</text>
+  <text x="824" y="490" fill="#a9aec0" font-family="ui-monospace, monospace" font-size="12">{ movieId: 550,</text>
+  <text x="840" y="514" fill="#a9aec0" font-family="ui-monospace, monospace" font-size="12">user:    "reviewer",</text>
+  <text x="840" y="538" fill="#a9aec0" font-family="ui-monospace, monospace" font-size="12">review:  "Tight pacing..." }</text>
+  <circle cx="1142" cy="458" r="5" fill="#4ade80" />
+
+  <text x="76" y="668" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.6">NODE.JS · EXPRESS · MONGODB ATLAS · LIVE ON RENDER</text>
+</svg>

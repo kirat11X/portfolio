@@ -38,8 +38,8 @@ export interface WorldProps {
 }
 
 const DPR: Record<QualityTier, number | [number, number]> = {
-  high: [1, 1.75],
-  medium: [1, 1.25],
+  high: [1, 1.5],
+  medium: [1, 1.15],
   low: 1,
 };
 

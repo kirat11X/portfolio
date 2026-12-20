@@ -27,7 +27,7 @@ function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRe
 function finish(texture: Texture, repeat: boolean, colour: boolean, anisotropy = 4): Texture {
   texture.wrapS = texture.wrapT = repeat ? RepeatWrapping : ClampToEdgeWrapping;
   texture.colorSpace = colour ? SRGBColorSpace : NoColorSpace;
-  texture.anisotropy = anisotropy;
+  texture.anisotropy = Math.min(anisotropy, 4);
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;
   texture.needsUpdate = true;

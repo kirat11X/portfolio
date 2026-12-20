@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/gallery/EmptyState';
 import { ProjectGrid } from '@/components/gallery/ProjectGrid';
 import { ProjectSearch } from '@/components/gallery/ProjectSearch';
 import { ForgedGallery } from '@/components/gallery/ForgedGallery';
+import { KineticScrambleHeading } from '@/pages/resume/KineticScrambleHeading';
 import { matchesQuery, plural } from '@/components/gallery/projectMeta';
 import { engineeringCategories } from '@/data/categories';
 import { countByCategory, getFeatured, getProjects } from '@/lib/projects';
@@ -140,14 +141,22 @@ export default function EngineeringGallery() {
 
         <section
           aria-labelledby="all-projects-heading"
-          className={cn('pb-24 pt-16 sm:pb-32 sm:pt-20')}
+          className={cn('scroll-mt-(--nav-h) pb-24 pt-16 sm:pb-32 sm:pt-20')}
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow text-eng">Archive Index</p>
-              <h2 id="all-projects-heading" className="mt-2 scroll-mt-20 text-2xl font-semibold tracking-tight text-fg sm:text-[1.75rem]">
-                All projects
-              </h2>
+              <p className="eyebrow flex items-center gap-3 text-eng">
+                <span className="h-px w-8 bg-eng" aria-hidden="true" />
+                Archive Index
+              </p>
+              <KineticScrambleHeading
+                id="all-projects-heading"
+                as="h2"
+                text="All projects"
+                variant="heading"
+                side="left"
+                className="mt-3 scroll-mt-20 font-display text-display-md font-semibold text-fg"
+              />
             </div>
             <div className="flex flex-wrap items-center gap-4">
               {spotlight && (
@@ -158,9 +167,9 @@ export default function EngineeringGallery() {
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-ink-950/60 px-3.5 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-fg-muted transition-colors hover:border-eng/60 hover:text-eng"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line-strong bg-ink-900/75 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted transition-colors hover:border-eng/45 hover:text-eng"
               >
-                <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to 3D stack
               </button>
             </div>

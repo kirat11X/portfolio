@@ -247,19 +247,46 @@ export function planCity(): CityPlan {
     const rz0 = top.z0 + 0.45;
     const rz1 = top.z1 - 0.45;
     const billboard = BILLBOARDS[lot.id];
+    const hasCoolingRoofs = lot.id === 'nw-2' || lot.id === 'sw-2' || lot.id === 'nw-4';
+    const placed: Array<{ x: number; z: number; hx: number; hz: number }> = [];
+    if (hasCoolingRoofs) {
+      const cx = (top.x0 + top.x1) / 2;
+      const cz = (top.z0 + top.z1) / 2;
+      const span = Math.min(top.x1 - top.x0, top.z1 - top.z0) > 4 ? 1 : 0.5;
+      for (const ox of [-span, span]) {
+        for (const oz of [-span, span]) {
+          placed.push({ x: cx + ox * 0.95, z: cz + oz * 0.95, hx: 0.52, hz: 0.52 });
+        }
+      }
+    }
+    const tryPlace = (minX: number, maxX: number, minZ: number, maxZ: number, hx: number, hz: number): [number, number] | null => {
+      for (let attempt = 0; attempt < 18; attempt++) {
+        const x = r.range(minX, maxX);
+        const z = r.range(minZ, maxZ);
+        if (placed.every((p) => Math.abs(x - p.x) > hx + p.hx + 0.08 || Math.abs(z - p.z) > hz + p.hz + 0.08)) {
+          placed.push({ x, z, hx, hz });
+          return [x, z];
+        }
+      }
+      return null;
+    };
     const units = billboard ? 1 : r.int(1, 3);
     for (let i = 0; i < units; i++) {
-      plan.roofItems.push({ kind: 'ac', x: r.range(rx0 + 0.4, rx1 - 0.4), z: r.range(rz0 + 0.3, rz1 - 0.3), y: top.y1, sx: 0.72, sy: 0.42, sz: 0.5 });
+      const pos = tryPlace(rx0 + 0.4, rx1 - 0.4, rz0 + 0.3, rz1 - 0.3, 0.36, 0.25);
+      if (pos) plan.roofItems.push({ kind: 'ac', x: pos[0], z: pos[1], y: top.y1, sx: 0.72, sy: 0.42, sz: 0.5 });
     }
     if (r.chance(0.35) && !billboard) {
-      plan.roofItems.push({ kind: 'tank', x: r.range(rx0 + 0.5, rx1 - 0.5), z: r.range(rz0 + 0.5, rz1 - 0.5), y: top.y1, sx: 0.42, sy: 0.85, sz: 0.42 });
+      const pos = tryPlace(rx0 + 0.5, rx1 - 0.5, rz0 + 0.5, rz1 - 0.5, 0.34, 0.34);
+      if (pos) plan.roofItems.push({ kind: 'tank', x: pos[0], z: pos[1], y: top.y1, sx: 0.42, sy: 0.85, sz: 0.42 });
     }
     if (r.chance(0.5)) {
-      plan.roofItems.push({ kind: 'vent', x: r.range(rx0 + 0.2, rx1 - 0.2), z: r.range(rz0 + 0.2, rz1 - 0.2), y: top.y1, sx: 0.3, sy: 0.32, sz: 0.3 });
+      const pos = tryPlace(rx0 + 0.2, rx1 - 0.2, rz0 + 0.2, rz1 - 0.2, 0.16, 0.16);
+      if (pos) plan.roofItems.push({ kind: 'vent', x: pos[0], z: pos[1], y: top.y1, sx: 0.3, sy: 0.34, sz: 0.3 });
     }
     if (r.chance(ring >= 2 ? 0.75 : 0.45)) {
-      const x = r.range(rx0, rx1);
-      const z = r.range(rz0, rz1);
+      const pos = tryPlace(rx0, rx1, rz0, rz1, 0.32, 0.12);
+      const x = pos ? pos[0] : r.range(rx0, rx1);
+      const z = pos ? pos[1] : r.range(rz0, rz1);
       const h = r.range(1.4, ring >= 4 ? 3.6 : 2.4);
       plan.roofItems.push({ kind: 'antenna', x, z, y: top.y1, sx: 0.06, sy: h, sz: 0.06 });
       plan.beacons.push({ x, y: top.y1 + h + 0.06, z, color: neon.amber, rate: r.range(0.45, 0.8), phase: r.next(), size: 0.11, intensity: 3.2 });

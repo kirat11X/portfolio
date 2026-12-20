@@ -53,8 +53,8 @@ function buildZoneFx(fx: FxBuilder): void {
     fx.set({ mode: FX.pulse, a: i * 0.7 + 1.2, b: 3.2, c: 0.2 });
     fx.flatRing(pad.x, pad.z, pad.r * 0.62, 0.05, Y.inlay + 0.006, rgb(neon.amber, 2), 28);
   });
-  // Chase lights round the ARCADE marquee.
-  const f = LANDMARKS.gaming.minZ - 0.24;
+  // Chase lights round the ARCADE marquee (clear of the offset sign quad).
+  const f = LANDMARKS.gaming.minZ - 0.27;
   const x0 = -3.45;
   const x1 = 3.45;
   const y0 = 3.95;
@@ -145,7 +145,7 @@ export function DataServer({ ramInserted }: DataServerProps) {
 
 // ---------------------------------------------------------------- arcade screens
 
-const FPS = { high: 10, medium: 6, low: 0 } as const;
+const FPS = { high: 8, medium: 5, low: 0 } as const;
 
 /** Attract-mode screens of the three cabinets (one canvas texture, redrawn at a low rate). */
 export function ArcadeScreens() {

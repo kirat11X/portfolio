@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Project } from '@/types';
+import { Button } from '@/components/ui/Button';
 import { ProjectCover } from '@/components/ui/ProjectCover';
+import { Tag } from '@/components/ui/Tag';
+import { KineticScrambleHeading } from '@/pages/resume/KineticScrambleHeading';
 import { getCategory } from '@/data/categories';
 import { projectPath } from '@/lib/routes';
 import { cn } from '@/lib/cn';
@@ -74,7 +77,7 @@ function StardustCanvas({ speedRef }: { speedRef: React.RefObject<number> }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.round(width * dpr);
@@ -86,9 +89,14 @@ function StardustCanvas({ speedRef }: { speedRef: React.RefObject<number> }) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    let inView = true;
     let last = performance.now();
     const draw = (now: number) => {
-      const dt = Math.min(48, now - last);
+      if (!inView) {
+        raf = 0;
+        return;
+      }
+      const dt = Math.max(0, Math.min(48, now - last));
       last = now;
       const boost = Math.min(6, Math.abs(speedRef.current ?? 0) * 14);
       ctx.clearRect(0, 0, width, height);
@@ -127,12 +135,25 @@ function StardustCanvas({ speedRef }: { speedRef: React.RefObject<number> }) {
         ctx.fill();
       }
 
-      if (!reduced) raf = requestAnimationFrame(draw);
+      if (!reduced && inView) raf = requestAnimationFrame(draw);
     };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !reduced && raf === 0) {
+          last = performance.now();
+          raf = requestAnimationFrame(draw);
+        }
+      },
+      { rootMargin: '60px' },
+    );
+    io.observe(canvas);
 
     raf = requestAnimationFrame(draw);
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf !== 0) cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
     };
   }, [speedRef]);
@@ -200,18 +221,25 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
   const scrollToIndex = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const el = document.getElementById('all-projects-heading');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const target = el?.closest('section') ?? el;
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   // Main 60fps animation loop updating 3D transforms directly on DOM refs.
   useEffect(() => {
     if (count === 0) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hiddenFlags = new Array<boolean>(count).fill(false);
+    let inView = true;
     let raf = 0;
     let last = performance.now();
 
     const tick = (now: number) => {
-      const dt = Math.min(40, now - last);
+      if (!inView) {
+        raf = 0;
+        return;
+      }
+      const dt = Math.max(0, Math.min(40, now - last));
       last = now;
       const dtFactor = dt / 16.6667;
 
@@ -244,11 +272,16 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
         const visible = absD <= 4.4;
 
         if (!visible) {
-          el.style.opacity = '0';
-          el.style.pointerEvents = 'none';
-          el.style.zIndex = '0';
+          if (!hiddenFlags[i]) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            el.style.zIndex = '0';
+            el.style.filter = 'none';
+            hiddenFlags[i] = true;
+          }
           continue;
         }
+        hiddenFlags[i] = false;
 
         // Forged-style tilted vertical glass card stack curving through Z-depth.
         const x = d * (isNarrow ? 26 : 58) + Math.sin(d * 0.55) * (isNarrow ? 10 : 28) + px * 16;
@@ -259,11 +292,11 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
         const rotZ = d * -2.8 - 2;
         const scale = Math.max(0.68, 1.02 - absD * 0.085);
         const opacity = Math.max(0, 1 - Math.pow(absD / 4.35, 1.75));
-        const blur = absD > 1.35 ? Math.min(3.5, (absD - 1.35) * 1.1) : 0;
+        const blur = absD > 1.55 ? Math.min(2.2, (absD - 1.55) * 0.85) : 0;
 
         el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
-        el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px) saturate(${Math.max(0.65, 1 - absD * 0.1).toFixed(2)})` : 'none';
+        el.style.filter = blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : 'none';
         el.style.zIndex = String(Math.round(100 - absD * 18));
         el.style.pointerEvents = absD < 2.6 ? 'auto' : 'none';
         el.dataset.active = absD < 0.45 ? 'true' : 'false';
@@ -286,8 +319,24 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
       raf = requestAnimationFrame(tick);
     };
 
+    const stage = stageRef.current;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && raf === 0) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: '80px' },
+    );
+    if (stage) io.observe(stage);
+
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      if (raf !== 0) cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, [count]);
 
   // Capture vertical & horizontal wheel on the 3D stack so scrolling spins through
@@ -441,19 +490,17 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
           data-no-drag="true"
           className="relative z-20 flex flex-col justify-between lg:min-h-[34rem] lg:py-6"
         >
-          {/* Top eyebrow */}
-          <div className="inline-flex items-center gap-2.5 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-fg-subtle">
-            <span className="h-1.5 w-1.5 rounded-full bg-eng shadow-[0_0_12px_rgb(var(--eng-rgb)/0.95)]" />
+          {/* Top eyebrow (matches About / site pill styling) */}
+          <div className="inline-flex min-h-9 w-fit items-center gap-2 rounded-full border border-line-strong bg-ink-900/75 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-eng" aria-hidden="true" />
             <span>Engineering</span>
-            <span className="text-line-strong">/</span>
-            <span className="text-eng">3D Glass Stack</span>
           </div>
 
-          {/* Active project readout (updates smoothly as cards rotate) */}
+          {/* Active project readout (updates with left/right kinetic scramble as cards rotate) */}
           <div className="mt-8 max-w-md lg:my-auto lg:mt-0">
             <p
               aria-live="polite"
-              className="font-mono text-[0.72rem] uppercase tracking-[0.22em] text-fg-subtle"
+              className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-subtle"
             >
               <span className="text-eng">{String(active + 1).padStart(2, '0')}</span>
               <span className="mx-1.5 text-fg-subtle/50">/</span>
@@ -472,50 +519,52 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
               )}
             </p>
 
-            <h1
+            <KineticScrambleHeading
               key={activeProject.slug}
-              className="mt-4 animate-[rise_0.48s_var(--ease-out-expo)_both] font-display text-[clamp(1.7rem,3.1vw,2.65rem)] font-light leading-[1.08] tracking-[-0.03em] text-fg"
-            >
-              {activeProject.title}
-            </h1>
+              as="h1"
+              text={activeProject.title}
+              variant="heading"
+              side={active % 2 === 0 ? 'left' : 'right'}
+              animateOnMount
+              skipScrollTrigger
+              duration={0.64}
+              className="mt-4 font-display text-[clamp(1.75rem,3.1vw,2.65rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-fg"
+            />
 
-            <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-fg-muted sm:text-[0.95rem]">
+            <p className="mt-4 line-clamp-3 text-[15.5px] leading-[1.68] text-fg-muted sm:text-[16.5px]">
               {activeProject.summary}
             </p>
 
             {activeProject.tags.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-1.5">
                 {statusLabel && (
-                  <span className="rounded-full border border-eng/40 bg-eng/10 px-2.5 py-0.5 font-mono text-[0.66rem] uppercase tracking-[0.14em] text-eng">
+                  <Tag tone="eng" size="sm" dot>
                     {statusLabel}
-                  </span>
+                  </Tag>
                 )}
                 {activeProject.tags.slice(0, 4).map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-line-strong bg-ink-900/60 px-2.5 py-0.5 font-mono text-[0.66rem] text-fg-subtle backdrop-blur-sm"
-                  >
+                  <Tag key={tag} tone="neutral" size="sm" casing="plain">
                     {tag}
-                  </span>
+                  </Tag>
                 ))}
               </div>
             )}
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
+              <Button
                 to={projectPath(activeProject)}
-                className="group inline-flex h-11 items-center gap-2 rounded-full border border-eng/60 bg-eng/15 px-5 text-sm font-medium text-fg shadow-[0_0_28px_-10px_rgb(var(--eng-rgb)/0.6)] backdrop-blur-md transition-all hover:border-eng hover:bg-eng/25 hover:shadow-[0_0_34px_-8px_rgb(var(--eng-rgb)/0.75)]"
+                tone="eng"
+                iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
               >
                 Open case study
-                <ArrowUpRight className="h-4 w-4 text-eng transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+              </Button>
 
               <div className="inline-flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => stepTo(-1)}
                   aria-label="Previous project"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-ink-950/60 text-fg-muted backdrop-blur-md transition-colors hover:border-eng/60 hover:text-eng"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-ink-900/75 text-fg-muted backdrop-blur-md transition-colors hover:border-eng/50 hover:text-eng"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -523,7 +572,7 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
                   type="button"
                   onClick={() => stepTo(1)}
                   aria-label="Next project"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-ink-950/60 text-fg-muted backdrop-blur-md transition-colors hover:border-eng/60 hover:text-eng"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-ink-900/75 text-fg-muted backdrop-blur-md transition-colors hover:border-eng/50 hover:text-eng"
                 >
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -533,16 +582,16 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
 
           {/* Bottom hint & explicit button to jump down to the full archive */}
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-line/70 pt-4 text-xs text-fg-subtle lg:mt-0">
-            <span className="font-mono text-[0.65rem] uppercase tracking-[0.2em]">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em]">
               Scroll · Drag · Arrow keys
             </span>
             <a
               href="#all-projects-heading"
               onClick={scrollToIndex}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-ink-950/60 px-3 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-fg-muted backdrop-blur-sm transition-colors hover:border-eng/60 hover:text-eng"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line-strong bg-ink-900/75 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted backdrop-blur-sm transition-colors hover:border-eng/45 hover:text-eng"
             >
               Index ({count})
-              <ArrowDown className="h-3 w-3" aria-hidden="true" />
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -591,8 +640,8 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
                   transform: 'translate(-50%, -50%)',
                 }}
               >
-                {/* Glass card frame with iridescent cyan/violet refraction edge */}
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[1.15rem] bg-ink-900/75 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.85),0_0_0_1px_rgb(var(--eng-rgb)/0.22)] backdrop-blur-xl transition-shadow duration-300 group-data-[active=true]:shadow-[0_40px_90px_-20px_rgba(0,0,0,0.92),0_0_52px_-12px_rgb(var(--eng-rgb)/0.55),0_0_0_1px_rgb(var(--eng-rgb)/0.52)]">
+                {/* Glass card frame with iridescent cyan/violet refraction edge (frosted via layered sheen for 60fps 3D compositing) */}
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[1.15rem] bg-ink-900/90 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.85),0_0_0_1px_rgb(var(--eng-rgb)/0.22)] transition-shadow duration-300 group-data-[active=true]:shadow-[0_40px_90px_-20px_rgba(0,0,0,0.92),0_0_52px_-12px_rgb(var(--eng-rgb)/0.55),0_0_0_1px_rgb(var(--eng-rgb)/0.52)]">
                   <ProjectCover
                     project={project}
                     fill
@@ -601,10 +650,10 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
                     imgClassName="pointer-events-none transition-transform duration-700 group-hover:scale-[1.03]"
                   />
 
-                  {/* Subtle glass dark scrim for crisp typography */}
+                  {/* Fixed dark glass scrim so captions stay crisp on dark artwork in both themes */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/92 via-ink-950/22 to-white/[0.04]"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080e]/92 via-[#07080e]/34 to-white/[0.04]"
                   />
 
                   {/* Iridescent refraction edge sheen (cyan -> white -> violet -> amber whisper) */}
@@ -630,18 +679,18 @@ export function ForgedGallery({ projects, className }: ForgedGalleryProps) {
                     className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgb(255_255_255/0.16)_0%,transparent_34%,transparent_66%,rgb(62_224_255/0.1)_100%)]"
                   />
 
-                  {/* Card caption */}
+                  {/* Card caption (fixed light-on-dark ink over the dark image scrim) */}
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5 sm:p-4">
                     <div className="min-w-0">
-                      <p className="font-mono text-[0.62rem] uppercase tracking-[0.22em] text-eng">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#3ee0ff]">
                         {String(i + 1).padStart(2, '0')}
                         {project.year ? ` · ${project.year}` : ''}
                       </p>
-                      <p className="mt-0.5 truncate text-sm font-medium text-fg sm:text-[0.95rem]">
+                      <p className="mt-0.5 truncate text-sm font-semibold tracking-[-0.01em] text-[#f2f4f8] sm:text-[0.95rem]">
                         {project.title}
                       </p>
                     </div>
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/20 bg-ink-950/60 text-eng backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#07080e]/70 text-[#3ee0ff] transition-transform duration-300 group-hover:scale-110">
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   </div>

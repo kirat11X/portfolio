@@ -1,22 +1,25 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { KineticScrambleHeading, type KineticSide } from '@/pages/resume/KineticScrambleHeading';
 import { stepNumber } from './projectMeta';
 
 interface CaseStudySectionProps {
   /** Anchor id, e.g. "approach" (linkable as #approach). */
   id: string;
   title: string;
+  /** Direction for the kinetic scramble reveal. */
+  side?: KineticSide;
   children: ReactNode;
   className?: string;
 }
 
 /** One chapter of a case study: a ruled heading and its body. */
-export function CaseStudySection({ id, title, children, className }: CaseStudySectionProps) {
+export function CaseStudySection({ id, title, side = 'left', children, className }: CaseStudySectionProps) {
   const headingId = `${id}-heading`;
   return (
     <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-[calc(var(--nav-h)+1.5rem)]', className)}>
-      <h2 id={headingId} className="flex items-center gap-4 text-xl font-semibold tracking-[-0.015em] text-fg sm:text-2xl">
-        <span className="shrink-0">{title}</span>
+      <h2 id={headingId} className="flex items-center gap-4 font-display text-xl font-semibold tracking-[-0.02em] text-fg sm:text-2xl">
+        <KineticScrambleHeading as="span" variant="subtitle" side={side} text={title} className="shrink-0" />
         <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-line-strong to-transparent" />
       </h2>
       <div className="mt-6">{children}</div>

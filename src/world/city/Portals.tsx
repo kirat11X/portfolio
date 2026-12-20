@@ -104,6 +104,7 @@ export function Portals() {
   const doors = useRef<InstancedMesh>(null);
   const rings = useRef<InstancedMesh>(null);
   const state = useRef(PORTALS.map((p) => ({ k: 0, accent: new Color(ACCENT[p.district]) })));
+  const wasActive = useRef(true);
   const gains = useRef(new Map<string, { current: number }>());
   const register = useCallback((id: string, gain: { current: number } | null) => {
     if (gain) gains.current.set(id, gain);
@@ -136,18 +137,25 @@ export function Portals() {
     const r = rings.current;
     if (!f || !d || !r) return;
     const { hoveredId, focusedId } = useWorldStore.getState();
+    // Skip redundant instanceColor GPU uploads when every portal is settled at rest.
+    if (hoveredId === null && focusedId === null && !wasActive.current) return;
     const step = 1 - Math.exp(-Math.min(delta, 0.1) * 8);
     const pulse = reduced ? 1 : 0.8 + 0.2 * Math.sin(clock.elapsedTime * 3.2);
+    let dirty = false;
     for (let i = 0; i < count; i++) {
       const s = state.current[i];
       const target = PORTALS[i].id === hoveredId || PORTALS[i].id === focusedId ? 1 : 0;
-      s.k += (target - s.k) * step;
+      const next = s.k + (target - s.k) * step;
+      const settled = Math.abs(target - next) < 0.001;
+      s.k = settled ? target : next;
+      if (s.k > 0 || !settled) dirty = true;
       f.setColorAt(i, _c.copy(s.accent).multiplyScalar(2 + s.k * 2.4));
       d.setColorAt(i, _c.copy(s.accent).multiplyScalar(1 + s.k * 1.6 * pulse));
       r.setColorAt(i, _c.copy(s.accent).multiplyScalar(1.1 + s.k * 2 * pulse));
       const gain = gains.current.get(PORTALS[i].id);
       if (gain) gain.current = 1 + s.k * 0.6;
     }
+    wasActive.current = dirty;
     if (f.instanceColor) f.instanceColor.needsUpdate = true;
     if (d.instanceColor) d.instanceColor.needsUpdate = true;
     if (r.instanceColor) r.instanceColor.needsUpdate = true;

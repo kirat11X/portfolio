@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 1440 800" width="1440" height="800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="68%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#07080e" />
+    </radialGradient>
+    <radialGradient id="cyanHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3ee0ff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#3ee0ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="violetHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b48cff" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#b48cff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e2335" stroke-width="0.9" opacity="0.65" />
+    </pattern>
+  </defs>
+
+  <rect x="-80" y="-40" width="1440" height="800" fill="url(#bg)" />
+  <rect x="-80" y="-40" width="1440" height="800" fill="url(#grid)" />
+  <circle cx="380" cy="340" r="280" fill="url(#cyanHalo)" />
+  <circle cx="960" cy="390" r="260" fill="url(#violetHalo)" />
+
+  <text x="76" y="64" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="13" letter-spacing="3">CCTV INTELLIGENCE · YOLOV8 · CLIP · FAISS SEARCH</text>
+  <line x1="76" y1="80" x2="1204" y2="80" stroke="#1e2335" stroke-width="1.5" />
+
+  <!-- Left panel: 2x2 CCTV detection frames -->
+  <rect x="76" y="122" width="600" height="492" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+  <text x="106" y="160" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2.2">CAPTURE.PY · MOTION SAMPLING + YOLO</text>
+
+  <!-- Feed 1 -->
+  <g transform="translate(106, 186)">
+    <rect x="0" y="0" width="260" height="178" rx="12" fill="#0f1524" stroke="#2a3048" stroke-width="1.5" />
+    <text x="14" y="24" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10">CAM-01 · RTSP</text>
+    <!-- Detection box person -->
+    <rect x="52" y="48" width="64" height="106" fill="#3ee0ff" fill-opacity="0.08" stroke="#3ee0ff" stroke-width="2" />
+    <rect x="52" y="32" width="64" height="16" fill="#3ee0ff" />
+    <text x="58" y="44" fill="#07080e" font-family="ui-monospace, monospace" font-size="9.5" font-weight="bold">PERSON</text>
+    <!-- Detection box bag -->
+    <rect x="136" y="96" width="52" height="46" fill="#b48cff" fill-opacity="0.08" stroke="#b48cff" stroke-width="1.8" />
+    <text x="138" y="88" fill="#b48cff" font-family="ui-monospace, monospace" font-size="9.5">BAG 0.89</text>
+  </g>
+
+  <!-- Feed 2 -->
+  <g transform="translate(386, 186)">
+    <rect x="0" y="0" width="260" height="178" rx="12" fill="#0f1524" stroke="#2a3048" stroke-width="1.5" />
+    <text x="14" y="24" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10">CAM-02 · GATE</text>
+    <rect x="40" y="68" width="166" height="82" fill="#ffb547" fill-opacity="0.08" stroke="#ffb547" stroke-width="2" />
+    <rect x="40" y="52" width="60" height="16" fill="#ffb547" />
+    <text x="46" y="64" fill="#07080e" font-family="ui-monospace, monospace" font-size="9.5" font-weight="bold">CAR</text>
+  </g>
+
+  <!-- Feed 3 -->
+  <g transform="translate(106, 384)">
+    <rect x="0" y="0" width="260" height="178" rx="12" fill="#0f1524" stroke="#2a3048" stroke-width="1.5" />
+    <text x="14" y="24" fill="#737a92" font-family="ui-monospace, monospace" font-size="10">CAM-03 · NIGHT</text>
+    <rect x="148" y="46" width="58" height="106" fill="#3ee0ff" fill-opacity="0.08" stroke="#3ee0ff" stroke-width="1.8" stroke-dasharray="4 3" />
+    <text x="148" y="38" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="9.5">MOTION +</text>
+  </g>
+
+  <!-- Feed 4 -->
+  <g transform="translate(386, 384)">
+    <rect x="0" y="0" width="260" height="178" rx="12" fill="#0f1524" stroke="#2a3048" stroke-width="1.5" />
+    <text x="14" y="24" fill="#737a92" font-family="ui-monospace, monospace" font-size="10">CAM-04 · LANE</text>
+    <line x1="20" y1="128" x2="240" y2="128" stroke="#2a3048" stroke-dasharray="6 6" stroke-width="1.5" />
+    <text x="130" y="98" text-anchor="middle" fill="#737a92" font-family="ui-monospace, monospace" font-size="10.5">EMPTY · INDEXED</text>
+  </g>
+
+  <text x="106" y="592" fill="#a9aec0" font-family="ui-monospace, monospace" font-size="11">512-dim CLIP embeddings → FAISS IndexFlatIP</text>
+
+  <!-- Right panel: Natural Language Search UI -->
+  <rect x="708" y="122" width="496" height="492" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+  <text x="738" y="160" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2.2">APP.PY · SEMANTIC QUERY ENGINE</text>
+
+  <!-- Query input -->
+  <rect x="738" y="184" width="436" height="52" rx="12" fill="#10131f" stroke="#3ee0ff" stroke-width="1.8" />
+  <text x="760" y="216" fill="#f2f4f8" font-family="ui-monospace, monospace" font-size="14">"person holding bag"</text>
+  <rect x="1084" y="196" width="76" height="28" rx="8" fill="#3ee0ff" />
+  <text x="1122" y="214" text-anchor="middle" fill="#07080e" font-family="ui-monospace, monospace" font-size="11" font-weight="bold">SEARCH</text>
+
+  <!-- Ranked cosine similarity matches -->
+  <g transform="translate(738, 260)" font-family="ui-monospace, monospace">
+    <rect x="0" y="0" width="436" height="82" rx="12" fill="#132230" stroke="#3ee0ff" stroke-opacity="0.55" stroke-width="1.4" />
+    <rect x="16" y="14" width="84" height="54" rx="8" fill="#0b0d16" stroke="#3ee0ff" stroke-opacity="0.5" />
+    <rect x="34" y="24" width="24" height="34" stroke="#3ee0ff" fill="none" stroke-width="1.6" />
+    <rect x="64" y="36" width="18" height="16" stroke="#b48cff" fill="none" stroke-width="1.6" />
+    <text x="118" y="36" fill="#f2f4f8" font-size="12">MATCH #01 · CAM-01</text>
+    <text x="118" y="58" fill="#a9aec0" font-size="11">Crop: person + bag</text>
+    <text x="416" y="46" text-anchor="end" fill="#4ade80" font-size="14" font-weight="bold">0.94</text>
+
+    <rect x="0" y="98" width="436" height="82" rx="12" fill="#10131f" stroke="#2a3048" stroke-width="1.4" />
+    <rect x="16" y="112" width="84" height="54" rx="8" fill="#0b0d16" stroke="#2a3048" />
+    <rect x="44" y="122" width="22" height="34" stroke="#3ee0ff" fill="none" stroke-width="1.5" />
+    <text x="118" y="134" fill="#f2f4f8" font-size="12">MATCH #02 · CAM-03</text>
+    <text x="118" y="156" fill="#a9aec0" font-size="11">Full frame · night</text>
+    <text x="416" y="144" text-anchor="end" fill="#3ee0ff" font-size="14" font-weight="bold">0.87</text>
+
+    <rect x="0" y="196" width="436" height="82" rx="12" fill="#10131f" stroke="#2a3048" stroke-width="1.4" />
+    <rect x="16" y="210" width="84" height="54" rx="8" fill="#0b0d16" stroke="#2a3048" />
+    <rect x="28" y="226" width="56" height="24" stroke="#ffb547" fill="none" stroke-width="1.5" />
+    <text x="118" y="232" fill="#f2f4f8" font-size="12">MATCH #03 · CAM-02</text>
+    <text x="118" y="254" fill="#a9aec0" font-size="11">Vehicle entry crop</text>
+    <text x="416" y="242" text-anchor="end" fill="#b48cff" font-size="14" font-weight="bold">0.71</text>
+  </g>
+
+  <!-- Tech pills -->
+  <g transform="translate(738, 560)" font-family="ui-monospace, monospace" font-size="11">
+    <rect x="0" y="0" width="96" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="48" y="18" text-anchor="middle" fill="#3ee0ff">YOLOv8</text>
+    <rect x="108" y="0" width="82" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="149" y="18" text-anchor="middle" fill="#b48cff">CLIP</text>
+    <rect x="202" y="0" width="88" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="246" y="18" text-anchor="middle" fill="#4ade80">FAISS</text>
+    <rect x="302" y="0" width="134" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="369" y="18" text-anchor="middle" fill="#a9aec0">Flask · OpenCV</text>
+  </g>
+
+  <text x="76" y="668" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.6">LOCAL PROOF OF CONCEPT · FILE, RTSP &amp; WEBCAM INGESTION</text>
+</svg>

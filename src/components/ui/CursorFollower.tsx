@@ -52,19 +52,34 @@ export function CursorFollower() {
     let visible = false;
     let frame = 0;
     let last = performance.now();
+    let lastCanvasCheck = 0;
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       const follow = 1 - Math.exp(-dt * 18);
       rx += (x - rx) * follow;
       ry += (y - ry) * follow;
       lock += (lockTarget - lock) * (1 - Math.exp(-dt * 14));
-      const size = 30 + lock * 18;
-      ringEl.style.transform = `translate3d(${rx - size / 2}px, ${ry - size / 2}px, 0) rotate(${lock * 45}deg)`;
-      ringEl.style.width = ringEl.style.height = `${size}px`;
+      const scale = 1 + lock * 0.6;
+      ringEl.style.transform = `translate3d(${(rx - 15).toFixed(1)}px, ${(ry - 15).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${(lock * 45).toFixed(1)}deg)`;
       ringEl.style.setProperty('--lock', lock.toFixed(3));
-      dotEl.style.transform = `translate3d(${x - 3}px, ${y - 3}px, 0)`;
+      dotEl.style.transform = `translate3d(${(x - 3).toFixed(1)}px, ${(y - 3).toFixed(1)}px, 0)`;
+
+      // Sleep the loop once reticle position and lock state have converged.
+      if (Math.hypot(x - rx, y - ry) > 0.2 || Math.abs(lockTarget - lock) > 0.005) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        rx = x;
+        ry = y;
+        lock = lockTarget;
+        frame = 0;
+      }
+    };
+
+    const wake = () => {
+      if (frame !== 0) return;
+      last = performance.now();
       frame = requestAnimationFrame(tick);
     };
 
@@ -83,9 +98,11 @@ export function CursorFollower() {
         ry = y;
       }
       show(true);
+      wake();
     };
     const onOver = (event: PointerEvent) => {
       lockTarget = isInteractive(event.target) ? 1 : 0;
+      wake();
     };
     const onDown = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
@@ -96,13 +113,20 @@ export function CursorFollower() {
       rippleHost.appendChild(ripple);
       ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
     };
-    // The canvas changes its own cursor without pointerover firing; re-check on move.
+    // The canvas changes its own cursor without pointerover firing; throttle checks to ~12 Hz.
     const onMoveCheck = (event: PointerEvent) => {
-      if (event.target instanceof HTMLCanvasElement) lockTarget = isInteractive(event.target) ? 1 : 0;
+      if (!(event.target instanceof HTMLCanvasElement)) return;
+      const now = performance.now();
+      if (now - lastCanvasCheck < 80) return;
+      lastCanvasCheck = now;
+      const next = isInteractive(event.target) ? 1 : 0;
+      if (next !== lockTarget) {
+        lockTarget = next;
+        wake();
+      }
     };
     const onLeave = () => show(false);
 
-    frame = requestAnimationFrame(tick);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointermove', onMoveCheck, { passive: true });
     window.addEventListener('pointerover', onOver, { passive: true });
@@ -110,7 +134,7 @@ export function CursorFollower() {
     document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame !== 0) cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointermove', onMoveCheck);
       window.removeEventListener('pointerover', onOver);

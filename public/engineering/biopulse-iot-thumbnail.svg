@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 1440 800" width="1440" height="800">
+  <defs>
+    <radialGradient id="bg" cx="48%" cy="46%" r="68%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#07080e" />
+    </radialGradient>
+    <radialGradient id="cyanHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3ee0ff" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#3ee0ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="okHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#4ade80" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e2335" stroke-width="0.9" opacity="0.65" />
+    </pattern>
+  </defs>
+
+  <rect x="-80" y="-40" width="1440" height="800" fill="url(#bg)" />
+  <rect x="-80" y="-40" width="1440" height="800" fill="url(#grid)" />
+  <circle cx="310" cy="360" r="260" fill="url(#cyanHalo)" />
+  <circle cx="960" cy="340" r="260" fill="url(#okHalo)" />
+
+  <text x="76" y="64" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="13" letter-spacing="3">BIOPULSE · ESP32 BIOMETRIC TELEMETRY · IOT PROTOTYPE</text>
+  <line x1="76" y1="80" x2="1204" y2="80" stroke="#1e2335" stroke-width="1.5" />
+
+  <!-- Left panel: ESP32 hardware node -->
+  <rect x="76" y="118" width="372" height="496" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+  <text x="106" y="156" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2.2">ESP32 DEVKIT · SENSOR NODE</text>
+
+  <!-- Chip body -->
+  <rect x="172" y="218" width="180" height="224" rx="16" fill="#10131f" stroke="#3ee0ff" stroke-width="2" />
+  <rect x="202" y="248" width="120" height="82" rx="10" fill="#151927" stroke="#2a3048" stroke-width="1.5" />
+  <text x="262" y="286" text-anchor="middle" fill="#f2f4f8" font-family="ui-monospace, monospace" font-size="15" font-weight="bold">ESP32</text>
+  <text x="262" y="308" text-anchor="middle" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="10">WiFi · WebSocket</text>
+  <circle cx="262" cy="368" r="7" fill="#4ade80" />
+  <text x="262" y="402" text-anchor="middle" fill="#737a92" font-family="ui-monospace, monospace" font-size="10">PlatformIO C++</text>
+
+  <!-- Pin callouts -->
+  <g font-family="ui-monospace, monospace" font-size="11">
+    <line x1="106" y1="262" x2="172" y2="262" stroke="#3ee0ff" stroke-width="2" />
+    <circle cx="106" cy="262" r="5" fill="#3ee0ff" />
+    <text x="106" y="248" fill="#3ee0ff">GSR · GPIO 35</text>
+
+    <line x1="106" y1="330" x2="172" y2="330" stroke="#4ade80" stroke-width="2" />
+    <circle cx="106" cy="330" r="5" fill="#4ade80" />
+    <text x="106" y="316" fill="#4ade80">HR · GPIO 33</text>
+
+    <line x1="106" y1="398" x2="172" y2="398" stroke="#ffb547" stroke-width="2" />
+    <circle cx="106" cy="398" r="5" fill="#ffb547" />
+    <text x="106" y="384" fill="#ffb547">DHT11 · GPIO 26</text>
+  </g>
+
+  <!-- Hardware badges -->
+  <g transform="translate(106, 488)" font-family="ui-monospace, monospace" font-size="11">
+    <rect x="0" y="0" width="148" height="36" rx="10" fill="#10131f" stroke="#2a3048" />
+    <text x="74" y="22" text-anchor="middle" fill="#f2f4f8">Node.js :3001</text>
+    <rect x="162" y="0" width="148" height="36" rx="10" fill="#10131f" stroke="#2a3048" />
+    <text x="236" y="22" text-anchor="middle" fill="#3ee0ff">SQLite + CSV</text>
+    <rect x="0" y="48" width="148" height="36" rx="10" fill="#10131f" stroke="#2a3048" />
+    <text x="74" y="70" text-anchor="middle" fill="#b48cff">FastAPI ML</text>
+    <rect x="162" y="48" width="148" height="36" rx="10" fill="#10131f" stroke="#2a3048" />
+    <text x="236" y="70" text-anchor="middle" fill="#4ade80">CNN-LSTM / RF</text>
+  </g>
+
+  <!-- Right top: Live waveforms -->
+  <rect x="480" y="118" width="724" height="304" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+  <text x="514" y="156" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2.2">LIVE SIGNAL STREAMS · /LIVE WEBSOCKET</text>
+
+  <!-- HR / PPG waveform -->
+  <text x="514" y="198" fill="#4ade80" font-family="ui-monospace, monospace" font-size="11">HEART RATE · BPM / IBI / HRV</text>
+  <polyline
+    fill="none"
+    stroke="#4ade80"
+    stroke-width="2.6"
+    stroke-linejoin="round"
+    points="514,242 560,242 574,234 584,248 594,196 606,266 618,242 664,242 678,232 688,249 698,194 710,268 722,242 770,242 784,236 794,248 804,200 816,262 828,242 874,242 888,234 898,250 908,192 920,268 932,242 982,242 996,235 1006,249 1016,198 1028,266 1040,242 1088,242 1102,232 1112,248 1122,196 1134,264 1146,242 1170,242"
+  />
+
+  <!-- GSR skin conductance waveform -->
+  <text x="514" y="308" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="11">GSR · ELECTRODERMAL RESPONSE (ADC)</text>
+  <path
+    d="M 514 374 C 570 374, 600 326, 650 330 C 700 334, 720 368, 770 362 C 820 356, 855 316, 912 322 C 970 328, 995 362, 1052 356 C 1100 350, 1130 334, 1170 338"
+    fill="none"
+    stroke="#3ee0ff"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 514 374 C 570 374, 600 326, 650 330 C 700 334, 720 368, 770 362 C 820 356, 855 316, 912 322 C 970 328, 995 362, 1052 356 C 1100 350, 1130 334, 1170 338 L 1170 392 L 514 392 Z"
+    fill="#3ee0ff"
+    fill-opacity="0.1"
+  />
+
+  <!-- Right bottom: 3 telemetry tiles -->
+  <g transform="translate(480, 450)">
+    <rect x="0" y="0" width="226" height="164" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+    <text x="26" y="42" fill="#737a92" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.8">PULSE / HRV</text>
+    <text x="26" y="102" fill="#4ade80" font-family="ui-monospace, monospace" font-size="40" font-weight="bold">BPM</text>
+    <text x="26" y="136" fill="#a9aec0" font-family="ui-monospace, monospace" font-size="11">Peak detect + IBI</text>
+
+    <rect x="249" y="0" width="226" height="164" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+    <text x="275" y="42" fill="#737a92" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.8">CONDUCTANCE</text>
+    <text x="275" y="102" fill="#3ee0ff" font-family="ui-monospace, monospace" font-size="40" font-weight="bold">GSR</text>
+    <text x="275" y="136" fill="#a9aec0" font-family="ui-monospace, monospace" font-size="11">ADC stress signal</text>
+
+    <rect x="498" y="0" width="226" height="164" rx="18" fill="#0b0d16" fill-opacity="0.92" stroke="#1e2335" stroke-width="1.5" />
+    <text x="524" y="42" fill="#737a92" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.8">AMBIENT</text>
+    <text x="524" y="102" fill="#ffb547" font-family="ui-monospace, monospace" font-size="38" font-weight="bold">DHT11</text>
+    <text x="524" y="136" fill="#a9aec0" font-family="ui-monospace, monospace" font-size="11">Temp &amp; humidity</text>
+  </g>
+
+  <text x="76" y="668" fill="#737a92" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.6">REACT / CAPACITOR DASHBOARD · EDUCATIONAL BIOMETRIC PROTOTYPE</text>
+</svg>

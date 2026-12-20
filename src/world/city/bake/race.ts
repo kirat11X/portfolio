@@ -7,7 +7,7 @@
 
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { neon } from '@/styles/tokens';
-import { RACE } from '../../config/layout';
+import { ARENA, PLAZAS, RACE } from '../../config/layout';
 import { COLORS, DAY_GROUND, Y } from '../constants';
 import { rgb } from '../lib/GeometryBuilder';
 import { signUv } from '../lib/signAtlas';
@@ -62,6 +62,24 @@ function ribbon(b: Builders): void {
   const chevronAt: number[] = [];
   for (let s = 6; s < len - 4; s += 7) chevronAt.push(s);
   const nearChevron = (d: number) => chevronAt.some((s) => Math.abs(d - s) < 1.1);
+  const insideAccessRoad = (x: number, z: number) =>
+    ARENA.accessRoads.some((r) => x >= r.minX - 0.1 && x <= r.maxX + 0.1 && z >= r.minZ - 0.1 && z <= r.maxZ + 0.1);
+  const insideGamingPlaza = (x: number, z: number) => {
+    const p = PLAZAS.find((pl) => pl.id === 'gaming');
+    return p ? Math.hypot(x - p.x, z - p.z) < p.r - 0.1 : false;
+  };
+  const nearAccessChevron = (x: number, z: number) =>
+    ARENA.accessRoads.some((road) => {
+      const cx = (road.minX + road.maxX) / 2;
+      if (Math.abs(x - cx) > 2.2) return false;
+      for (let cz = 34.5; cz < road.maxZ - 4.5; cz += 1.5) {
+        if (Math.hypot(x - cx, z - cz) < 2.2) return true;
+      }
+      return false;
+    });
+  const nearStartGrid = (x: number, z: number) => Math.abs(x - RACE.start.x) < 2.9 && z > RACE.start.z + 1.2 && z < RACE.start.z + 5.2;
+  const ribbonY = Y.avenue + 0.003;
+  const ribbonMarkY = Y.marking + 0.002;
   let dist = 0;
   for (let i = 0; i < n; i++) {
     const p0 = pts[i];
@@ -69,41 +87,48 @@ function ribbon(b: Builders): void {
     const s0 = side(i);
     const s1 = side(i + 1);
     const seg = p0.distanceTo(p1);
-    // Road surface (same colour as the avenues so overlaps never show).
-    _a.copy(p0).addScaledVector(s0.nrm, -half).setY(Y.avenue);
-    _b.copy(p1).addScaledVector(s1.nrm, -half).setY(Y.avenue);
-    _c.copy(p1).addScaledVector(s1.nrm, half).setY(Y.avenue);
-    _d.copy(p0).addScaledVector(s0.nrm, half).setY(Y.avenue);
-    // Winding chosen so the normal is +Y regardless of travel direction.
-    const ny = (_b.x - _a.x) * (_d.z - _a.z) - (_b.z - _a.z) * (_d.x - _a.x);
-    if (ny < 0) b.asphalt.quad(_a.clone(), _b.clone(), _c.clone(), _d.clone(), asphalt);
-    else b.asphalt.quad(_d.clone(), _c.clone(), _b.clone(), _a.clone(), asphalt);
     const mid = new Vector3().addVectors(p0, p1).multiplyScalar(0.5);
-    const rot = -Math.atan2(s0.t.z, s0.t.x);
-    // Dashed edges and racing line.
-    if (Math.floor(dist / 1.6) % 2 === 0) {
-      for (const k of [-half + 0.18, half - 0.18]) {
-        const c = mid.clone().addScaledVector(s0.nrm, k);
-        b.neon.flatQuad(c.x, c.z, seg + 0.02, 0.1, rot, Y.marking, edge);
-      }
+    // Avoid overlapping asphalt quads where the time-trial ribbon crosses the
+    // arena access roads or enters the gaming plaza (fixes coplanar z-fighting).
+    const skipAsphalt = insideAccessRoad(mid.x, mid.z) || insideGamingPlaza(mid.x, mid.z);
+    if (!skipAsphalt) {
+      _a.copy(p0).addScaledVector(s0.nrm, -half).setY(ribbonY);
+      _b.copy(p1).addScaledVector(s1.nrm, -half).setY(ribbonY);
+      _c.copy(p1).addScaledVector(s1.nrm, half).setY(ribbonY);
+      _d.copy(p0).addScaledVector(s0.nrm, half).setY(ribbonY);
+      // Winding chosen so the normal is +Y regardless of travel direction.
+      const ny = (_b.x - _a.x) * (_d.z - _a.z) - (_b.z - _a.z) * (_d.x - _a.x);
+      if (ny < 0) b.asphalt.quad(_a.clone(), _b.clone(), _c.clone(), _d.clone(), asphalt);
+      else b.asphalt.quad(_d.clone(), _c.clone(), _b.clone(), _a.clone(), asphalt);
     }
-    if (Math.floor(dist / 2.4) % 2 === 0 && !nearChevron(dist)) b.neon.flatQuad(mid.x, mid.z, seg + 0.02, 0.14, rot, Y.marking, racing);
+    const rot = -Math.atan2(s0.t.z, s0.t.x);
+    // Dashed edges and racing line (keep clear of the START grid & plaza rim).
+    if (!nearStartGrid(mid.x, mid.z) && !insideGamingPlaza(mid.x, mid.z)) {
+      if (Math.floor(dist / 1.6) % 2 === 0) {
+        for (const k of [-half + 0.18, half - 0.18]) {
+          const c = mid.clone().addScaledVector(s0.nrm, k);
+          if (!insideAccessRoad(c.x, c.z)) b.neon.flatQuad(c.x, c.z, seg + 0.02, 0.1, rot, ribbonMarkY, edge);
+        }
+      }
+      if (Math.floor(dist / 2.4) % 2 === 0 && !nearChevron(dist)) b.neon.flatQuad(mid.x, mid.z, seg + 0.02, 0.14, rot, ribbonMarkY, racing);
+    }
     // Kerbs on the inside of tight turns.
     const k = turn[i];
-    if (Math.abs(k) > 0.16) {
+    if (Math.abs(k) > 0.16 && !insideAccessRoad(mid.x, mid.z)) {
       const inner = k > 0 ? 1 : -1;
       const c = mid.clone().addScaledVector(s0.nrm, inner * (half + 0.3));
-      b.markings.flatQuad(c.x, c.z, seg + 0.01, 0.55, rot, Y.marking, i % 2 ? kerbA : kerbB);
+      b.markings.flatQuad(c.x, c.z, seg + 0.01, 0.55, rot, ribbonMarkY, i % 2 ? kerbA : kerbB);
     }
     dist += seg;
   }
-  // Chevrons pointing along the lap.
+  // Chevrons pointing along the lap (skip any overlapping an arena access chevron).
   const chev = signUv('chevron');
   for (const s of chevronAt) {
     const u = s / len;
     const p = curve.getPointAt(u);
+    if (nearAccessChevron(p.x, p.z) || nearStartGrid(p.x, p.z)) continue;
     const t = curve.getTangentAt(u).setY(0).normalize();
-    atlasQuad(b.signs, chev, new Vector3(p.x, Y.inlay + 0.003, p.z), UP, t, 1.5, rgb(neon.orange, 1.15));
+    atlasQuad(b.signs, chev, new Vector3(p.x, Y.inlay + 0.006, p.z), UP, t, 1.5, rgb(neon.orange, 1.15));
   }
 }
 

@@ -57,17 +57,17 @@ export function WorldEffects() {
     );
   }
   return (
-    <EffectComposer key={quality} multisampling={high ? 4 : 0} enableNormalPass={false}>
-      {/* Medium blurs from a smaller base (0.35 vs 0.5 of the canvas) with fewer mip levels.
-          Day raises the threshold so sunlit surfaces don't bloom; only HDR neon does. */}
+    <EffectComposer key={quality} multisampling={high ? 2 : 0} enableNormalPass={false}>
+      {/* Performance-tuned bloom: keeps full bloom, vignette, and tone mapping on every
+          tier while trimming redundant mip levels and MSAA resolve bandwidth. */}
       <Bloom
         mipmapBlur
         luminanceThreshold={L.bloom.threshold}
         luminanceSmoothing={0.2}
         intensity={high ? L.bloom.intensity : L.bloom.mediumIntensity}
-        radius={high ? 0.78 : 0.7}
-        levels={high ? 8 : 5}
-        resolutionScale={high ? 0.5 : 0.35}
+        radius={high ? 0.74 : 0.68}
+        levels={high ? 6 : 4}
+        resolutionScale={high ? 0.42 : 0.32}
       />
       <Vignette offset={0.3} darkness={high ? L.vignette.high : L.vignette.medium} />
       {mode !== null ? <ToneMapping mode={mode} /> : <></>}

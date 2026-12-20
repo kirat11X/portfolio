@@ -403,7 +403,7 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Backend', items: ['Python', 'FastAPI', 'WebSockets'] },
       { group: 'Dashboard', items: ['React', 'Vite', 'Tailwind CSS'] },
     ],
-    tags: ['PyTorch', 'AASIST', 'Silero VAD', 'CatBoost', 'scikit-learn', 'Whisper', 'FastAPI', 'React'],
+    tags: ['PyTorch', 'AASIST', 'Silero VAD', 'CatBoost', 'scikit-learn', 'Whisper', 'FastAPI', 'React', 'AI Voice Detector', 'Fraud Analysis'],
     cover: {
       kind: 'image',
       src: '/engineering/voice-clone-thumbnail.jpg',
@@ -1602,5 +1602,266 @@ export const engineeringProjects: EngineeringProject[] = [
     year: '2026',
     order: 19,
     sourceNote: 'From the open-source GitHub repository kirat11X/Movie_streaming and compiled Android APK release.',
+  },
+  {
+    slug: 'rag-psychology-mentor',
+    discipline: 'engineering',
+    category: 'ml',
+    title: 'RAG-Based Psychology Mentor AI',
+    tagline: 'Evidence-grounded psychology mentor chatbot with ChromaDB retrieval, empathy prompts and crisis guardrails.',
+    summary:
+      'A local-first RAG assistant using LangChain, ChromaDB and Ollama (Mistral) to deliver supportive, source-grounded guidance from curated psychology literature with relevance filtering, ethical boundaries and crisis keyword redirection.',
+    overview:
+      'Explores how LLMs can be applied safely in psychology-adjacent education without crossing clinical boundaries. Instead of acting as a therapist, the system operates as a supportive college-style mentor: it retrieves chunks from curated psychology PDFs and CSVs stored in ChromaDB, filters out low-relevance context to curb hallucinations, intercepts crisis keywords for safe redirection, and runs completely offline via Mistral on Ollama across both a CLI chatbot and a Streamlit web app. Not a medical or diagnostic tool.',
+    problem:
+      'Unconstrained LLMs frequently hallucinate advice, simulate clinical diagnosis, or encourage unhealthy dependence when users ask sensitive psychology-related questions.',
+    approach: [
+      'Chunked curated psychology PDFs and CSV literature (with optional Tesseract and pdf2image OCR) into searchable passages.',
+      'Embedded passages with HuggingFace Sentence Transformers (or Ollama embedding fallback) into a local ChromaDB vector store.',
+      'Added a context relevance filter before generation so weak matches are rejected instead of hallucinated into advice.',
+      'Layered empathy-aware mentor prompting, explicit non-diagnostic ethical boundaries, short-term memory limits, and crisis keyword interception.',
+      'Served the pipeline locally with Mistral via Ollama across both a CLI interface and a Streamlit web application.',
+    ],
+    pipeline: [
+      { label: 'Corpus ingest', detail: 'Psychology PDFs / CSVs + optional Tesseract OCR' },
+      { label: 'Chunk & embed', detail: 'Sentence Transformers / Ollama embeddings' },
+      { label: 'ChromaDB retrieval', detail: 'Local vector store + relevance filtering' },
+      { label: 'Safety guardrails', detail: 'Crisis keyword interception + mentor boundaries' },
+      { label: 'Local LLM', detail: 'Mistral via Ollama · CLI & Streamlit UI' },
+    ],
+    stack: [
+      { group: 'RAG & LLM', items: ['LangChain', 'ChromaDB', 'Ollama', 'Mistral', 'Sentence Transformers'] },
+      { group: 'Interface & OCR', items: ['Python', 'Streamlit', 'Tesseract', 'pdf2image'] },
+    ],
+    tags: ['Python', 'RAG', 'ChromaDB', 'LangChain', 'Ollama', 'Mistral', 'Streamlit', 'Guardrails'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/rag-psychology-thumbnail.svg',
+      alt: 'RAG-Based Psychology Mentor AI architecture diagram showing document chunking, ChromaDB relevance filtering, ethical safety guardrails and local Mistral chat UI',
+    },
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/RAG-Based-Psychology-Mentor-AI',
+        kind: 'github',
+      },
+    ],
+    status: 'prototype',
+    year: '2025',
+    order: 21,
+    sourceNote:
+      'From the public repository kirat11X/RAG-Based-Psychology-Mentor-AI README (December 2025). Educational prototype only; not a therapist or diagnostic tool.',
+  },
+  {
+    slug: 'biopulse-iot-stress',
+    discipline: 'engineering',
+    category: 'software',
+    title: 'BioPulse — IoT Biometric Stress & Lie-Detector Prototype',
+    tagline: 'ESP32 GSR, heart-rate and DHT11 telemetry node streaming live stress indicators to a Node.js and React dashboard.',
+    summary:
+      'An educational IoT biometric stress and polygraph-style sensor prototype using an ESP32 node (GSR, analog HR/HRV, DHT11), WiFi WebSockets, SQLite/CSV logging, a React/Capacitor dashboard and a FastAPI ML scaffold.',
+    overview:
+      'Built as an IoT mini-project for capturing physiological and environmental signals in classroom and lab settings — combining the classic GSR and pulse sensors used in DIY lie-detector rigs into a structured telemetry stack. An ESP32 DevKit samples skin conductance (GSR), analog heart-rate waveforms (BPM, IBI, simplified HRV) and ambient DHT11 temperature/humidity, streaming JSON over WiFi WebSockets to a Node.js/Express backend backed by SQLite and CSV exports. A React/Capacitor dashboard visualizes live readings, session history and analysis alongside a FastAPI ML scaffold (CNN-LSTM and Random Forest tracks). Not a medical device or validated polygraph.',
+    problem:
+      'Physiological arousal and classroom stress are hard to observe consistently without structured time-series logs pairing biometric waveforms with ambient environmental context.',
+    approach: [
+      'Wrote PlatformIO C++ firmware on an ESP32 DevKit to sample GSR (GPIO 35 ADC), analog heart rate (GPIO 33 ADC) and DHT11 temperature/humidity (GPIO 26).',
+      'Added on-device peak detection to derive BPM, inter-beat interval (IBI) and simplified HRV metrics before streaming JSON over WiFi WebSockets.',
+      'Built a Node.js/Express backend with WebSocket broadcasting, SQLite session persistence, validity checks and CSV export.',
+      'Developed a React/Capacitor dashboard featuring live monitoring, session history, analysis views and LED-style indicator states.',
+      'Scaffolded a Python FastAPI ML service supporting rolling-window CNN-LSTM and Random Forest classification experiments.',
+    ],
+    pipeline: [
+      { label: 'Sensors', detail: 'GSR (GPIO 35) · Analog HR (GPIO 33) · DHT11 (GPIO 26)' },
+      { label: 'ESP32 node', detail: 'PlatformIO sampling, BPM/IBI/HRV & WiFi WebSocket' },
+      { label: 'Node.js backend', detail: 'Express, SQLite sessions.db & CSV export' },
+      { label: 'ML scaffold', detail: 'FastAPI rolling-window CNN-LSTM & Random Forest' },
+      { label: 'Dashboard', detail: 'React/Capacitor live monitor, history & analysis' },
+    ],
+    stack: [
+      { group: 'Hardware & Firmware', items: ['ESP32 DevKit', 'PlatformIO', 'C++', 'GSR Sensor', 'DHT11'] },
+      { group: 'Backend & Data', items: ['Node.js', 'Express', 'WebSockets', 'SQLite', 'CSV'] },
+      { group: 'App & ML', items: ['React', 'Capacitor', 'FastAPI', 'CNN-LSTM', 'Random Forest'] },
+    ],
+    tags: ['IoT', 'ESP32', 'GSR', 'HRV', 'Lie Detector', 'WebSockets', 'Node.js', 'React', 'FastAPI', 'SQLite'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/biopulse-iot-thumbnail.svg',
+      alt: 'BioPulse IoT telemetry diagram showing ESP32 DevKit wired to GSR, heart-rate and DHT11 sensors streaming live ECG and electrodermal waveforms',
+    },
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/iot-project',
+        kind: 'github',
+      },
+    ],
+    status: 'prototype',
+    year: '2026',
+    order: 22,
+    sourceNote:
+      'From the public repository kirat11X/iot-project README (May 2026). Educational IoT sensing prototype; not a medical device or validated lie detector.',
+  },
+  {
+    slug: 'interactive-3d-portfolio',
+    discipline: 'engineering',
+    category: 'software',
+    title: 'Interactive 3D & Creative Portfolio',
+    tagline: 'Open night-time 3D neon city district in Three.js paired with a fast, recruiter-ready classic editorial view.',
+    summary:
+      'A dual-mode portfolio built with React 19, Three.js r186, React Three Fiber, Vite 8 and TypeScript: explore a lazy-loaded 3D city with playable arcade machines and driveable vehicles, or switch seamlessly to a classic 2D editorial view.',
+    overview:
+      'Built this portfolio itself as an engineering experiment combining an interactive 3D metropolis with a crisp, recruiter-first 2D reading experience. Visitors can drive vehicles around districts, kick physics balls in the arena, play embedded arcade games (Pac-Maze, Blocks, CatGPT) and enter landmark portals linked straight to engineering and creative case studies — or switch instantaneously into a classic editorial layout with dark/light theming, paper-fold scroll choreography, a 3D glass card stack and multi-track résumés.',
+    problem:
+      'WebGL portfolios often hurt load speed, mobile usability and scannability for recruiters, while static grids rarely demonstrate systems and graphics engineering craft.',
+    approach: [
+      'Lazy-loaded the Three.js r186 and React Three Fiber runtime behind a themed loader so the initial shell stays lightweight and fast.',
+      'Designed an adaptive performance profiler that tunes DPR, bloom multisampling, texture anisotropy and shadows across hardware tiers.',
+      'Built a dual-mode design system in Tailwind CSS v4 with dark/light themes, cyan engineering accents and violet creative accents.',
+      'Engineered an interactive 3D tilted glass card stack, kinetic split-direction text reveals and broadsheet paper-fold choreography on editorial pages.',
+      'Verified content honesty, layout invariants, accessibility and 3D world mechanics with Vitest unit suites and Playwright E2E checks.',
+    ],
+    pipeline: [
+      { label: 'App shell', detail: 'React 19 + React Router 7 + Vite 8 (~83 kB gz shell)' },
+      { label: 'Theme & data', detail: 'Tailwind CSS v4 tokens + validated TS content registries' },
+      { label: '3D city world', detail: 'Lazy Three.js r186 + R3F districts, vehicles & portals' },
+      { label: 'Arcade & motion', detail: 'Playable mini-games, 3D stack, GSAP fold & scramble' },
+      { label: 'Edge deploy', detail: 'Vercel static hosting with SPA rewrites & Playwright QA' },
+    ],
+    stack: [
+      { group: 'Frontend & Motion', items: ['React 19', 'TypeScript', 'Tailwind CSS 4', 'GSAP', 'React Router 7'] },
+      { group: '3D Graphics', items: ['Three.js r186', 'React Three Fiber', 'Postprocessing', 'Zustand'] },
+      { group: 'Build & QA', items: ['Vite 8', 'Vitest', 'Playwright', 'Vercel'] },
+    ],
+    tags: ['React 19', 'Three.js', 'React Three Fiber', 'TypeScript', 'Tailwind CSS', 'Vite', 'GSAP', 'Vercel'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/portfolio-3d-thumbnail.svg',
+      alt: 'Isometric diagram of the interactive 3D neon district portfolio showing Engineering Lab, Creative Studio, central portal hub and classic 2D fallback',
+    },
+    links: [
+      {
+        label: 'Live Site',
+        href: 'https://kritanshportfolio.vercel.app/',
+        kind: 'demo',
+      },
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/portfolio',
+        kind: 'github',
+      },
+    ],
+    status: 'shipped',
+    year: '2026',
+    order: 23,
+    sourceNote:
+      'From this repository (kirat11X/portfolio) README, package configuration and live Vercel deployment (2026).',
+  },
+  {
+    slug: 'movies-review-database',
+    discipline: 'engineering',
+    category: 'software',
+    title: 'Movies Review Database',
+    tagline: 'Full-stack movie catalogue powered by TMDB with an Express and MongoDB API for user reviews.',
+    summary:
+      'A full-stack movie review web app pairing a static HTML/CSS/JavaScript catalogue powered by TMDB with a Node.js/Express REST API and MongoDB persistence for browsing titles, viewing poster pages, and posting or deleting reviews.',
+    overview:
+      'Separates movie discovery from user-generated review storage across two deployed Render services. The static HTML/CSS/JavaScript frontend queries TMDB to browse and search films and opens dedicated detail pages with larger posters, while the Node.js and Express backend exposes CRUD endpoints backed by MongoDB so users can fetch, post, update and delete reviews per movie.',
+    problem:
+      'Static movie-catalogue frontends lack persistent user reviews; coupling discovery APIs with a lightweight custom REST backend keeps review data under direct application control.',
+    approach: [
+      'Built a static HTML, CSS and vanilla JavaScript frontend integrating the TMDB API for catalogue browsing, search and movie detail pages.',
+      'Configured environment-based runtime settings (`config.local.js`) so TMDB keys and backend origins stay decoupled from static markup.',
+      'Implemented a Node.js/Express REST backend with create, read, update and delete endpoints for per-movie reviews.',
+      'Persisted review documents in MongoDB and wired live create/delete flows from the detail page UI.',
+      'Deployed both frontend and backend services independently on Render.',
+    ],
+    pipeline: [
+      { label: 'Frontend', detail: 'HTML/CSS/JS catalogue + TMDB movie search' },
+      { label: 'Detail page', detail: 'Poster layout & review submission form' },
+      { label: 'Express API', detail: 'CRUD REST routes for movie reviews' },
+      { label: 'MongoDB', detail: 'Persistent per-movie user review documents' },
+      { label: 'Render deploy', detail: 'Separate frontend & backend web services' },
+    ],
+    stack: [
+      { group: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'TMDB API'] },
+      { group: 'Backend & DB', items: ['Node.js', 'Express', 'MongoDB'] },
+      { group: 'Deployment', items: ['Render'] },
+    ],
+    tags: ['JavaScript', 'Node.js', 'Express', 'MongoDB', 'TMDB', 'REST API', 'Render'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/movie-review-db-thumbnail.svg',
+      alt: 'Movies Review Database architecture diagram showing TMDB poster catalogue grid paired with Express CRUD endpoints and MongoDB document schema',
+    },
+    links: [
+      {
+        label: 'Live Frontend',
+        href: 'https://movies-review-database-project-fv93.onrender.com/',
+        kind: 'demo',
+      },
+      {
+        label: 'Backend API',
+        href: 'https://movies-review-database-project.onrender.com/',
+        kind: 'other',
+      },
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/Movies_review_database-project',
+        kind: 'github',
+      },
+    ],
+    status: 'shipped',
+    year: '2026',
+    order: 24,
+    sourceNote:
+      'From the public repository kirat11X/Movies_review_database-project README and Render deployments (April 2026).',
+  },
+  {
+    slug: 'cctv-intelligence-search',
+    discipline: 'engineering',
+    category: 'cv',
+    title: 'CCTV Intelligence — Semantic Video Search',
+    tagline: 'Natural-language search over CCTV footage using adaptive motion sampling, YOLO, CLIP embeddings and FAISS.',
+    summary:
+      'A lightweight local proof-of-concept for searching surveillance and video footage by text query: captures frames via adaptive motion sampling, detects objects with YOLO, encodes 512-dim CLIP vectors into FAISS, and serves a Flask search UI.',
+    overview:
+      'Turns raw CCTV files, RTSP streams or webcam feeds into a semantically searchable local index. Instead of scrubbing hours of footage manually, capture.py saves frames using adaptive motion-based sampling, detect_embed.py runs YOLO object detection and encodes full frames plus object crops into 512-dimensional CLIP embeddings, faiss_store.py indexes them with IndexFlatIP cosine similarity, and app.py exposes a Flask UI for natural-language queries such as "person holding bag" or "car parked".',
+    problem:
+      'Reviewing recorded surveillance video linearly is slow and error-prone, while running heavy cloud VLM indexing over continuous CCTV streams is costly and raises privacy concerns.',
+    approach: [
+      'Built capture.py to ingest local video files, RTSP streams or webcams with adaptive motion-based frame sampling and headless CLI execution.',
+      'Ran YOLO object detection in detect_embed.py and computed 512-dimensional CLIP embeddings for both full frames and detected object crops.',
+      'Indexed normalized vectors and frame metadata in a FAISS IndexFlatIP cosine-similarity store (`vector.index` + `metadata.json`).',
+      'Exposed a local Flask web interface (app.py) supporting free-text natural-language queries with ranked frame and crop retrieval.',
+    ],
+    pipeline: [
+      { label: 'Video ingest', detail: 'capture.py · file / RTSP / webcam + motion sampling' },
+      { label: 'Detect & embed', detail: 'YOLO object crops + 512-dim CLIP embeddings' },
+      { label: 'Vector index', detail: 'FAISS IndexFlatIP + metadata.json' },
+      { label: 'Search UI', detail: 'Flask web app for natural-language retrieval' },
+    ],
+    stack: [
+      { group: 'Vision & Retrieval', items: ['PyTorch', 'Ultralytics YOLO', 'CLIP (Transformers)', 'FAISS', 'OpenCV'] },
+      { group: 'Backend & Tooling', items: ['Python', 'Flask', 'Pillow'] },
+    ],
+    tags: ['Python', 'YOLO', 'CLIP', 'FAISS', 'OpenCV', 'Flask', 'RTSP', 'Semantic Search'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/cctv-intelligence-thumbnail.svg',
+      alt: 'CCTV Intelligence semantic video search interface showing multi-camera YOLO detection boxes feeding a natural-language CLIP and FAISS query panel',
+    },
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/cctv-intelligence',
+        kind: 'github',
+      },
+    ],
+    status: 'prototype',
+    year: '2026',
+    order: 25,
+    sourceNote:
+      'From the public repository kirat11X/cctv-intelligence README (January 2026). Local CPU/GPU proof of concept; no benchmark metrics recorded.',
   },
 ];

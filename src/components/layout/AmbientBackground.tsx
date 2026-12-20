@@ -3,13 +3,15 @@ import { useLocation } from 'react-router-dom';
 import { useReducedMotion } from '@/lib/motion';
 
 function orbGradient(pathname: string): string {
+  // Smooth multi-stop falloff bakes the softness directly into the gradient,
+  // avoiding an expensive CSS blur(40px) GPU pass on the moving orb every frame.
   if (pathname.startsWith('/engineering')) {
-    return 'radial-gradient(circle, rgb(var(--eng-rgb) / 0.24) 0%, rgb(var(--eng-rgb) / 0.1) 42%, rgb(var(--cre-rgb) / 0.04) 68%, transparent 76%)';
+    return 'radial-gradient(circle, rgb(var(--eng-rgb) / 0.21) 0%, rgb(var(--eng-rgb) / 0.13) 26%, rgb(var(--eng-rgb) / 0.06) 46%, rgb(var(--cre-rgb) / 0.025) 62%, transparent 74%)';
   }
   if (pathname.startsWith('/creative') || pathname.startsWith('/featured')) {
-    return 'radial-gradient(circle, rgb(var(--cre-rgb) / 0.25) 0%, rgb(var(--cre-rgb) / 0.11) 42%, rgb(var(--eng-rgb) / 0.05) 68%, transparent 76%)';
+    return 'radial-gradient(circle, rgb(var(--cre-rgb) / 0.22) 0%, rgb(var(--cre-rgb) / 0.13) 26%, rgb(var(--cre-rgb) / 0.06) 46%, rgb(var(--eng-rgb) / 0.03) 62%, transparent 74%)';
   }
-  return 'radial-gradient(circle, rgb(var(--eng-rgb) / 0.22) 0%, rgb(var(--cre-rgb) / 0.14) 44%, transparent 76%)';
+  return 'radial-gradient(circle, rgb(var(--eng-rgb) / 0.19) 0%, rgb(var(--eng-rgb) / 0.11) 24%, rgb(var(--cre-rgb) / 0.08) 44%, rgb(var(--cre-rgb) / 0.02) 62%, transparent 74%)';
 }
 
 /**
@@ -115,7 +117,7 @@ export function AmbientBackground() {
     >
       <div
         ref={orbRef}
-        className="absolute left-0 top-0 h-[clamp(22rem,42vw,38rem)] w-[clamp(22rem,42vw,38rem)] rounded-full blur-2xl transition-colors duration-700 will-change-transform"
+        className="absolute left-0 top-0 h-[clamp(24rem,46vw,42rem)] w-[clamp(24rem,46vw,42rem)] rounded-full transition-colors duration-700 will-change-transform"
         style={{ background: orbGradient(pathname) }}
       />
     </div>

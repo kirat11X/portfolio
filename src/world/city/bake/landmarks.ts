@@ -52,8 +52,8 @@ function engineering(b: Builders): void {
     b.metal.box(L.maxX, 3.2, L.minZ, L.maxX + 0.16, 3.45, L.maxZ, { color: metal });
     b.metal.box(L.maxX, 6.15, L.minZ, L.maxX + 0.1, 6.3, L.maxZ, { color: metal });
   });
-  // Server racks behind the arcade (x faces +X).
-  const rx = L.maxX - 0.69;
+  // Server racks behind the arcade (x faces +X), offset clear of the curtain wall to prevent shimmer.
+  const rx = L.maxX - 0.62;
   for (const [z0, z1, u0, u1] of [
     [-5.65, -1.75, 0, 0.5],
     [1.75, 5.65, 0.5, 1],
@@ -193,7 +193,7 @@ function arcadeHall(b: Builders): void {
   b.metal.withPaint(darkPlate, () => {
     b.metal.box(L.minX + 0.2, 0, f - 0.12, L.maxX - 0.2, 5.9, f, { color: dark });
     // Stepped pixel archway (no door): dark recess + orange outline.
-    b.metal.box(-2.1, 0, f - 0.14, 2.1, 3.3, f - 0.12, { color: rgb('#120a1a') });
+    b.metal.box(-2.1, 0, f - 0.16, 2.1, 3.3, f - 0.12, { color: rgb('#120a1a') });
   });
   const steps: Array<[number, number]> = [
     [2.1, 2.6],
@@ -201,7 +201,7 @@ function arcadeHall(b: Builders): void {
     [1.5, 3.2],
     [-1.5, 3.2],
   ];
-  const zf = f - 0.17;
+  const zf = f - 0.2;
   let prev: [number, number] = [2.1, 0];
   for (const side of [1, -1]) {
     prev = [side * 2.1, 0];
@@ -216,22 +216,22 @@ function arcadeHall(b: Builders): void {
   // Inside the arch: a soft gradient light bar and a row of "screen" panels.
   for (let i = 0; i < 4; i++) {
     const x = -1.35 + i * 0.9;
-    b.neon.box(x - 0.32, 1.1, f - 0.15, x + 0.32, 1.9, f - 0.14, { color: rgb(i % 2 ? neon.magenta : neon.cyan, 0.55) });
+    b.neon.box(x - 0.32, 1.1, f - 0.19, x + 0.32, 1.9, f - 0.165, { color: rgb(i % 2 ? neon.magenta : neon.cyan, 0.55) });
   }
-  b.neon.bar(_a.set(-1.9, 0.08, f - 0.16), _b.set(1.9, 0.08, f - 0.16), 0.06, magenta);
+  b.neon.bar(_a.set(-1.9, 0.08, f - 0.2), _b.set(1.9, 0.08, f - 0.2), 0.06, magenta);
   // Pixel motifs either side of the arch.
   pixelArt(b, PIXEL_PAD, 4.0, 2.0, zf + 0.02, 0.22, orange);
   pixelArt(b, PIXEL_HEART, -4.0, 2.0, zf + 0.02, 0.24, magenta);
   // ARCADE sign over the arch, ticker strip under it.
   const arc = zoneUv('gz:arcade');
-  atlasQuad(b.zone, arc, new Vector3(0, 4.55, f - 0.2), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 6.4, rgb('#ffffff', 1.5));
+  atlasQuad(b.zone, arc, new Vector3(0, 4.55, f - 0.24), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 6.4, rgb('#ffffff', 1.5));
   const tick = zoneUv('gz:ticker');
-  atlasQuad(b.zone, tick, new Vector3(0, 3.62, f - 0.2), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 7.6, rgb(neon.amber, 1.6));
+  atlasQuad(b.zone, tick, new Vector3(0, 3.62, f - 0.24), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 7.6, rgb(neon.amber, 1.6));
   // Vertical ARCADE blades on both front corners.
   const blade = zoneUv('gz:blade');
   for (const x of [L.minX + 0.75, L.maxX - 0.75]) {
     b.metal.withPaint(darkPlate, () => b.metal.box(x - 0.5, 0.45, f - 0.32, x + 0.5, 5.75, f - 0.12, { color: rgb('#0b0a14') }));
-    atlasQuad(b.zone, blade, new Vector3(x, 3.1, f - 0.33), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 0.95, rgb('#ffffff', 1.5));
+    atlasQuad(b.zone, blade, new Vector3(x, 3.1, f - 0.36), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 0.95, rgb('#ffffff', 1.5));
   }
   // Marquee frame with chase lights is in the FX mesh; static rails here.
   b.neon.bar(_a.set(L.minX + 0.2, 5.92, f - 0.14), _b.set(L.maxX - 0.2, 5.92, f - 0.14), 0.07, amber);

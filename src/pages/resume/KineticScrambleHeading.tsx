@@ -30,6 +30,10 @@ interface KineticScrambleHeadingProps {
   disabled?: boolean;
   /** Plays mount-time kinetic assemble when initially visible above the fold. */
   animateOnMount?: boolean;
+  /** Skip ScrollTrigger/IntersectionObserver registration for dynamically cycling or hero headings. */
+  skipScrollTrigger?: boolean;
+  /** Optional override for the reveal animation duration in seconds. */
+  duration?: number;
 }
 
 function clamp01(value: number): number {
@@ -111,6 +115,8 @@ export function KineticScrambleHeading({
   className,
   disabled = false,
   animateOnMount = false,
+  skipScrollTrigger = false,
+  duration,
 }: KineticScrambleHeadingProps) {
   const reducedMotion = useReducedMotion();
   const rootRef = useRef<HTMLHeadingElement>(null);
@@ -297,7 +303,8 @@ export function KineticScrambleHeading({
     const state = { p: 0 };
     let activeTween: gsap.core.Tween | null = null;
 
-    const playIn = (duration = variant === 'detail' ? 0.78 : 0.86) => {
+    const defaultDuration = duration ?? (variant === 'detail' ? 0.78 : 0.86);
+    const playIn = (playDuration = defaultDuration) => {
       activeTween?.kill();
       settled = false;
       lastScrambleStep = -1;
@@ -307,12 +314,24 @@ export function KineticScrambleHeading({
       applyProgress(0);
       activeTween = gsap.to(state, {
         p: 1,
-        duration,
+        duration: playDuration,
         ease: 'expo.out',
         onUpdate: () => applyProgress(state.p),
         onComplete: () => applyProgress(1),
       });
     };
+
+    if (skipScrollTrigger) {
+      if (animateOnMount) {
+        playIn(duration ?? 0.72);
+      } else {
+        state.p = 1;
+        applyProgress(1);
+      }
+      return () => {
+        activeTween?.kill();
+      };
+    }
 
     const resetOffscreen = () => {
       activeTween?.kill();
@@ -333,7 +352,7 @@ export function KineticScrambleHeading({
 
       if (inViewNow) {
         if (animateOnMount) {
-          playIn(0.84);
+          playIn(duration ?? 0.84);
         } else {
           state.p = 1;
           applyProgress(1);
@@ -360,7 +379,7 @@ export function KineticScrambleHeading({
       offscreenResetCallbacks.delete(el);
       ctx.revert();
     };
-  }, [animateOnMount, disabled, isDetail, reducedMotion, side, text, variant, wordTokens]);
+  }, [animateOnMount, disabled, duration, isDetail, reducedMotion, side, skipScrollTrigger, text, variant, wordTokens]);
 
   return (
     <Tag ref={rootRef as never} id={id} className={cn('relative', className)}>

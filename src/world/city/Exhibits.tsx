@@ -138,6 +138,7 @@ export function Exhibits() {
   const ring = useRef<InstancedMesh>(null);
   const faces = useRef(new Map<string, { group: Group; material: MeshBasicMaterial }>());
   const anim = useRef<Array<{ k: number; accent: Color }>>([]);
+  const wasActive = useRef(true);
 
   const register = useMemo(
     () => (id: string, group: Group | null, material: MeshBasicMaterial | null) => {
@@ -149,6 +150,7 @@ export function Exhibits() {
 
   useLayoutEffect(() => {
     anim.current = exhibits.map((e) => ({ k: -1, accent: new Color(accentOf(e)) }));
+    wasActive.current = true;
   }, [exhibits]);
 
   useFrame(({ clock }, delta) => {
@@ -157,15 +159,22 @@ export function Exhibits() {
     const r = ring.current;
     if (!b || !f || !r) return;
     const { hoveredId, focusedId, selectedExhibitId } = useWorldStore.getState();
-    const step = 1 - Math.exp(-Math.min(delta, 0.1) * 8);
-    const pulse = reduced ? 1 : 0.72 + 0.28 * Math.sin(clock.elapsedTime * 4);
     const states = anim.current;
     if (states.length !== count) return;
+    // Skip redundant GPU buffer uploads when every exhibit is settled at rest.
+    const anyTarget = hoveredId !== null || focusedId !== null || selectedExhibitId !== null;
+    if (!anyTarget && !wasActive.current) return;
+    const step = 1 - Math.exp(-Math.min(delta, 0.1) * 8);
+    const pulse = reduced ? 1 : 0.72 + 0.28 * Math.sin(clock.elapsedTime * 4);
+    let dirty = false;
     for (let i = 0; i < count; i++) {
       const e = exhibits[i];
       const a = states[i];
       const target = e.id === hoveredId || e.id === focusedId || e.id === selectedExhibitId ? 1 : 0;
-      a.k = a.k < 0 ? target : a.k + (target - a.k) * step;
+      const next = a.k < 0 ? target : a.k + (target - a.k) * step;
+      const settled = Math.abs(target - next) < 0.001;
+      a.k = settled ? target : next;
+      if (a.k > 0 || !settled) dirty = true;
       const lift = PANEL_Y + a.k * (reduced ? 0.05 : 0.16);
       _m.makeRotationY(e.slot.rotationY).setPosition(e.slot.x, lift, e.slot.z);
       b.setMatrixAt(i, _m);
@@ -181,6 +190,7 @@ export function Exhibits() {
         face.material.color.setScalar(1 + a.k * 0.22);
       }
     }
+    wasActive.current = dirty;
     b.instanceMatrix.needsUpdate = true;
     f.instanceMatrix.needsUpdate = true;
     r.instanceMatrix.needsUpdate = true;
