@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
-import { RotateCcw } from 'lucide-react';
+import { ArrowUp, RotateCcw } from 'lucide-react';
 import type { EngineeringCategory } from '@/types';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { FilterBar, type FilterOption } from '@/components/ui/FilterBar';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/gallery/EmptyState';
-import { FeaturedProject } from '@/components/gallery/FeaturedProject';
 import { ProjectGrid } from '@/components/gallery/ProjectGrid';
 import { ProjectSearch } from '@/components/gallery/ProjectSearch';
+import { ForgedGallery } from '@/components/gallery/ForgedGallery';
 import { matchesQuery, plural } from '@/components/gallery/projectMeta';
 import { engineeringCategories } from '@/data/categories';
 import { countByCategory, getFeatured, getProjects } from '@/lib/projects';
@@ -117,32 +117,54 @@ export default function EngineeringGallery() {
 
   return (
     <div className="relative isolate">
-      <Container>
-        <PageHeader
-          eyebrow="Engineering"
-          tone="eng"
-          title={
-            <>
-              What I build, <span className="text-fg-muted sm:block">and how it works.</span>
-            </>
-          }
-          lede={
-            <p>
-              Software systems, machine learning, computer vision and algorithms — each one written up so you can see what it
-              does and how it&rsquo;s built.
-            </p>
-          }
-        />
+      {projects.length > 0 && <ForgedGallery projects={results.length > 0 ? results : projects} />}
 
-        {spotlight && <FeaturedProject project={spotlight} className="pb-20 sm:pb-24" />}
+      <Container>
+        {projects.length === 0 && (
+          <PageHeader
+            eyebrow="Engineering"
+            tone="eng"
+            title={
+              <>
+                What I build, <span className="text-fg-muted sm:block">and how it works.</span>
+              </>
+            }
+            lede={
+              <p>
+                Software systems, machine learning, computer vision and algorithms — each one written up so you can see what it
+                does and how it&rsquo;s built.
+              </p>
+            }
+          />
+        )}
 
         <section
           aria-labelledby="all-projects-heading"
-          className={cn('pb-24 sm:pb-32', spotlight && 'border-t border-line pt-14 sm:pt-16')}
+          className={cn('pb-24 pt-16 sm:pb-32 sm:pt-20')}
         >
-          <h2 id="all-projects-heading" className="text-2xl font-semibold tracking-tight text-fg sm:text-[1.75rem]">
-            All projects
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow text-eng">Archive Index</p>
+              <h2 id="all-projects-heading" className="mt-2 scroll-mt-20 text-2xl font-semibold tracking-tight text-fg sm:text-[1.75rem]">
+                All projects
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              {spotlight && (
+                <p className="max-w-md text-sm text-fg-subtle">
+                  Filter by engineering area or search by stack, topic, and system design below.
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-ink-950/60 px-3.5 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-fg-muted transition-colors hover:border-eng/60 hover:text-eng"
+              >
+                <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                Back to 3D stack
+              </button>
+            </div>
+          </div>
 
           {projects.length === 0 ? (
             <EmptyState

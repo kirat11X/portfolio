@@ -14,6 +14,7 @@ import { useReducedMotion } from '@/lib/motion';
 import { countByCategory, getFeatured, getProjects, sampleFeaturedCreative } from '@/lib/projects';
 import { paths } from '@/lib/routes';
 import { useViewStore } from '@/lib/viewMode';
+import { useFoldChoreography } from '@/components/effects/useFoldChoreography';
 import { AboutSectionNav } from '@/pages/about/AboutSectionNav';
 import { AssemblyReplay } from '@/pages/about/AssemblyReplay';
 import {
@@ -74,6 +75,7 @@ export function ClassicHome() {
 
   const sectionIds = useMemo(() => HOME_NAV_SECTIONS.map((sec) => sec.id), []);
   useAboutScrollChoreography(pageRef, reducedMotion);
+  useFoldChoreography(pageRef, reducedMotion);
   const { activeId, progress } = useActiveAboutSection(pageRef, sectionIds);
 
   useEffect(() => {
@@ -102,6 +104,9 @@ export function ClassicHome() {
 
   return (
     <div ref={pageRef} className="classic-scope relative pb-24 sm:pb-28">
+      <div aria-hidden="true" className="fold-progress-rail">
+        <div className="fold-progress-rail__bar" />
+      </div>
       {/* Fixed 2px reading-progress bar */}
       <div
         aria-hidden="true"

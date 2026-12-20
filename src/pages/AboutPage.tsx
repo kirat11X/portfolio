@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Lightbox } from '@/components/ui/Lightbox';
 import { useReducedMotion } from '@/lib/motion';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { useFoldChoreography } from '@/components/effects/useFoldChoreography';
 import { AboutHero } from './about/AboutHero';
 import { AboutSectionNav } from './about/AboutSectionNav';
 import { AssemblyReplay } from './about/AssemblyReplay';
@@ -32,6 +33,7 @@ export default function AboutPage() {
 
   const sectionIds = useMemo(() => ABOUT_NAV_SECTIONS.map((sec) => sec.id), []);
   useAboutScrollChoreography(pageRef, reducedMotion);
+  useFoldChoreography(pageRef, reducedMotion);
   const { activeId, progress } = useActiveAboutSection(pageRef, sectionIds);
 
   useEffect(() => {
@@ -60,6 +62,9 @@ export default function AboutPage() {
 
   return (
     <div ref={pageRef} className="about-scope relative pb-24 sm:pb-28">
+      <div aria-hidden="true" className="fold-progress-rail">
+        <div className="fold-progress-rail__bar" />
+      </div>
       {/* Fixed 2px reading-progress bar */}
       <div
         aria-hidden="true"

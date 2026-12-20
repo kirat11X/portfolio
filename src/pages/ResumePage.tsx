@@ -11,6 +11,7 @@ import { useReducedMotion } from '@/lib/motion';
 import { getEngineeringProject, getFeatured } from '@/lib/projects';
 import { paths } from '@/lib/routes';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { useFoldChoreography } from '@/components/effects/useFoldChoreography';
 import { KineticScrambleHeading } from './resume/KineticScrambleHeading';
 import { ResumeSheet, type ResumeSheetData } from './resume/ResumeSheet';
 import { SectionNav } from './resume/SectionNav';
@@ -91,6 +92,7 @@ export default function ResumePage() {
   const nameWords = useMemo(() => name.trim().split(/\s+/), [name]);
 
   useScrollProgressVar(lightFloodRef, reducedMotion);
+  useFoldChoreography(stageRef, reducedMotion, { rebindKey: track.id });
   const { activeId, progress } = useActiveResumeSection(stageRef, navSectionIds, track.id);
 
   useEffect(() => {
@@ -159,6 +161,9 @@ export default function ResumePage() {
 
   return (
     <div className="resume-scope pb-24 sm:pb-28 print:-mt-(--nav-h) print:pb-0">
+      <div aria-hidden="true" className="fold-progress-rail print:hidden">
+        <div className="fold-progress-rail__bar" />
+      </div>
       <style>{PRINT_CSS}</style>
 
       {/* ── Atmospheric hero + masked kinetic title ────────────────────────── */}

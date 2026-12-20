@@ -14,6 +14,305 @@ import type { EngineeringProject } from '@/types';
 // - `summary` stays under 240 characters (cards and 3D panels); `order` 1 = flagship.
 export const engineeringProjects: EngineeringProject[] = [
   {
+    slug: 'lumina-lighting',
+    discipline: 'engineering',
+    category: 'software',
+    title: 'Lumina — Smart RGB Home Lighting Platform',
+    tagline: 'Voice-assisted WS2812B LED controller for ESP32 (Wi-Fi/Cloud/BLE) & Arduino + HC-05.',
+    summary:
+      'A cross-platform smart lighting app (Android APK & Windows Electron) and dual microcontroller firmware suite driving up to 400 WS2812B LEDs with 12 lighting engines, multi-zone painting, voice commands, and MQTT cloud control.',
+    overview:
+      'Lumina v2.2.0 unifies embedded hardware control and modern cross-platform software. It ships native firmware for ESP32 (ESP-IDF RMT TX driver, Wi-Fi, mDNS, UDP LAN discovery, BLE GATT, and outbound MQTT/WSS cloud relay for control from anywhere without port-forwarding) and Arduino Uno + HC-05 (zero-heap SRAM design over Bluetooth Classic SPP or USB Serial). One React + Capacitor + Electron codebase controls both hardware modes with live power telemetry, multi-zone strip painting, automation scripts, and natural-language voice commands.',
+    problem:
+      'Most addressable LED strips rely on fragile single-vendor apps, require router port-forwarding for remote access, or lock users into one microcontroller ecosystem with poor power estimation and no zone-level scripting.',
+    approach: [
+      'Built a dual hardware mode switcher inside one shared app supporting ESP32 (Wi-Fi, Anywhere Cloud, BLE, up to 400 LEDs) and Arduino Uno + HC-05 (Bluetooth Classic SPP and USB Serial, up to 350 LEDs).',
+      'Wrote zero-copy ESP-IDF 5 RMT TX firmware on ESP32 at 50 FPS with NVS flash persistence, UDP port 4210 auto-discovery, and a zero-heap Arduino Uno firmware with a 4000 mA safety limiter.',
+      'Designed 12 fluid lighting engines (Solid, Rainbow, Breathe, Chase, Fireplace, Aurora, Sunset, Ocean, Comet, Sparkle, Strobe, Zones) plus an 8-zone strip painter and 2000K–6500K white temperature slider.',
+      'Integrated Capacitor native speech recognition and webcam/camera Wi-Fi QR provisioning alongside an outbound MQTT/WSS cloud relay paired by QR code.',
+      'Shipped an Automation Script Studio supporting curated routines (Movie Night, Morning Wake-Up, Deep Focus, Sunset Unwind) and custom 12-step autonomous ESP32 scripts.',
+    ],
+    pipeline: [
+      { label: 'Voice / Touch / QR', detail: 'Android APK (Capacitor) & Windows Desktop (Electron)' },
+      { label: 'Dual Transport Layer', detail: 'Wi-Fi / UDP LAN, MQTT/WSS Cloud Relay, BLE, HC-05 SPP, USB Serial' },
+      { label: 'Lighting Engine', detail: '12 effects, 8-zone painter, 2000K–6500K CT, live mA/W estimate' },
+      { label: 'Microcontroller Firmware', detail: 'ESP32 RMT TX (400 LEDs) & Arduino Uno zero-heap (350 LEDs)' },
+      { label: 'WS2812B Strip', detail: '5V 5A LM25 buck power with common ground & safety limiter' },
+    ],
+    stack: [
+      { group: 'App & Desktop', items: ['TypeScript', 'React', 'Capacitor (Android)', 'Electron (Windows)', 'Tailwind CSS'] },
+      { group: 'Embedded Firmware', items: ['ESP32 (ESP-IDF RMT)', 'Arduino Uno', 'WS2812B', 'HC-05 Bluetooth SPP'] },
+      { group: 'Connectivity', items: ['Wi-Fi / mDNS / UDP', 'MQTT / WSS Cloud Relay', 'BLE GATT', 'Web/USB Serial'] },
+    ],
+    tags: ['TypeScript', 'ESP32', 'Arduino', 'IoT', 'Electron', 'Capacitor', 'MQTT', 'BLE'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/lumina-lighting-thumbnail.jpg',
+      alt: 'Lumina desktop and mobile smart RGB lighting controller showcase',
+    },
+    gallery: [
+      {
+        kind: 'image',
+        src: '/engineering/lumina-lighting-thumbnail.jpg',
+        alt: 'Lumina dual-platform showcase showing Windows Electron and Android APK interfaces',
+        caption: 'Dual-platform showcase: Windows Desktop & Android Mobile sharing one codebase.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/lumina-lighting-studio.jpg',
+        alt: 'Lumina chromatic control wheel and live power telemetry view',
+        caption: 'Chromatic control with HSV wheel, 2000K–6500K slider, and live mA/W power estimation.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/lumina-lighting-zones.jpg',
+        alt: 'Lumina multi-zone LED strip painter',
+        caption: 'Multi-zone strip painter splitting WS2812B strips into independent ranges.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/lumina-lighting-arduino.jpg',
+        alt: 'Lumina Arduino Uno and HC-05 Bluetooth Classic mode',
+        caption: 'Arduino Uno + HC-05 Bluetooth Classic SPP / USB Serial control mode.',
+      },
+    ],
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/lumina-lighting',
+        kind: 'github',
+      },
+      {
+        label: 'Watch Launch Video (v2.2.0)',
+        href: 'https://github.com/kirat11X/lumina-lighting/releases/download/v2.2.0/Lumina-Promo-v2.mp4',
+        kind: 'video',
+      },
+      {
+        label: 'Download Android APK (v2.2.0)',
+        href: 'https://github.com/kirat11X/lumina-lighting/releases/download/v2.2.0/Lumina-Android.apk',
+        kind: 'other',
+      },
+      {
+        label: 'Download Windows App (.exe)',
+        href: 'https://github.com/kirat11X/lumina-lighting/releases/download/v2.2.0/Lumina-Windows.exe',
+        kind: 'other',
+      },
+    ],
+    status: 'shipped',
+    year: '2026',
+    featured: true,
+    order: 0,
+    sourceNote:
+      'From the kirat11X/lumina-lighting repository and v2.2.0 GitHub Release (December 2026).',
+  },
+  {
+    slug: 'ikas-kinetic-analysis',
+    discipline: 'engineering',
+    category: 'cv',
+    title: 'IKAS — Intelligent Kinetic Analysis System',
+    tagline: 'Non-contact high-speed rock fragment detection, tracking, and 2D/pseudo-3D velocity analysis.',
+    summary:
+      'An end-to-end computer vision and scientific-Python pipeline using YOLOv8m-seg, multi-object tracking, and pinhole/homography camera calibration to measure fragment sizes and speeds directly from high-speed video.',
+    overview:
+      'IKAS replaces physical catch trays and contact sensors with camera-based non-contact kinematic measurement. Built for falling rocks, projectile trials, and 50,000 FPS fragmentation video, it unifies a 61,777-file curated dataset with YOLOv8m-seg instance segmentation, frame-to-frame tracking, optical/homography pixel-to-metre calibration, and a Streamlit dashboard displaying velocity curves and trajectory plots.',
+    problem:
+      'Measuring fast-moving rock fragments and debris dispersion with physical sensors is slow, invasive, and impractical for high-speed trials. Teams need repeatable visual detection calibrated into real physical units (m/s).',
+    approach: [
+      'Curated and unified a 61,777-file multi-source dataset covering falling rocks, debris dispersion, and dense outdoor gravel scenes.',
+      'Trained YOLOv8m-seg and YOLOv8m detection/segmentation models with GPU presets and automated pre-labeling helpers.',
+      'Built a 6-stage TrialPreprocessor and multi-object tracking pipeline to follow small, fast fragments across high-speed frames.',
+      'Converted pixel motion to physical velocity (m/s) via camera optics (focal length, sensor width, distance) and 4-point perspective homography.',
+      'Delivered an interactive Streamlit analytics dashboard with trajectory overlays, velocity summaries, and kinematic plots, mirrored with demos on Hugging Face.',
+    ],
+    pipeline: [
+      { label: 'High-speed video input', detail: 'Standard & 50,000 FPS fragmentation trials' },
+      { label: 'TrialPreprocessor', detail: 'Frame conditioning & calibration metadata' },
+      { label: 'YOLOv8m-seg / YOLOv8m', detail: 'Instance segmentation & fragment detection' },
+      { label: 'Multi-object tracking', detail: 'Persistent IDs across debris trajectories' },
+      { label: 'Metric calibration', detail: 'Pinhole optics or 4-point homography (m/s)' },
+      { label: 'Kinematic dashboard', detail: 'Streamlit UI with velocity & trajectory plots' },
+    ],
+    stack: [
+      { group: 'Computer Vision & ML', items: ['Python', 'PyTorch', 'YOLOv8m-seg', 'OpenCV'] },
+      { group: 'Scientific & Calibration', items: ['NumPy', 'SciPy', 'Pinhole Optics', 'Homography'] },
+      { group: 'App & Packaging', items: ['Streamlit', 'Docker', 'GPU Compose', 'Hugging Face'] },
+    ],
+    tags: ['Python', 'YOLOv8', 'Computer Vision', 'OpenCV', 'Tracking', 'Streamlit', 'Docker'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/ikas-highspeed-egg.png',
+      alt: 'IKAS high-speed 50,000 FPS fragmentation detection and tracking output',
+    },
+    gallery: [
+      {
+        kind: 'image',
+        src: '/engineering/ikas-highspeed-egg.png',
+        alt: 'High-speed 50,000 FPS fragmentation analysis in IKAS',
+        caption: 'High-speed 50,000 FPS fragmentation detection and tracking.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/ikas-falling-rocks.png',
+        alt: 'Falling rock instance segmentation and tracking output',
+        caption: 'Falling rock segmentation and persistent ID tracking.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/ikas-debris-tracking.png',
+        alt: 'Small high-speed debris tracking across frames',
+        caption: 'High-speed small-debris tracking.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/ikas-gravel-field.png',
+        alt: 'Dense outdoor gravel detection output',
+        caption: 'Dense outdoor gravel fragment detection.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/ikas-ui-results.png',
+        alt: 'IKAS dashboard analysis results and velocity summary',
+        caption: 'Streamlit dashboard: analysis results and velocity summary.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/ikas-ui-plots.png',
+        alt: 'IKAS dashboard speed and trajectory kinematic plots',
+        caption: 'Streamlit dashboard: speed and trajectory kinematic plots.',
+      },
+    ],
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/IKAS-Intelligent-Kinetic-Analysis-System',
+        kind: 'github',
+      },
+      {
+        label: 'Video Deep Dive (5 min)',
+        href: 'https://github.com/kirat11X/IKAS-Intelligent-Kinetic-Analysis-System/raw/main/Demo/video_03_codebase_and_workings_deep_dive.mp4',
+        kind: 'video',
+      },
+      {
+        label: 'Walkthrough: Progress & Results',
+        href: 'https://github.com/kirat11X/IKAS-Intelligent-Kinetic-Analysis-System/raw/main/Demo/video_01_project_progress_and_results.mp4',
+        kind: 'video',
+      },
+      {
+        label: 'Walkthrough: Architecture & Calibration',
+        href: 'https://github.com/kirat11X/IKAS-Intelligent-Kinetic-Analysis-System/raw/main/Demo/video_02_architecture_and_calibration.mp4',
+        kind: 'video',
+      },
+      {
+        label: 'Hugging Face Models & Demos',
+        href: 'https://huggingface.co/kritansh/IKAS-Intelligent-Kinetic-Analysis-System/tree/main/Demo',
+        kind: 'other',
+      },
+    ],
+    status: 'research',
+    year: '2026',
+    featured: true,
+    order: 1,
+    sourceNote:
+      'From the kirat11X/IKAS-Intelligent-Kinetic-Analysis-System README, assets, and Demo archive (December 2026).',
+  },
+  {
+    slug: 'ai-harness',
+    discipline: 'engineering',
+    category: 'software',
+    title: 'AI Harness — Local-First Agentic Orchestrator',
+    tagline: 'Rust + Tauri v2 desktop workspace unifying AI CLIs, SSH remotes, voice routing, and secret redaction.',
+    summary:
+      'A trait-based Rust and Tauri v2 desktop orchestrator that streams local and SSH AI CLI sessions into xterm.js, routes voice transcripts losslessly by byte-offset via Ollama, and enforces a streaming secret/PII redaction firewall.',
+    overview:
+      'Built for split-compute performance under the PolyForm Noncommercial License 1.0.0. All PTY/SSH streaming, ANSI-stripped rate-limit detection, Ollama HTTP routing, vault syncing, OS keyring secrets, and voice transcription run natively in Rust (tokio). The React 19 + TypeScript + xterm.js + @xyflow/react frontend acts strictly as a thin presentation layer featuring a resizable multi-provider workspace and a 7-stage DAG telemetry view.',
+    problem:
+      'Managing multiple AI coding CLIs, SSH hosts, voice prompts, and shared skills creates context switching and credential-leak risks. Rewriting prompts through router LLMs can also silently drop instructions.',
+    approach: [
+      'Designed trait-based Rust abstractions (AgentRunner, VoiceTranscriber, TranscriptRouter, VaultStore) decoupled from Tauri so core modules remain headlessly testable.',
+      'Enforced lossless prompt integrity: LocalRouter splits transcripts into byte-offset chunks and constrains Ollama strictly to JSON RouteSpan indices, slicing the original transcript verbatim.',
+      'Added an OS keyring credential store and a streaming secret/PII redaction firewall running before PTY, API, telemetry, or vault dispatch.',
+      'Implemented Git worktree isolation, OS process-tree teardown, SQLite telemetry, and universal GitHub/Gist/Markdown skill ingestion with a quarantine scanner.',
+      'Built a thin React 19 UI with WebGL-accelerated xterm.js terminals, resizable provider sidebar, @xyflow/react 7-stage DAG view, and human-in-the-loop browser research tabs.',
+    ],
+    pipeline: [
+      { label: 'Voice / Text input', detail: 'cpal recorder with Moonshine, Whisper, or API transcription' },
+      { label: 'Lossless Router', detail: 'Ollama JSON-schema RouteSpan byte-offset slicing' },
+      { label: 'Redaction Firewall', detail: 'Streaming secret/PII scrubbing & OS keyring lookup' },
+      { label: 'Runner Layer', detail: 'Unified CliPtyRunner for local CLIs & SSH remotes' },
+      { label: 'Workspace & Telemetry', detail: 'React 19, xterm.js WebGL, SQLite & 7-stage DAG UI' },
+    ],
+    stack: [
+      { group: 'Native Core', items: ['Rust (MSRV 1.92+)', 'Tokio', 'Tauri v2', 'SQLite', 'OS Keyring'] },
+      { group: 'Frontend', items: ['React 19', 'TypeScript', 'Vite 6', 'Tailwind CSS v4', 'xterm.js', '@xyflow/react'] },
+      { group: 'AI & Voice', items: ['Ollama', 'Moonshine', 'Whisper', 'Groq / OpenAI API'] },
+    ],
+    tags: ['Rust', 'Tauri', 'React', 'TypeScript', 'Ollama', 'xterm.js', 'SQLite', 'Security'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/ai-harness-thumbnail.jpg',
+      alt: 'AI Harness desktop workspace preview with provider sidebar, terminal, and 7-stage DAG',
+    },
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/AI-Harness',
+        kind: 'github',
+      },
+    ],
+    status: 'in-progress',
+    year: '2026',
+    featured: true,
+    order: 2,
+    sourceNote:
+      'From the kirat11X/AI-Harness repository, AGENTS.md, Cargo.toml, src-ui/package.json, and commit history (December 2026).',
+  },
+  {
+    slug: 'tensortonic-solutions',
+    discipline: 'engineering',
+    category: 'ml',
+    title: 'TensorTonic — ML Algorithms from Scratch',
+    tagline: 'Verified NumPy implementations of core machine learning and deep learning primitives.',
+    summary:
+      'An automatically synced repository of verified TensorTonic solutions implementing foundational machine learning primitives in pure NumPy—from vectorized activations and matrix transforms to binary logistic regression training loops.',
+    overview:
+      'A focused practice log implementing core ML building blocks without high-level autograd or framework shortcuts, verified against TensorTonic test suites covering numerical stability, rectangular shape preservation, and gradient descent convergence.',
+    problem:
+      'High-level ML frameworks abstract away array shapes, numerical stability, and gradient updates. Implementing each primitive from scratch builds intuition for what happens inside modern training loops.',
+    approach: [
+      'Implemented vectorized sigmoid activation in NumPy handling scalars, lists, vectors, and matrices safely across large positive and negative inputs.',
+      'Built a binary logistic regression training loop from scratch with sigmoid probabilities, gradient descent, and learned weight/bias updates.',
+      'Implemented manual matrix transpose preserving rectangular shapes without mutating the original input array.',
+      'Built configurable sequence padding and truncation for variable-length token ID sequences.',
+    ],
+    stack: [
+      { group: 'Core', items: ['Python', 'NumPy'] },
+      { group: 'Topics', items: ['Logistic Regression', 'Vectorized Activations', 'Linear Algebra', 'Sequence Padding'] },
+    ],
+    tags: ['Python', 'NumPy', 'Machine Learning', 'Math'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/tensortonic-thumbnail.jpg',
+      alt: 'TensorTonic minimal mathematical visualization of sigmoid, matrix transpose, loss curve, and sequence padding',
+    },
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/kirat11X/TensorTonic-Solutions',
+        kind: 'github',
+      },
+      {
+        label: 'TensorTonic Profile',
+        href: 'https://www.tensortonic.com/profile/kritansh_11_sss',
+        kind: 'other',
+      },
+    ],
+    status: 'in-progress',
+    year: '2026',
+    order: 15,
+    sourceNote:
+      'From the kirat11X/TensorTonic-Solutions README (December 2026).',
+  },
+  {
     slug: 'campus-vehicle-security',
     discipline: 'engineering',
     category: 'software',
@@ -43,21 +342,29 @@ export const engineeringProjects: EngineeringProject[] = [
     ],
     stack: [
       { group: 'Backend', items: ['Python', 'FastAPI', 'SQLAlchemy 2', 'Pydantic v2', 'Alembic'] },
-      { group: 'Data & messaging', items: ['PostgreSQL 16', 'Mosquitto (MQTT)', 'n8n'] },
-      { group: 'Vision & OCR', items: ['Frigate NVR', 'RapidOCR', 'Tesseract'] },
+      { group: 'Data & messaging', items: ['PostgreSQL 16', 'Mosquitto (MQTT)', 'n8n', 'Telegram Bot API'] },
+      { group: 'Vision, OCR & LLM', items: ['Frigate NVR 0.18 (VAAPI)', 'RapidOCR', 'Tesseract', 'Ollama (Qwen3 4B)'] },
       { group: 'Console', items: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'TanStack Query', 'Capacitor'] },
-      { group: 'Infrastructure', items: ['Docker Compose'] },
+      { group: 'Infrastructure', items: ['Docker Compose', 'Turnkey start.sh'] },
     ],
-    tags: ['Python', 'FastAPI', 'PostgreSQL', 'MQTT', 'Frigate', 'OCR', 'React', 'Capacitor'],
+    tags: ['Python', 'FastAPI', 'PostgreSQL', 'MQTT', 'Frigate', 'OCR', 'Ollama', 'React', 'Capacitor'],
     results: [
-      'Phase test suites pass as recorded in the project docs: models 11/11, vehicle API 15/15, gate observations 20/20, MQTT ingestion worker 20/20 plus a live-broker run, movement logging 14/14, delivery screening 11/11, console API 7/7.',
+      'Automated pytest suite expanded to 138+ tests alongside a turnkey ./start.sh launcher for Docker infrastructure, migrations, Ollama, backend, and frontend.',
+      'Delivery screening upgraded with Ollama (qwen3:4b-instruct) plus a 26,172+ deliverables master CSV and a Telegram resident onboarding & invoice intake bot.',
       'The end-to-end integration test passes for all three flows: camera → MQTT → API → database, invoice → OCR → database, and webhook → n8n → API.',
+    ],
+    links: [
+      {
+        label: 'Source on GitHub (CVS-ACS)',
+        href: 'https://github.com/kirat11X/CVS-ACS--Campus-Vehicle-Security-Access-Control-System',
+        kind: 'github',
+      },
     ],
     status: 'in-progress',
     year: '2026',
     order: 7,
     sourceNote:
-      'From the honours project README, architecture notes, context.md and setup report. Tests use generated and demo data; real gate footage and real invoice photos have not yet been evaluated.',
+      'From the CVS-ACS repository README, architecture notes, context.md and setup report (December 2026).',
   },
   {
     slug: 'voice-clone-detection',
@@ -315,21 +622,80 @@ export const engineeringProjects: EngineeringProject[] = [
     ],
     stack: [
       { group: 'Storage core', items: ['Java 21', 'Maven', 'JUnit 5'] },
-      { group: 'Decoding & evidence', items: ['Python', 'PyYAML', 'pytest'] },
+      { group: 'Decoding & evidence', items: ['Python 3.11+', 'PyYAML', 'pytest'] },
+      { group: 'RAG & synthesis', items: ['Ollama / Qwen3', 'BM25S', 'all-MiniLM-L6-v2', 'Streamlit'] },
     ],
-    tags: ['Java', 'Python', 'Maven', 'JUnit', 'pytest', 'PyYAML', 'CRC-32C'],
+    tags: ['Java', 'Python', 'RAG', 'Ollama', 'Streamlit', 'CRC-32C', 'JUnit', 'pytest'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/fss-thumbnail.png',
+      alt: 'Failure Synthesis System live BlockStore and dual-tab Streamlit RCA dashboard',
+    },
+    gallery: [
+      {
+        kind: 'image',
+        src: '/engineering/fss-thumbnail.png',
+        alt: 'FSS live BlockStore and Streamlit RCA interface',
+        caption: 'Live BlockStore ingestion and dual-tab Streamlit root-cause analysis UI.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/fss-architecture.png',
+        alt: 'FSS system architecture diagram',
+        caption: 'End-to-end system architecture connecting Java 21 core, IPC, decoder, and RAG.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/fss-pipeline.png',
+        alt: 'FSS pipeline workflow diagram',
+        caption: 'Deterministic decoding, manual retrieval, and citation-audited synthesis pipeline.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/fss-hypothesis.png',
+        alt: 'FSS grounded hypothesis output separating observed facts from inferences',
+        caption: 'Grounded hypothesis output separating observed facts from inferences.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/fss-confusion-matrix.png',
+        alt: 'FSS evaluation confusion matrix',
+        caption: 'Evaluation confusion matrix across multi-domain failure scenarios.',
+      },
+    ],
     results: [
       'Crash harness: 60 of 60 SIGKILL-under-load runs recovered with 0 acknowledged events lost and 0 corrupt or out-of-sequence records (1,951,696 acknowledged events).',
       'Truncation at every one of 327,681 byte offsets recovered exactly the expected per-source prefix; 64,816 bit-flip trials returned 0 corrupted records.',
       '171 Python tests (including fuzzing with 20,000 random payloads) and 73 Java tests pass; all 6 golden fixtures decode exactly to the expected output.',
     ],
     team: 'Four-member student team (CSE minor project)',
-    links: [{ label: 'Source on GitHub', href: 'https://github.com/kirat11X/Failure-Synthesis-System', kind: 'github' }],
+    links: [
+      {
+        label: 'Source on GitHub (Full FSS)',
+        href: 'https://github.com/kirat11X/FSS-Failure-Synthesis-System-',
+        kind: 'github',
+      },
+      {
+        label: 'Technical Walkthrough Video',
+        href: 'https://github.com/kirat11X/FSS-Failure-Synthesis-System-/raw/main/FSS_Project_Technical_Walkthrough.mp4',
+        kind: 'video',
+      },
+      {
+        label: 'Project Report (PDF)',
+        href: 'https://github.com/kirat11X/FSS-Failure-Synthesis-System-/raw/main/FSS_Minor_Project_Report.pdf',
+        kind: 'paper',
+      },
+      {
+        label: 'Original Core Repo',
+        href: 'https://github.com/kirat11X/Failure-Synthesis-System',
+        kind: 'github',
+      },
+    ],
     status: 'prototype',
     year: '2026',
     order: 10,
     sourceNote:
-      'From the repository’s README, RESULTS.md and FSS_PROJECT.md (October 2026). Durability is verified for process crashes only; OS crashes and power loss were not tested.',
+      'From kirat11X/FSS-Failure-Synthesis-System- and kirat11X/Failure-Synthesis-System (December 2026). Durability is verified for process crashes only; OS crashes and power loss were not tested.',
   },
   {
     slug: 'business-entity-resolution',
@@ -452,7 +818,6 @@ export const engineeringProjects: EngineeringProject[] = [
       { label: 'Source on GitHub', href: 'https://github.com/kirat11X/movies_streaming_personal_stream', kind: 'github' },
     ],
     year: '2026',
-    featured: true,
     order: 5,
     sourceNote: 'From the public repository’s README and commit history (2026).',
   },
@@ -502,7 +867,6 @@ export const engineeringProjects: EngineeringProject[] = [
     ],
     status: 'prototype',
     year: '2025',
-    featured: true,
     order: 4,
     sourceNote:
       'From the public repository’s README, file listing and commit history (December 2025).',
@@ -563,18 +927,69 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Backend & Frontend', items: ['FastAPI', 'React', 'Python', 'TypeScript'] },
     ],
     tags: ['FastAPI', 'React', 'NLP', 'LLMs', 'NetworkX', 'SentenceTransformers', 'Python', 'PDF Parsing'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/skillforge-thumbnail.png',
+      alt: 'SkillForge AI skill gap overview and analysis dashboard',
+    },
+    gallery: [
+      {
+        kind: 'image',
+        src: '/engineering/skillforge-onboarding.png',
+        alt: 'SkillForge AI onboarding input screen',
+        caption: 'Resume and target role onboarding screen.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/skillforge-thumbnail.png',
+        alt: 'SkillForge AI gap analysis overview',
+        caption: 'Weighted skill gap overview and deficiency prioritization.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/skillforge-dag.png',
+        alt: 'SkillForge AI NetworkX DAG roadmap optimizer',
+        caption: 'Dependency-aware NetworkX DAG learning roadmap optimizer.',
+      },
+      {
+        kind: 'image',
+        src: '/engineering/skillforge-growth.png',
+        alt: 'SkillForge AI growth and interview prep view',
+        caption: 'Role growth plan and preparation tracker.',
+      },
+    ],
     links: [
       {
         label: 'Source on GitHub',
         href: 'https://github.com/kirat11X/SkillForge-AI---AI-Adaptive-ONboarding-Engine',
         kind: 'github',
       },
+      {
+        label: 'Demo Video (Overview)',
+        href: 'https://github.com/kirat11X/SkillForge-AI---AI-Adaptive-ONboarding-Engine/raw/main/demo/skillforgeAI.mp4',
+        kind: 'video',
+      },
+      {
+        label: 'Tech Stack Deep Dive Video',
+        href: 'https://github.com/kirat11X/SkillForge-AI---AI-Adaptive-ONboarding-Engine/raw/main/demo/reel_06_tech_stack_deep_dive.mp4',
+        kind: 'video',
+      },
+      {
+        label: 'Download Android APK (v1.0.0)',
+        href: 'https://github.com/kirat11X/SkillForge-AI---AI-Adaptive-ONboarding-Engine/releases/download/v1.0.0/SkillForge-AI-UI-debug.apk',
+        kind: 'other',
+      },
+      {
+        label: 'Release Scripts (v1.0.0)',
+        href: 'https://github.com/kirat11X/SkillForge-AI---AI-Adaptive-ONboarding-Engine/releases/tag/v1.0.0',
+        kind: 'other',
+      },
     ],
     status: 'prototype',
     year: '2026',
     featured: true,
     order: 3,
-    sourceNote: 'From the SkillForge AI technical architecture and repository (March 2026).',
+    sourceNote: 'From the SkillForge AI technical architecture, demo archive, and v1.0.0 GitHub Release (December 2026).',
   },
   {
     slug: 'intelligent-data-extraction-pecathon',
@@ -703,7 +1118,6 @@ export const engineeringProjects: EngineeringProject[] = [
     ],
     status: 'competition',
     year: '2026',
-    featured: true,
     order: 6,
     sourceNote: 'From the Amex Campus Challenge 2026 project repository, competition submission, and live Vercel deployment.',
   },

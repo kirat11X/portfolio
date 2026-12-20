@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn';
 import { useReducedMotion } from '@/lib/motion';
 import { paths } from '@/lib/routes';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { useFoldChoreography } from '@/components/effects/useFoldChoreography';
 import { BlockSection } from './resume/BlockSection';
 import { KineticScrambleHeading, type KineticSide } from './resume/KineticScrambleHeading';
 import { SectionNav, type ResumeNavSection } from './resume/SectionNav';
@@ -130,6 +131,7 @@ export default function ContactPage() {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const floodRef = useRef<HTMLDivElement>(null);
+  useFoldChoreography(stageRef, reducedMotion);
   const copyTimerRef = useRef<number | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -192,6 +194,9 @@ export default function ContactPage() {
 
   return (
     <div className="resume-scope pb-24 sm:pb-28 print:pb-0">
+      <div aria-hidden="true" className="fold-progress-rail print:hidden">
+        <div className="fold-progress-rail__bar" />
+      </div>
       {/* ── Hero horizon stage (mirrors /resume atmospheric wash + sun) ───── */}
       <header className="resume-hero-stage -mt-(--nav-h) pb-8 pt-[calc(var(--nav-h)+2rem)] sm:pb-10 sm:pt-[calc(var(--nav-h)+2.75rem)] print:mt-0 print:pb-4 print:pt-0">
         <div aria-hidden="true" className="resume-hero-backdrop print:hidden">
