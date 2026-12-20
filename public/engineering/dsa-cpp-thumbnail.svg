@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#07080e" />
+    </radialGradient>
+    <radialGradient id="cyanHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3ee0ff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#3ee0ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="violetHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b48cff" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#b48cff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="16" cy="16" r="1.2" fill="#2a3048" opacity="0.65" />
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bgGlow)" />
+  <rect width="1280" height="720" fill="url(#dots)" />
+  <circle cx="430" cy="340" r="260" fill="url(#cyanHalo)" />
+  <circle cx="940" cy="390" r="240" fill="url(#violetHalo)" />
+
+  <!-- Top left card: Binary Search Tree -->
+  <rect x="76" y="76" width="530" height="270" rx="18" fill="#0b0d16" fill-opacity="0.88" stroke="#1e2335" stroke-width="1.5" />
+  <text x="108" y="114" fill="#737a92" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2.4">BINARY SEARCH TREE · O(LOG N)</text>
+  <g stroke="#2a3048" stroke-width="2">
+    <line x1="340" y1="158" x2="225" y2="218" />
+    <line x1="340" y1="158" x2="455" y2="218" stroke="#3ee0ff" stroke-width="2.5" />
+    <line x1="225" y1="218" x2="160" y2="286" />
+    <line x1="225" y1="218" x2="288" y2="286" />
+    <line x1="455" y1="218" x2="395" y2="286" stroke="#3ee0ff" stroke-width="2.5" />
+    <line x1="455" y1="218" x2="520" y2="286" />
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="14" text-anchor="middle" dominant-baseline="central">
+    <circle cx="340" cy="158" r="22" fill="#10131f" stroke="#3ee0ff" stroke-width="2.2" />
+    <text x="340" y="158" fill="#f2f4f8">42</text>
+    <circle cx="225" cy="218" r="20" fill="#10131f" stroke="#2a3048" stroke-width="1.8" />
+    <text x="225" y="218" fill="#a9aec0">19</text>
+    <circle cx="455" cy="218" r="20" fill="#10131f" stroke="#3ee0ff" stroke-width="2.2" />
+    <text x="455" y="218" fill="#f2f4f8">68</text>
+    <circle cx="160" cy="286" r="18" fill="#10131f" stroke="#2a3048" stroke-width="1.6" />
+    <text x="160" y="286" fill="#737a92">07</text>
+    <circle cx="288" cy="286" r="18" fill="#10131f" stroke="#2a3048" stroke-width="1.6" />
+    <text x="288" y="286" fill="#737a92">31</text>
+    <circle cx="395" cy="286" r="18" fill="#142834" stroke="#3ee0ff" stroke-width="2.4" />
+    <text x="395" y="286" fill="#3ee0ff">54</text>
+    <circle cx="520" cy="286" r="18" fill="#10131f" stroke="#2a3048" stroke-width="1.6" />
+    <text x="520" y="286" fill="#737a92">91</text>
+  </g>
+
+  <!-- Bottom left card: Weighted Graph / Shortest Path -->
+  <rect x="76" y="374" width="530" height="270" rx="18" fill="#0b0d16" fill-opacity="0.88" stroke="#1e2335" stroke-width="1.5" />
+  <text x="108" y="412" fill="#737a92" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2.4">DIJKSTRA SHORTEST PATH · GRAPH</text>
+  <g stroke="#2a3048" stroke-width="2">
+    <line x1="145" y1="525" x2="265" y2="462" stroke="#3ee0ff" stroke-width="3" />
+    <line x1="145" y1="525" x2="265" y2="590" />
+    <line x1="265" y1="462" x2="265" y2="590" />
+    <line x1="265" y1="462" x2="405" y2="505" stroke="#3ee0ff" stroke-width="3" />
+    <line x1="265" y1="590" x2="405" y2="505" />
+    <line x1="265" y1="590" x2="520" y2="570" />
+    <line x1="405" y1="505" x2="520" y2="465" stroke="#3ee0ff" stroke-width="3" />
+    <line x1="405" y1="505" x2="520" y2="570" />
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="12" fill="#3ee0ff" text-anchor="middle">
+    <text x="195" y="482">3</text>
+    <text x="342" y="472">2</text>
+    <text x="462" y="472">4</text>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="13" text-anchor="middle" dominant-baseline="central">
+    <circle cx="145" cy="525" r="20" fill="#142834" stroke="#3ee0ff" stroke-width="2.4" />
+    <text x="145" y="525" fill="#3ee0ff">S</text>
+    <circle cx="265" cy="462" r="18" fill="#10131f" stroke="#3ee0ff" stroke-width="2.2" />
+    <text x="265" y="462" fill="#f2f4f8">A</text>
+    <circle cx="265" cy="590" r="18" fill="#10131f" stroke="#2a3048" stroke-width="1.8" />
+    <text x="265" y="590" fill="#737a92">B</text>
+    <circle cx="405" cy="505" r="18" fill="#10131f" stroke="#3ee0ff" stroke-width="2.2" />
+    <text x="405" y="505" fill="#f2f4f8">C</text>
+    <circle cx="520" cy="465" r="20" fill="#142834" stroke="#3ee0ff" stroke-width="2.4" />
+    <text x="520" y="465" fill="#3ee0ff">T</text>
+    <circle cx="520" cy="570" r="18" fill="#10131f" stroke="#2a3048" stroke-width="1.8" />
+    <text x="520" y="570" fill="#737a92">D</text>
+  </g>
+
+  <!-- Right card: Dynamic Programming Matrix -->
+  <rect x="634" y="76" width="570" height="568" rx="18" fill="#0b0d16" fill-opacity="0.88" stroke="#1e2335" stroke-width="1.5" />
+  <text x="668" y="114" fill="#737a92" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2.4">DYNAMIC PROGRAMMING · STATE TABLE</text>
+  <text x="668" y="142" fill="#b48cff" font-family="ui-monospace, monospace" font-size="12">dp[i][j] = min(dp[i-1][j], dp[i][j-1]) + w(i,j)</text>
+
+  <g transform="translate(684, 182)">
+    <!-- 6x6 subtle matrix heatmap -->
+    <rect x="0" y="0" width="74" height="62" rx="8" fill="#132b38" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="82" y="0" width="74" height="62" rx="8" fill="#10131f" stroke="#1e2335" />
+    <rect x="164" y="0" width="74" height="62" rx="8" fill="#10131f" stroke="#1e2335" />
+    <rect x="246" y="0" width="74" height="62" rx="8" fill="#141828" stroke="#1e2335" />
+    <rect x="328" y="0" width="74" height="62" rx="8" fill="#171b2d" stroke="#1e2335" />
+    <rect x="410" y="0" width="74" height="62" rx="8" fill="#1a1e33" stroke="#1e2335" />
+
+    <rect x="0" y="70" width="74" height="62" rx="8" fill="#112432" stroke="#1e2335" />
+    <rect x="82" y="70" width="74" height="62" rx="8" fill="#132b38" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="164" y="70" width="74" height="62" rx="8" fill="#1d1834" stroke="#b48cff" stroke-opacity="0.45" />
+    <rect x="246" y="70" width="74" height="62" rx="8" fill="#171b2d" stroke="#1e2335" />
+    <rect x="328" y="70" width="74" height="62" rx="8" fill="#1a1e33" stroke="#1e2335" />
+    <rect x="410" y="70" width="74" height="62" rx="8" fill="#211b3b" stroke="#1e2335" />
+
+    <rect x="0" y="140" width="74" height="62" rx="8" fill="#10131f" stroke="#1e2335" />
+    <rect x="82" y="140" width="74" height="62" rx="8" fill="#152b39" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="164" y="140" width="74" height="62" rx="8" fill="#152b39" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="246" y="140" width="74" height="62" rx="8" fill="#211b3b" stroke="#b48cff" stroke-opacity="0.55" />
+    <rect x="328" y="140" width="74" height="62" rx="8" fill="#1d1834" stroke="#1e2335" />
+    <rect x="410" y="140" width="74" height="62" rx="8" fill="#261f46" stroke="#1e2335" />
+
+    <rect x="0" y="210" width="74" height="62" rx="8" fill="#10131f" stroke="#1e2335" />
+    <rect x="82" y="210" width="74" height="62" rx="8" fill="#171b2d" stroke="#1e2335" />
+    <rect x="164" y="210" width="74" height="62" rx="8" fill="#152b39" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="246" y="210" width="74" height="62" rx="8" fill="#152b39" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="328" y="210" width="74" height="62" rx="8" fill="#261f46" stroke="#b48cff" stroke-opacity="0.6" />
+    <rect x="410" y="210" width="74" height="62" rx="8" fill="#231c41" stroke="#1e2335" />
+
+    <rect x="0" y="280" width="74" height="62" rx="8" fill="#141828" stroke="#1e2335" />
+    <rect x="82" y="280" width="74" height="62" rx="8" fill="#1a1e33" stroke="#1e2335" />
+    <rect x="164" y="280" width="74" height="62" rx="8" fill="#211b3b" stroke="#1e2335" />
+    <rect x="246" y="280" width="74" height="62" rx="8" fill="#152b39" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="328" y="280" width="74" height="62" rx="8" fill="#152b39" stroke="#3ee0ff" stroke-width="1.6" />
+    <rect x="410" y="280" width="74" height="62" rx="8" fill="#163444" stroke="#3ee0ff" stroke-width="2.2" />
+
+    <g font-family="ui-monospace, monospace" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#737a92">
+      <text x="37" y="31" fill="#3ee0ff">0</text><text x="119" y="31">2</text><text x="201" y="31">5</text><text x="283" y="31">7</text><text x="365" y="31">8</text><text x="447" y="31">9</text>
+      <text x="37" y="101">1</text><text x="119" y="101" fill="#3ee0ff">1</text><text x="201" y="101" fill="#b48cff">3</text><text x="283" y="101">6</text><text x="365" y="101">7</text><text x="447" y="101">8</text>
+      <text x="37" y="171">4</text><text x="119" y="171" fill="#3ee0ff">2</text><text x="201" y="171" fill="#3ee0ff">4</text><text x="283" y="171" fill="#b48cff">5</text><text x="365" y="171">6</text><text x="447" y="171">8</text>
+      <text x="37" y="241">6</text><text x="119" y="241">5</text><text x="201" y="241" fill="#3ee0ff">5</text><text x="283" y="241" fill="#3ee0ff">6</text><text x="365" y="241" fill="#b48cff">7</text><text x="447" y="241">9</text>
+      <text x="37" y="311">7</text><text x="119" y="311">8</text><text x="201" y="311">7</text><text x="283" y="311" fill="#3ee0ff">7</text><text x="365" y="311" fill="#3ee0ff">8</text><text x="447" y="311" fill="#f2f4f8">9</text>
+    </g>
+  </g>
+
+  <g transform="translate(684, 578)" font-family="ui-monospace, monospace" font-size="12" fill="#a9aec0">
+    <rect x="0" y="0" width="110" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="55" y="18" text-anchor="middle" fill="#3ee0ff">C++17 / STL</text>
+    <rect x="122" y="0" width="96" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="170" y="18" text-anchor="middle">ARRAYS</text>
+    <rect x="230" y="0" width="96" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="278" y="18" text-anchor="middle">GRAPHS</text>
+    <rect x="338" y="0" width="146" height="28" rx="14" fill="#10131f" stroke="#2a3048" />
+    <text x="411" y="18" text-anchor="middle" fill="#b48cff">DYNAMIC PROG</text>
+  </g>
+</svg>

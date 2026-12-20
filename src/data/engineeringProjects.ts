@@ -348,6 +348,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Infrastructure', items: ['Docker Compose', 'Turnkey start.sh'] },
     ],
     tags: ['Python', 'FastAPI', 'PostgreSQL', 'MQTT', 'Frigate', 'OCR', 'Ollama', 'React', 'Capacitor'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/cvs-acs-thumbnail.jpg',
+      alt: 'Campus Vehicle Security & Access-Control System dashboard with 3-gate map and OCR screening checklist',
+    },
     results: [
       'Automated pytest suite expanded to 138+ tests alongside a turnkey ./start.sh launcher for Docker infrastructure, migrations, Ollama, backend, and frontend.',
       'Delivery screening upgraded with Ollama (qwen3:4b-instruct) plus a 26,172+ deliverables master CSV and a Telegram resident onboarding & invoice intake bot.',
@@ -399,6 +404,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Dashboard', items: ['React', 'Vite', 'Tailwind CSS'] },
     ],
     tags: ['PyTorch', 'AASIST', 'Silero VAD', 'CatBoost', 'scikit-learn', 'Whisper', 'FastAPI', 'React'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/voice-clone-thumbnail.jpg',
+      alt: 'Real-time voice-cloning detection spectrogram comparing authentic speech and synthetic anomaly markers',
+    },
     results: [
       'Domain fine-tuning raised AASIST accuracy from 88.48% to 99.85% and cut the equal error rate from 14.54% to 0.00% on the same 1,996-clip held-out test split.',
       'After adding multi-generator synthetic speech: 99.80% accuracy (2,507 of 2,512 clips) and 0.16% EER on the held-out multi-generator test split.',
@@ -449,6 +459,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Tooling', items: ['Streamlit', 'ONNX', 'OpenVINO', 'pytest'] },
     ],
     tags: ['PyTorch', 'YOLO11', 'ByteTrack', 'OCR', 'QLoRA', 'Qwen3', 'Streamlit', 'OpenVINO'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/indian-anpr-thumbnail.jpg',
+      alt: 'Indian number-plate recognition research track annotation studio with bounding boxes and review queue',
+    },
     results: [
       'Plate detector trained on 1,716 images from 11 licence-cleared Indian sources: test mAP50 0.824 and recall 0.796 (118 held-out images, 142 plates, evaluated once), against 0.554 and 0.567 for the earlier baseline detector.',
       'Invoice item classifier (Qwen3-1.7B + QLoRA): 0.841 accuracy (95% CI 0.746–0.921) on a 63-item synthetic test set, against 0.365 for a lexical baseline and 0.333 zero-shot.',
@@ -586,6 +601,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Apps & Backend', items: ['React', 'FastAPI', 'MongoDB', 'Firebase', 'Streamlit'] },
     ],
     tags: ['React', 'FastAPI', 'MongoDB', 'Firebase', 'YOLO', 'RAG', 'RTMPose', 'OpenCV', 'PyTorch'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/growplay-thumbnail.jpg',
+      alt: 'GrowPlay AI table tennis coaching visualization with isometric table, ball trajectory arc, and bounce heatmap',
+    },
     status: 'prototype',
     year: '2026',
     order: 20,
@@ -730,6 +750,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Compute', items: ['AWS EC2'] },
     ],
     tags: ['Python', 'pandas', 'scikit-learn', 'LightGBM', 'XGBoost', 'RapidFuzz', 'AWS EC2'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/entity-resolution-thumbnail.jpg',
+      alt: 'Business entity resolution graph diagram converging duplicate source records into canonical entities',
+    },
     results: [
       'Validation macro F0.5 of 0.7420 for the hybrid pipeline, against 0.7383 for a TF-IDF cosine baseline with exclusive assignment and 0.7357 for the gradient-boosted classifier alone.',
     ],
@@ -773,6 +798,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Video', items: ['FFmpeg', 'Python'] },
     ],
     tags: ['Python', 'YOLO', 'OpenCV', 'ByteTrack', 'DeepSORT', 'EasyOCR', 'PaddleOCR', 'FFmpeg'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/dashcam-anpr-thumbnail.jpg',
+      alt: 'Dashcam number-plate recognition night highway frame with bounding boxes and zoomed plate crop inset',
+    },
     links: [
       {
         label: 'Source on GitHub',
@@ -814,6 +844,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'AI & tooling', items: ['Gemini', 'LangChainGo', 'Postman'] },
     ],
     tags: ['React', 'Go', 'Gin', 'MongoDB', 'LangChainGo', 'Gemini', 'JWT', 'Vite'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/personal-stream-web-thumbnail.jpg',
+      alt: 'Personal Stream dark-mode movie streaming web app interface with hero banner and poster row',
+    },
     links: [
       { label: 'Source on GitHub', href: 'https://github.com/kirat11X/movies_streaming_personal_stream', kind: 'github' },
     ],
@@ -853,6 +888,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Video', items: ['FFmpeg', 'yt-dlp', 'Python'] },
     ],
     tags: ['Python', 'faster-whisper', 'librosa', 'OpenCV', 'MediaPipe', 'sentence-transformers', 'FFmpeg', 'yt-dlp'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/video-clipper-thumbnail.jpg',
+      alt: 'Automatic short-form video generator workspace showing 16:9 to 9:16 crop and waveform timeline',
+    },
     links: [
       {
         label: 'Source on GitHub',
@@ -886,6 +926,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'Tooling', items: ['g++'] },
     ],
     tags: ['C++17', 'STL', 'g++', 'DSA', 'Competitive Programming'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/dsa-cpp-thumbnail.svg',
+      alt: 'Data Structures & Algorithms in C++ visual showing binary search tree, Dijkstra shortest path, and DP matrix',
+    },
     links: [
       {
         label: 'Codolio Profile',
@@ -1021,6 +1066,11 @@ export const engineeringProjects: EngineeringProject[] = [
       { group: 'RAG & Retrieval', items: ['LangChain', 'FAISS', 'Python', 'RAG'] },
     ],
     tags: ['Computer Vision', 'Document AI', 'YOLO', 'OCR', 'RAG', 'LangChain', 'FAISS', 'Python'],
+    cover: {
+      kind: 'image',
+      src: '/engineering/pecathon-extraction-thumbnail.jpg',
+      alt: 'Intelligent data extraction pipeline linking PDF financial tables with OCR bounding boxes to structured JSON',
+    },
     results: [
       'Secured 1st place among 50+ competing teams at PECathon 2025 (PECFEST inter-college hackathon).',
       'Achieved 90%+ table and chart detection accuracy through layout segmentation and preprocessing.',
