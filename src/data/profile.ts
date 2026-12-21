@@ -15,9 +15,9 @@ export const profileData: ProfileData = {
   title: 'Software Engineer & Machine Learning Builder',
   tagline: 'Computer vision, machine learning systems, and full-stack engineering.',
   bio: [
-    'I’m a Computer Science and Engineering undergraduate at Punjab Engineering College (PEC), Chandigarh, working across computer vision, deep learning, full-stack systems engineering, and creative direction.',
-    'I have built high-speed projectile tracking pipelines at TBRL (DRDO), developed backend services at Zimo One, and created AI platforms spanning sports analytics, document intelligence, and multimodal generative tools.',
-    'On the creative side, I lead visual media and design across PEC clubs and festivals — spanning aftermovies, Instagram reels, UI/UX concepts, graphic posts, brochures, PPT decks, and printed campus collaterals (this site highlights representative samples from a much larger body of work). Outside tech and design, I am an active competitive programmer (CodeChef 1568, Codeforces 1329, LeetCode 1612) and a state gold medalist in table tennis.',
+    'I’m a Computer Science and Engineering undergraduate at Punjab Engineering College (PEC), Chandigarh, working across deep learning, computer vision pipelines, and end-to-end software development. Away from the terminal, I’m a competitive table tennis player and creative enthusiast exploring editing and visual interfaces.',
+    'At TBRL (DRDO), I engineered high-speed projectile tracking and computer vision pipelines built to operate under strict latency and offline constraints. Alongside defense research, I build end-to-end AI and software platforms — spanning monocular sports analytics, document intelligence, multimodal generative tools, and production backend services (including work at Zimo One).',
+    'Beyond core systems, I stay sharp through competitive programming (CodeChef 1568, Codeforces 1329, LeetCode 1612) and competitive table tennis as a state gold medalist. On the side, I explore video editing, aftermovies, and visual interface design across PEC clubs and festivals.',
   ],
   status: 'Computer Science & Engineering Student at Punjab Engineering College',
   location: 'Chandigarh, India',
@@ -91,7 +91,7 @@ export const profileData: ProfileData = {
   skillGroups: [
     {
       category: 'Languages',
-      items: ['Python', 'C++', 'Go', 'JavaScript', 'SQL'],
+      items: ['Python', 'C++', 'Go', 'Rust', 'JavaScript', 'SQL'],
     },
     {
       category: 'Machine learning & AI',
@@ -109,6 +109,8 @@ export const profileData: ProfileData = {
     {
       category: 'Frameworks & libraries',
       items: [
+        'PyTorch',
+        'Capacitor',
         'FastAPI',
         'React',
         'Gin',
@@ -145,10 +147,7 @@ export const profileData: ProfileData = {
       category: 'Data & product',
       items: [
         'Data Analytics',
-        'Pandas',
-        'NumPy',
         'BigQuery',
-        'MongoDB',
         'Data Pipelines',
         'Competitive Analysis',
         'Risk Management',
@@ -159,6 +158,11 @@ export const profileData: ProfileData = {
     {
       category: 'Visual & design',
       items: [
+        'Adobe Suite',
+        'Figma',
+        'Canva',
+        'DaVinci Resolve',
+        'Blender',
         'Video editing & aftermovies',
         'Instagram reels',
         'UI / UX design',
@@ -219,7 +223,7 @@ export const profileData: ProfileData = {
     'Computer Hardware (GPUs & CPUs)',
     'Table Tennis',
     'Video Editing & Cinematography',
-    'UI/UX, Graphic Posts & Print Design',
+    'UI/UX & Visual Interfaces',
   ],
   achievements: [
     'Winner, PECathon 2025 — Open-to-all inter-college hackathon conducted during PECFEST with 50+ teams.',

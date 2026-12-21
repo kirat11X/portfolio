@@ -16,7 +16,6 @@ interface AboutHeroProps {
 }
 
 const HERO_ENG_COUNT = getProjects('engineering').filter((p) => !p.placeholder).length;
-const HERO_CRE_COUNT = getProjects('creative').filter((p) => !p.placeholder).length;
 
 export function AboutHero({ onJumpToStudio, onReplayBuild }: AboutHeroProps) {
   const reducedMotion = useReducedMotion();
@@ -33,14 +32,14 @@ export function AboutHero({ onJumpToStudio, onReplayBuild }: AboutHeroProps) {
   const intro = bio[0] ?? '';
   const headingWords = ['Hey,', 'I’m', ...name.trim().split(/\s+/)];
 
-  const stats = [
-    { value: '8.82', label: 'CGPA / 10\nB.Tech CSE · PEC', tone: 'eng' as const },
+  const stats: ReadonlyArray<{ value: string; label: string; tone: 'eng' | 'cre' | 'neutral' }> = [
+    { value: '8.82', label: 'CGPA / 10\nB.Tech CSE · PEC', tone: 'eng' },
     {
-      value: `${HERO_ENG_COUNT}+${HERO_CRE_COUNT}`,
-      label: 'Shipped Systems\n& Creative Works',
-      tone: 'cre' as const,
+      value: `${HERO_ENG_COUNT}`,
+      label: 'Shipped Systems',
+      tone: 'eng',
     },
-    { value: 'GOLD', label: 'State Table Tennis\nGovernor Awardee', tone: 'neutral' as const },
+    { value: 'GOLD', label: 'State Table Tennis\nGovernor Awardee', tone: 'neutral' },
   ];
 
   return (
@@ -100,8 +99,8 @@ export function AboutHero({ onJumpToStudio, onReplayBuild }: AboutHeroProps) {
               style={{ '--d': 1 } as CSSProperties}
               className="about-rise mt-6 max-w-2xl text-xl leading-[1.45] tracking-[-0.012em] text-fg sm:text-[1.42rem]"
             >
-              I build <span className="font-medium text-eng">real-time computer vision &amp; ML systems</span> — and
-              direct <span className="font-medium text-cre">films, interfaces &amp; visual identities</span>.
+              I build <span className="font-medium text-eng">real-time computer vision, ML &amp; full-stack systems</span> — engineering{' '}
+              <span className="font-medium text-cre">scalable software</span> from the ground up.
             </p>
 
             {intro && (
@@ -153,7 +152,7 @@ export function AboutHero({ onJumpToStudio, onReplayBuild }: AboutHeroProps) {
               <div className="grid grid-cols-[minmax(0,1fr)_8.75rem] items-end gap-3 border-b border-[var(--ab-hair)] pb-4 sm:grid-cols-[minmax(0,1fr)_10.5rem]">
                 <div className="min-w-0 pb-2">
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-eng">
-                    The Builder &amp; Storyteller
+                    AI, CV &amp; Software Engineer
                   </p>
                   <p className="mt-1.5 font-display text-lg font-semibold tracking-[-0.02em] text-fg sm:text-xl">
                     {name}

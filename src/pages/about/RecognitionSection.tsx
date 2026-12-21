@@ -1,9 +1,8 @@
 import type { CSSProperties } from 'react';
-import { ArrowUpRight, Award, Eye } from 'lucide-react';
+import { ArrowUpRight, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { KineticScrambleHeading } from '@/pages/resume/KineticScrambleHeading';
-import { RECOGNITION_GALLERY } from './aboutMedia';
 
 interface RecognitionRow {
   num: string;
@@ -37,7 +36,7 @@ const ROWS: RecognitionRow[] = [
     tone: 'eng',
     caseStudyTo: '/engineering/intelligent-data-extraction-pecathon',
     caseStudyLabel: 'Case study',
-    galleryIndex: 2,
+    galleryIndex: 1,
   },
   {
     num: '03',
@@ -47,7 +46,7 @@ const ROWS: RecognitionRow[] = [
     tone: 'cre',
     caseStudyTo: '/creative/udaan-2025-championship-flex',
     caseStudyLabel: 'Sports work',
-    galleryIndex: 3,
+    galleryIndex: 2,
   },
   {
     num: '04',
@@ -55,8 +54,8 @@ const ROWS: RecognitionRow[] = [
     title: 'Competitive Programming',
     detail: 'Active across algorithmic contests: LeetCode 1612 · CodeChef 1568 · Codeforces 1329.',
     tone: 'neutral',
-    externalHref: 'https://leetcode.com/u/kirat11X',
-    externalLabel: 'LeetCode profile',
+    externalHref: 'https://codolio.com/profile/kiratt',
+    externalLabel: 'Coding profile',
   },
 ];
 
@@ -90,33 +89,6 @@ export function RecognitionSection({ onOpenGallery }: RecognitionSectionProps) {
               From national data-product leaderboards and 24-hour college hackathons to state table tennis courts —
               every discipline sharpens how I handle pressure and execution.
             </p>
-
-            {/* Laurel-flanked Verified Counter */}
-            <div className="about-feature-card about-reticle mt-6 p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-eng/35 bg-eng/10 text-eng">
-                    <Award className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-subtle">
-                      Code · Product · Athletics
-                    </p>
-                    <p className="mt-0.5 font-display text-base font-semibold text-fg">
-                      4 verified milestones
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenGallery(0)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ab-hair-strong)] bg-[var(--ab-surface-sunk)] px-3.5 font-mono text-[11px] text-fg-muted transition-colors hover:border-eng/45 hover:text-eng"
-                >
-                  <Eye className="h-3.5 w-3.5 text-eng" aria-hidden="true" />
-                  <span>Visuals ({RECOGNITION_GALLERY.length})</span>
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* Right — Numbered Hairline Rows */}

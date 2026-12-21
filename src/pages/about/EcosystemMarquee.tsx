@@ -85,7 +85,7 @@ export function EcosystemMarquee() {
               as="h2"
               variant="heading"
               side="left"
-              text="Where I’ve built & directed."
+              text="Where I’ve engineered & led."
               className="mt-2 font-display text-display-md font-semibold text-fg"
             />
           </div>

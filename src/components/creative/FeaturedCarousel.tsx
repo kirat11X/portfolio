@@ -231,6 +231,7 @@ export function FeaturedCarousel({
             <img
               src={coverMedia(prevProject).src}
               alt=""
+              aria-hidden="true"
               className="h-full w-full object-cover"
               loading="lazy"
             />
@@ -482,6 +483,7 @@ export function FeaturedCarousel({
             <img
               src={coverMedia(nextProject).src}
               alt=""
+              aria-hidden="true"
               className="h-full w-full object-cover"
               loading="lazy"
             />

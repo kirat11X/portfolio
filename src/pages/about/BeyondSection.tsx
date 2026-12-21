@@ -179,7 +179,7 @@ export function BeyondSection() {
               className="mt-3 font-display text-[clamp(1.6rem,3.2vw,2.35rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-fg"
             />
             <p className="mx-auto mt-3.5 max-w-[58ch] text-[15.5px] leading-relaxed text-fg-muted sm:text-[16px]">
-              Switch to the role-specific resume, inspect engineering benchmarks, browse visual productions, or start a conversation.
+              Switch to the role-specific resume, inspect engineering benchmarks, explore creative side work, or start a conversation.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Button to={paths.resume} iconRight={<ArrowRight className="h-4 w-4" />}>

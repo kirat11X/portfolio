@@ -6,13 +6,13 @@ import { navItems } from '@/data/navigation';
 import { profileData } from '@/data/profile';
 import { getAdjacent, sortedCreative, sortedEngineering } from '@/lib/projects';
 import { paths, projectPath } from '@/lib/routes';
+import { HOME_TITLE, SITE_NAME, buildSeoTitle } from '@/lib/seo';
 
 export { navItems, paths, projectPath, profileData, sortedCreative, sortedEngineering, getAdjacent };
 
-export const SITE_NAME = profileData.name;
-/** Mirrors usePageTitle(): "<page> · <name>", or the site title on the home page. */
-export const HOME_TITLE = `${profileData.name} — Engineering & Creative Portfolio`;
-export const pageTitle = (page: string) => `${page} · ${profileData.name}`;
+export { HOME_TITLE, SITE_NAME };
+/** Mirrors usePageTitle() / buildSeoTitle(): "Kritansh Uppal — <page>", capped under 60 chars. */
+export const pageTitle = (page: string) => buildSeoTitle(page);
 
 export const firstEngineering = sortedEngineering[0];
 export const firstCreative = sortedCreative[0];

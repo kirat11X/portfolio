@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { profileData } from '@/data/profile';
+import { useLocation } from 'react-router-dom';
+import { applyDocumentSeo, resolveRouteSeo } from '@/lib/seo';
 
-/** Sets the document title as "<title> · <name>", or just the site title. */
+/** Syncs document title, description, canonical URL, Open Graph, Twitter Card and robots tags. */
 export function usePageTitle(title?: string) {
+  const { pathname } = useLocation();
   useEffect(() => {
-    const site = `${profileData.name} — Engineering & Creative Portfolio`;
-    document.title = title ? `${title} · ${profileData.name}` : site;
-  }, [title]);
+    applyDocumentSeo(resolveRouteSeo(pathname, title));
+  }, [pathname, title]);
 }

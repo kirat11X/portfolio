@@ -9,7 +9,7 @@ const expectedTitle = (path: string, kind: string): string | RegExp => {
   if (kind === 'missing') return pageTitle('Page not found');
   if (path.endsWith(`/${firstEngineering.slug}`)) return pageTitle(firstEngineering.title);
   if (path.endsWith(`/${firstCreative.slug}`)) return pageTitle(firstCreative.title);
-  return new RegExp(`\\S.* · ${SITE_NAME}$`);
+  return new RegExp(`^${SITE_NAME} — \\S`);
 };
 
 test.describe('routes render', () => {

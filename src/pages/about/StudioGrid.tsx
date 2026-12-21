@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
-import { Clapperboard, Cpu, Code2, Layers, Palette, Terminal } from 'lucide-react';
+import { Cpu, Code2, Layers, Palette, Terminal } from 'lucide-react';
 import { profileData } from '@/data/profile';
 import { cn } from '@/lib/cn';
 import { useReducedMotion } from '@/lib/motion';
@@ -77,8 +77,7 @@ const CORE_PILLARS = [
   { label: 'Go / FastAPI', icon: Terminal, tone: 'eng' },
   { label: 'React / TS', icon: Code2, tone: 'eng' },
   { label: 'Docker / Linux', icon: Layers, tone: 'eng' },
-  { label: 'Aftermovies', icon: Clapperboard, tone: 'cre' },
-  { label: 'UI & Print', icon: Palette, tone: 'cre' },
+  { label: 'Editing & UI', icon: Palette, tone: 'cre' },
 ] as const;
 
 export function StudioGrid() {
@@ -118,7 +117,7 @@ export function StudioGrid() {
             as="h2"
             variant="heading"
             side="left"
-            text="Between precision algorithms and cinematic pacing."
+            text="From high-speed vision to production systems."
             className="mt-3 font-display text-display-md font-semibold text-fg"
           />
         </div>
@@ -350,8 +349,8 @@ export function StudioGrid() {
 
             <blockquote className="font-display text-lg font-medium leading-[1.35] tracking-[-0.015em] text-fg sm:text-xl">
               Build systems that hold up under{' '}
-              <span className="text-eng">real constraints</span> — and craft visuals that{' '}
-              <span className="text-cre">leave a feeling.</span>
+              <span className="text-eng">real constraints</span> — and refine the{' '}
+              <span className="text-cre">craft around them.</span>
             </blockquote>
 
             <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[var(--ab-hair)] pt-4 sm:border-t-0 sm:pt-0 lg:w-full lg:border-t lg:pt-5">
