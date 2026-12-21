@@ -50,11 +50,10 @@ export const profileData: ProfileData = {
       pdfUrl: '/resume/kritansh-uppal-ml-cv.pdf',
       skillCategories: ['Machine learning & AI', 'Frameworks & libraries', 'Databases, tools & systems', 'Languages'],
       projectSlugs: [
-        'growplay-table-tennis-analysis',
-        'video-clipper',
-        'intelligent-data-extraction-pecathon',
+        'campus-vehicle-security',
+        'ikas-kinetic-analysis',
         'voice-clone-detection',
-        'indian-anpr-research',
+        'video-clipper',
       ],
     },
     {
