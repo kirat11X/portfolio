@@ -1,4 +1,4 @@
-// The four résumé tracks on /resume: switching, ?track= deep links, and the PDFs.
+// The three résumé tracks on /resume: switching, ?track= deep links, and the PDFs.
 
 import { test, expect } from './support/test';
 import { gotoRoute, pathname, paths, profileData } from './support/app';
@@ -9,10 +9,10 @@ const [defaultTrack] = tracks;
 const trackGroup = (page: import('@playwright/test').Page) => page.getByRole('group', { name: 'Resume version', exact: true });
 const trackParam = (page: import('@playwright/test').Page) => new URL(page.url()).searchParams.get('track');
 
-test('there are four résumé tracks, each with its own PDF', () => {
-  expect(tracks).toHaveLength(4);
-  expect(new Set(tracks.map((t) => t.id)).size).toBe(4);
-  expect(new Set(tracks.map((t) => t.pdfUrl)).size).toBe(4);
+test('there are three résumé tracks, each with its own PDF', () => {
+  expect(tracks).toHaveLength(3);
+  expect(new Set(tracks.map((t) => t.id)).size).toBe(3);
+  expect(new Set(tracks.map((t) => t.pdfUrl)).size).toBe(3);
 });
 
 test('switching tracks updates the sheet, the URL and the download link', { tag: '@mobile' }, async ({ page }) => {

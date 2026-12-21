@@ -22,7 +22,7 @@ export function TrackSwitcher({ tracks, activeTrack, onSelect }: TrackSwitcherPr
       ref={groupRef}
       role="group"
       aria-label="Resume version"
-      className="resume-tabs grid grid-cols-1 gap-1.5 rounded-[1.2rem] p-1.5 sm:grid-cols-2 lg:grid-cols-4"
+      className="resume-tabs grid grid-cols-1 gap-1.5 rounded-[1.2rem] p-1.5 sm:grid-cols-3"
     >
       {indicator.ready && (
         <span

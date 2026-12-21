@@ -71,20 +71,6 @@ export const profileData: ProfileData = {
         'business-entity-resolution',
       ],
     },
-    {
-      id: 'creative',
-      label: 'Creative & Design',
-      shortLabel: 'Creative',
-      focus: 'Design, branding and visual-media roles.',
-      headline: 'Visual design, branding & media',
-      summary: [
-        'Creative Head at WOPI, Assistant Cultural Clubs Secretary at PEC, and Joint-Head at PECFEST — leading branding, visual strategy, and media production across large-scale festivals and conferences.',
-        'The entries in this portfolio are selected samples from a broader archive spanning video editing (aftermovies & Instagram reels), UI/UX web concepts, graphic posts, marketing brochures, PPT presentation decks, and printables (flexes, standees, campus maps, newspaper print, and event ID cards).',
-      ],
-      pdfUrl: '/resume/kritansh-uppal-creative.pdf',
-      skillCategories: ['Visual & design', 'Languages'],
-      projectSlugs: ['video-clipper'],
-    },
   ],
   skillGroups: [
     {
