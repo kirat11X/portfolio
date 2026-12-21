@@ -36,10 +36,10 @@ export const profileData: ProfileData = {
       pdfUrl: '/resume/kritansh-uppal-sde.pdf',
       skillCategories: ['Languages', 'Frameworks & libraries', 'Databases, tools & systems'],
       projectSlugs: [
-        'voice-clone-detection',
-        'growplay-table-tennis-analysis',
-        'intelligent-data-extraction-pecathon',
+        'campus-vehicle-security',
         'personal-stream',
+        'skillforge-ai-onboarding',
+        'ai-harness',
       ],
     },
     {
@@ -64,10 +64,10 @@ export const profileData: ProfileData = {
       pdfUrl: '/resume/kritansh-uppal-data-product.pdf',
       skillCategories: ['Data & product', 'Machine learning & AI', 'Languages'],
       projectSlugs: [
+        'skillforge-ai-onboarding',
+        'video-clipper',
         'profitlens-amex-challenge',
         'intelligent-data-extraction-pecathon',
-        'skillforge-ai-onboarding',
-        'business-entity-resolution',
       ],
     },
   ],

@@ -1041,14 +1041,15 @@ export const engineeringProjects: EngineeringProject[] = [
     discipline: 'engineering',
     category: 'cv',
     title: 'Intelligent Data Extraction from Business Reports',
-    tagline: 'Document layout analysis, YOLO, OCR and RAG for business reports — 1st at PECathon 2025.',
+    tagline: 'Zero-VLM document layout analysis, YOLO, OCR and RAG for business reports — 1st at PECathon 2025.',
     summary:
-      'A document-intelligence system combining layout segmentation, YOLO, OCR and a RAG pipeline for business PDF summarization and Q&A, achieving 90%+ table detection and securing 1st place among 50+ teams.',
+      'Built under a strict no-VLM hackathon rule prohibiting vision-language models for image analysis, this pipeline combines layout segmentation, YOLO, OCR and RAG for business PDF Q&A — 90%+ table detection and 1st among 50+ teams.',
     overview:
-      'Manually reviewing unstructured business PDFs for tables, charts and context is slow, so led the architecture of a document-intelligence system combining layout analysis, OCR and a Retrieval-Augmented Generation (RAG) pipeline for contextual report summarization and question answering. Achieved 90%+ table and chart detection accuracy through layout segmentation and image preprocessing, contributing to an automated document-analysis system that secured 1st place among 50+ teams at PECathon 2025.',
+      'Manually reviewing unstructured business PDFs for tables, charts and context is slow — and PECathon 2025 enforced a strict rule prohibiting the use of any Vision-Language Model (VLM) for image or photo analysis. Without relying on a VLM, we engineered a document-intelligence system combining classical layout analysis, OpenCV preprocessing, YOLO object detection, OCR and a Retrieval-Augmented Generation (RAG) pipeline for contextual report summarization and question answering. Achieved 90%+ table and chart detection accuracy, winning 1st place among 50+ teams.',
     problem:
-      'Dense multi-column business reports and financial tables resist standard text parsers, requiring spatial layout recognition and grounded contextual Q&A.',
+      'Dense multi-column business reports and financial tables resist standard text parsers — and hackathon rules explicitly barred using any Vision-Language Model (VLM) to analyze document images — requiring deterministic layout recognition, OCR, and grounded contextual Q&A without VLM shortcuts.',
     approach: [
+      'Engineered the full image/layout pipeline without any Vision-Language Model (VLM), satisfying the strict hackathon constraint that prohibited model-based VLM image analysis.',
       'Segmented complex multi-column PDF layouts and detected embedded tables and charts using YOLO and OpenCV preprocessing.',
       'Applied optical character recognition (OCR) with confidence filtering to extract cell and text geometries.',
       'Indexed extracted content into a vector store with LangChain and FAISS, enabling grounded question answering and summarization.',
@@ -1736,8 +1737,10 @@ export const engineeringProjects: EngineeringProject[] = [
     tags: ['React 19', 'Three.js', 'React Three Fiber', 'TypeScript', 'Tailwind CSS', 'Vite', 'GSAP', 'Vercel'],
     cover: {
       kind: 'image',
-      src: '/engineering/portfolio-3d-thumbnail.svg',
-      alt: 'Isometric diagram of the interactive 3D neon district portfolio showing Engineering Lab, Creative Studio, central portal hub and classic 2D fallback',
+      src: '/engineering/portfolio-3d-screenshot.jpg',
+      alt: 'Live screenshot of the interactive 3D neon district portfolio showing the central plaza, glowing buildings, race arena, quick-travel bar and minimap',
+      width: 1024,
+      height: 576,
     },
     links: [
       {
