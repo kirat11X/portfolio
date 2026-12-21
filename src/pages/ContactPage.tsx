@@ -31,9 +31,7 @@ const KIND_BLURB: Partial<Record<SocialLink['kind'], string>> = {
 };
 
 const OTHER_LABEL_BLURB: Record<string, string> = {
-  LeetCode: 'Data structures, algorithms, and contest practice.',
-  CodeChef: 'Competitive programming rated contests and problem solving.',
-  Codeforces: 'Algorithmic problem solving and live round history.',
+  'Coding Profile': 'Unified competitive programming profile, ratings, and contest history (Codolio).',
 };
 
 const CONTACT_SECTIONS: ResumeNavSection[] = [

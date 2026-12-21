@@ -25,9 +25,7 @@ export const profileData: ProfileData = {
     { label: 'GitHub', href: 'https://github.com/kirat11X', kind: 'github' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kritansh-uppal', kind: 'linkedin' },
     { label: 'Email', href: 'mailto:kritansh.11.sss@gmail.com', kind: 'email' },
-    { label: 'LeetCode', href: 'https://leetcode.com/u/kirat11X', kind: 'other' },
-    { label: 'CodeChef', href: 'https://www.codechef.com/users/kirat11X', kind: 'other' },
-    { label: 'Codeforces', href: 'https://codeforces.com/profile/kirat11X', kind: 'other' },
+    { label: 'Coding Profile', href: 'https://codolio.com/profile/kiratt', kind: 'other' },
   ],
   resumes: [
     {
