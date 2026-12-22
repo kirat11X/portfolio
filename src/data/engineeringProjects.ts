@@ -1745,7 +1745,7 @@ export const engineeringProjects: EngineeringProject[] = [
     links: [
       {
         label: 'Live Site',
-        href: 'https://kritanshportfolio.vercel.app/',
+        href: 'https://kritansh.in/',
         kind: 'demo',
       },
       {

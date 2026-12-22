@@ -6,7 +6,22 @@ import type { Project } from '@/types';
 
 export const SITE_URL = 'https://kritansh.in';
 export const SITE_NAME = profileData.name;
-export const HOME_TITLE = `${SITE_NAME} — Engineering & Creative Portfolio`;
+export const HOME_TITLE = `${SITE_NAME} — Interactive 3D & ML Portfolio`;
+export const SITE_KEYWORDS = [
+  'Kritansh Uppal',
+  'Kritansh portfolio',
+  '3D portfolio',
+  'interactive 3D portfolio',
+  'Three.js portfolio',
+  'React Three Fiber portfolio',
+  'AI engineer',
+  'machine learning',
+  'computer vision',
+  'full-stack software engineer',
+  'PEC Chandigarh',
+  'TBRL DRDO',
+  'Kirat',
+].join(', ');
 export const DEFAULT_OG_IMAGE_PATH = '/og-image.png';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}${DEFAULT_OG_IMAGE_PATH}`;
 export const DEFAULT_OG_IMAGE_WIDTH = 1200;
@@ -48,7 +63,7 @@ const STATIC_ROUTES: Record<string, StaticRouteMeta> = {
   [paths.home]: {
     title: HOME_TITLE,
     description:
-      'Portfolio of Kritansh Uppal (Kirat), CSE student at PEC Chandigarh building ML, computer vision, software systems, and visual media. Explore 3D or 2D.',
+      'Interactive 3D portfolio of Kritansh Uppal (Kirat), CSE at PEC Chandigarh — AI, ML, computer vision, full-stack engineering, and creative design work.',
     ogType: 'website',
   },
   [paths.engineering]: {
@@ -296,7 +311,7 @@ export function buildPersonJsonLd() {
     '@type': 'Person',
     '@id': `${SITE_URL}/#person`,
     name: profileData.name,
-    alternateName: 'Kirat',
+    alternateName: ['Kirat', 'kirat11X'],
     url: SITE_URL,
     image: PERSON_IMAGE,
     jobTitle: profileData.title,
@@ -315,15 +330,20 @@ export function buildPersonJsonLd() {
       addressCountry: 'IN',
     },
     knowsAbout: [
+      'Artificial Intelligence',
       'Computer Vision',
       'Machine Learning',
       'Deep Learning',
       'Software Engineering',
       'Full-Stack Engineering',
+      'Interactive 3D Web',
+      'Three.js',
       'Data Structures & Algorithms',
       'Python',
       'C++',
       'Go',
+      'Rust',
+      'PyTorch',
       'React',
     ],
     sameAs,
@@ -338,7 +358,14 @@ export function buildWebSiteJsonLd() {
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: profileData.name,
+    alternateName: [
+      'Kritansh Uppal Portfolio',
+      'Kritansh 3D Portfolio',
+      'Kritansh Portfolio',
+      'Kirat Portfolio',
+    ],
     description: HOME_DESCRIPTION,
+    keywords: SITE_KEYWORDS,
     inLanguage: 'en',
     author: {
       '@id': `${SITE_URL}/#person`,
@@ -364,11 +391,18 @@ function serializeJsonLd(data: unknown): string {
 
 /** Renders the static `<head>` SEO block for `index.html` and per-route HTML shells. */
 export function buildHeadTagsHtml(seo: ResolvedSeo): string {
+  const verifiedLinks = profileData.socials
+    .map((social) => social.href)
+    .filter((href) => href.startsWith('https://'));
+
   const lines = [
     `<title>${escapeHtmlText(seo.title)}</title>`,
     `<meta name="description" content="${escapeHtmlAttr(seo.description)}" />`,
+    `<meta name="author" content="${escapeHtmlAttr(SITE_NAME)}" />`,
+    `<meta name="keywords" content="${escapeHtmlAttr(SITE_KEYWORDS)}" />`,
     `<meta name="robots" content="${escapeHtmlAttr(seo.robots)}" />`,
     ...(seo.canonical ? [`<link rel="canonical" href="${escapeHtmlAttr(seo.canonical)}" />`] : []),
+    ...verifiedLinks.map((href) => `<link rel="me" href="${escapeHtmlAttr(href)}" />`),
     `<meta property="og:site_name" content="${escapeHtmlAttr(SITE_NAME)}" />`,
     `<meta property="og:type" content="${escapeHtmlAttr(seo.ogType)}" />`,
     `<meta property="og:url" content="${escapeHtmlAttr(seo.ogUrl)}" />`,
@@ -391,6 +425,38 @@ export function buildHeadTagsHtml(seo: ResolvedSeo): string {
     `<script type="application/ld+json">${serializeJsonLd(buildWebSiteJsonLd())}</script>`,
   ];
   return lines.map((line) => `    ${line}`).join('\n');
+}
+
+/** Semantic `<noscript>` fallback for non-JS crawlers (never rendered when JS is enabled). */
+export function buildNoscriptHtml(seo: ResolvedSeo): string {
+  const navLinks = [
+    { href: '/', label: 'Home (3D Portfolio)' },
+    { href: '/engineering', label: 'Engineering Projects' },
+    { href: '/creative', label: 'Creative Studio' },
+    { href: '/about', label: 'About' },
+    { href: '/resume', label: 'Resume' },
+    { href: '/contact', label: 'Contact' },
+  ];
+  const profileLinks = profileData.socials.filter((social) => social.href.startsWith('https://'));
+  const navHtml = navLinks
+    .map((item) => `<a href="${item.href}" style="color: #3ee0ff">${escapeHtmlText(item.label)}</a>`)
+    .join(' · ');
+  const socialHtml = profileLinks
+    .map(
+      (social) =>
+        `<a href="${escapeHtmlAttr(social.href)}" rel="me noopener noreferrer" style="color: #b48cff">${escapeHtmlText(social.label)}</a>`,
+    )
+    .join(' · ');
+
+  return [
+    `      <main style="font-family: system-ui, sans-serif; color: #f2f4f8; padding: 2rem; max-width: 72ch; margin: 0 auto; line-height: 1.6">`,
+    `        <h1>${escapeHtmlText(seo.title)}</h1>`,
+    `        <p>${escapeHtmlText(seo.description)}</p>`,
+    `        <p>${escapeHtmlText(profileData.bio[0])}</p>`,
+    `        <p>This interactive 3D portfolio uses JavaScript for WebGL rendering. Browse sections: ${navHtml}.</p>`,
+    `        <p>Profiles: ${socialHtml}.</p>`,
+    `      </main>`,
+  ].join('\n');
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {

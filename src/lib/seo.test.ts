@@ -11,6 +11,7 @@ import {
   SITE_NAME,
   SITE_URL,
   buildHeadTagsHtml,
+  buildNoscriptHtml,
   buildPersonJsonLd,
   buildSeoTitle,
   buildWebSiteJsonLd,
@@ -75,14 +76,17 @@ describe('seo metadata', () => {
     }
   });
 
-  it('keeps home title exact and uses the default 1200x630 OG image', () => {
+  it('keeps home title exact with 3D keyword and uses the default 1200x630 OG image', () => {
     const home = resolveRouteSeo('/');
     expect(home.title).toBe(HOME_TITLE);
+    expect(home.title).toContain('3D');
+    expect(home.title.length).toBeLessThan(60);
     expect(buildSeoTitle()).toBe(HOME_TITLE);
     expect(home.ogImage).toBe(DEFAULT_OG_IMAGE);
     expect(home.ogImageWidth).toBe(1200);
     expect(home.ogImageHeight).toBe(630);
     expect(home.twitterCard).toBe('summary_large_image');
+    expect(PUBLIC_FILES.has('/llms.txt')).toBe(true);
   });
 
   it('builds valid Person and WebSite JSON-LD grounded in profileData', () => {
@@ -99,11 +103,16 @@ describe('seo metadata', () => {
     const website = buildWebSiteJsonLd();
     expect(website['@type']).toBe('WebSite');
     expect(website.url).toBe(SITE_URL);
+    expect(website.alternateName).toContain('Kritansh 3D Portfolio');
+    expect(website.keywords).toContain('3D portfolio');
   });
 
-  it('emits valid head HTML with parseable JSON-LD scripts', () => {
+  it('emits valid head HTML with parseable JSON-LD scripts and semantic noscript fallback', () => {
     const html = buildHeadTagsHtml(resolveRouteSeo('/resume'));
     expect(html).toContain('<link rel="canonical" href="https://kritansh.in/resume" />');
+    expect(html).toContain(`<meta name="author" content="${SITE_NAME}" />`);
+    expect(html).toContain('<meta name="keywords" content="');
+    expect(html).toContain('<link rel="me" href="https://github.com/kirat11X" />');
     expect(html).toContain('<meta property="og:type" content="profile" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     const jsonBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) =>
@@ -112,5 +121,11 @@ describe('seo metadata', () => {
     expect(jsonBlocks).toHaveLength(2);
     expect(jsonBlocks[0]['@type']).toBe('Person');
     expect(jsonBlocks[1]['@type']).toBe('WebSite');
+
+    const noscript = buildNoscriptHtml(resolveRouteSeo('/'));
+    expect(noscript).toContain('<main');
+    expect(noscript).toContain(`<h1>${HOME_TITLE.replaceAll('&', '&amp;')}</h1>`);
+    expect(noscript).toContain('href="/engineering"');
+    expect(noscript).toContain('href="https://github.com/kirat11X"');
   });
 });
