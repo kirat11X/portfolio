@@ -109,7 +109,7 @@ describe('seo metadata', () => {
 
   it('emits valid head HTML with parseable JSON-LD scripts and semantic noscript fallback', () => {
     const html = buildHeadTagsHtml(resolveRouteSeo('/resume'));
-    expect(html).toContain('<link rel="canonical" href="https://kritansh.in/resume" />');
+    expect(html).toContain('<link rel="canonical" href="https://www.kritansh.in/resume" />');
     expect(html).toContain(`<meta name="author" content="${SITE_NAME}" />`);
     expect(html).toContain('<meta name="keywords" content="');
     expect(html).toContain('<link rel="me" href="https://github.com/kirat11X" />');

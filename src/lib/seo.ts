@@ -4,7 +4,7 @@ import { profileData } from '@/data/profile';
 import { paths, projectPath } from '@/lib/routes';
 import type { Project } from '@/types';
 
-export const SITE_URL = 'https://kritansh.in';
+export const SITE_URL = 'https://www.kritansh.in';
 export const SITE_NAME = profileData.name;
 export const HOME_TITLE = `${SITE_NAME} — Interactive 3D & ML Portfolio`;
 export const SITE_KEYWORDS = [

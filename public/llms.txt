@@ -2,24 +2,24 @@
 
 > Official personal portfolio website of Kritansh Uppal (Kirat), a Computer Science and Engineering undergraduate at Punjab Engineering College (PEC), Chandigarh, India. Features an interactive 3D neon district built with Three.js & React Three Fiber alongside a classic 2D editorial view.
 
-Canonical URL: https://kritansh.in/
+Canonical URL: https://www.kritansh.in/
 
 ## Primary Pages
-- [Home — Interactive 3D Portfolio](https://kritansh.in/): Drivable night-time 3D city showcasing engineering & creative exhibits, plus classic 2D overview mode.
-- [Engineering Projects](https://kritansh.in/engineering): 29 case studies across computer vision, machine learning, deep learning, AI systems, IoT, Rust, Go, FastAPI, and full-stack software engineering.
-- [Creative Studio](https://kritansh.in/creative): Selected video edits, aftermovies, reels, UI/UX prototypes, brochures, and print design.
-- [About](https://kritansh.in/about): Background, TBRL (DRDO) & Zimo One internships, toolkit, competitive programming, table tennis state gold medal, and certificates.
-- [Resume](https://kritansh.in/resume): Role-tailored resumes & downloadable PDFs for SDE, ML / Computer Vision, and Data Analytics & Product tracks.
-- [Contact](https://kritansh.in/contact): Direct channels for internships, collaborations, and engineering/research work.
+- [Home — Interactive 3D Portfolio](https://www.kritansh.in/): Drivable night-time 3D city showcasing engineering & creative exhibits, plus classic 2D overview mode.
+- [Engineering Projects](https://www.kritansh.in/engineering): 29 case studies across computer vision, machine learning, deep learning, AI systems, IoT, Rust, Go, FastAPI, and full-stack software engineering.
+- [Creative Studio](https://www.kritansh.in/creative): Selected video edits, aftermovies, reels, UI/UX prototypes, brochures, and print design.
+- [About](https://www.kritansh.in/about): Background, TBRL (DRDO) & Zimo One internships, toolkit, competitive programming, table tennis state gold medal, and certificates.
+- [Resume](https://www.kritansh.in/resume): Role-tailored resumes & downloadable PDFs for SDE, ML / Computer Vision, and Data Analytics & Product tracks.
+- [Contact](https://www.kritansh.in/contact): Direct channels for internships, collaborations, and engineering/research work.
 
 ## Highlighted Engineering Case Studies
-- [Campus Vehicle Security & Access-Control System](https://kritansh.in/engineering/campus-vehicle-security): Frigate, MQTT, FastAPI, PostgreSQL, dual-engine OCR, n8n, React.
-- [IKAS — Intelligent Kinetic Analysis System](https://kritansh.in/engineering/ikas-kinetic-analysis): YOLOv8m-seg, ByteTrack/BoT-SORT, pinhole & homography camera calibration, Streamlit, Docker.
-- [Real-Time Voice-Cloning Detection](https://kritansh.in/engineering/voice-clone-detection): PyTorch, AASIST anti-spoofing, Silero VAD, Whisper, FastAPI WebSockets.
-- [AI Harness — Local-First Agentic Orchestrator](https://kritansh.in/engineering/ai-harness): Rust, Tauri v2, React, SQLite, Ollama.
-- [ProfitLens — Amex Campus Challenge 2026](https://kritansh.in/engineering/profitlens-amex-challenge): 1st at PEC, 7th overall in Round 1 (93.44% score); RAG + live tool calling on 500K rows.
-- [Intelligent Data Extraction from Business Reports](https://kritansh.in/engineering/intelligent-data-extraction-pecathon): 1st among 50+ teams at PECathon 2025; built under a strict zero-VLM rule using layout analysis, YOLO, OCR, and RAG.
-- [Interactive 3D & Creative Portfolio](https://kritansh.in/engineering/interactive-3d-portfolio): Dual-mode React 19 + Three.js r186 + React Three Fiber + Vite 8 + TypeScript site.
+- [Campus Vehicle Security & Access-Control System](https://www.kritansh.in/engineering/campus-vehicle-security): Frigate, MQTT, FastAPI, PostgreSQL, dual-engine OCR, n8n, React.
+- [IKAS — Intelligent Kinetic Analysis System](https://www.kritansh.in/engineering/ikas-kinetic-analysis): YOLOv8m-seg, ByteTrack/BoT-SORT, pinhole & homography camera calibration, Streamlit, Docker.
+- [Real-Time Voice-Cloning Detection](https://www.kritansh.in/engineering/voice-clone-detection): PyTorch, AASIST anti-spoofing, Silero VAD, Whisper, FastAPI WebSockets.
+- [AI Harness — Local-First Agentic Orchestrator](https://www.kritansh.in/engineering/ai-harness): Rust, Tauri v2, React, SQLite, Ollama.
+- [ProfitLens — Amex Campus Challenge 2026](https://www.kritansh.in/engineering/profitlens-amex-challenge): 1st at PEC, 7th overall in Round 1 (93.44% score); RAG + live tool calling on 500K rows.
+- [Intelligent Data Extraction from Business Reports](https://www.kritansh.in/engineering/intelligent-data-extraction-pecathon): 1st among 50+ teams at PECathon 2025; built under a strict zero-VLM rule using layout analysis, YOLO, OCR, and RAG.
+- [Interactive 3D & Creative Portfolio](https://www.kritansh.in/engineering/interactive-3d-portfolio): Dual-mode React 19 + Three.js r186 + React Three Fiber + Vite 8 + TypeScript site.
 
 ## Verified Profiles
 - GitHub: https://github.com/kirat11X
